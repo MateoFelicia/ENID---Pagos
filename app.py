@@ -820,11 +820,11 @@ def cerrar_sesion():
 @app.route("/mis-inscripciones")
 @login_required
 def mis_inscripciones():
-    inscripciones = db.session.execute(
-        db.select(Inscripcion)
-        .where(Inscripcion.usuario_id == current_user.id)
-        .order_by(Inscripcion.id.desc())
-    ).scalars().all()
+    consulta = db.select(Inscripcion).where(Inscripcion.usuario_id == current_user.id)
+    if not current_user.es_admin:
+        consulta = consulta.where(Curso.publicada.is_(True) | Curso.profesores.any(Usuario.id == current_user.id))
+        consulta = consulta.join(Curso, Inscripcion.curso_id == Curso.id)
+    inscripciones = db.session.execute(consulta.order_by(Inscripcion.id.desc())).scalars().all()
     return render_template("mis_inscripciones.html", inscripciones=inscripciones)
 
 
@@ -835,13 +835,16 @@ def ver_curso(curso_id):
     if curso is None:
         abort(404)
 
+    editor = puede_editar_curso(current_user, curso)
+    if not curso.publicada and not editor:
+        abort(404)
+
     if not tiene_acceso_curso(current_user, curso):
         flash("No tenés acceso a este curso.", "warning")
         return redirect(url_for("mis_inscripciones"))
 
     ahora = ahora_argentina()
     # Los alumnos solo ven las clases publicadas; el admin también ve los borradores
-    editor = puede_editar_curso(current_user, curso)
     clases = [c for c in curso.clases if c.publicada or editor]
     proxima = min(
         (c for c in clases if c.fecha and c.estado(ahora) in ("proxima", "en_curso")),
@@ -865,7 +868,7 @@ def ver_curso(curso_id):
 @app.route("/")
 def inicio():
     cursos = db.session.execute(
-        db.select(Curso).where(Curso.activo.is_(True)).order_by(Curso.id)
+        db.select(Curso).where(Curso.activo.is_(True), Curso.publicada.is_(True)).order_by(Curso.id)
     ).scalars().all()
 
     # Para que cada tarjeta muestre "Inscribirme", "Completar pago" o "Entrar al curso"

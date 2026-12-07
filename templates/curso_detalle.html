@@ -89,6 +89,7 @@
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                             <a class="fw-bold text-dark" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id) }}">{{ clase.titulo }}</a>
                             {% if clase.partes %}<span class="badge text-bg-light border text-dark">{{ clase.partes | length }} partes</span>{% endif %}
+                            {% if clase.recursos %}<span class="badge text-bg-light border text-dark">{{ clase.recursos | length }} recursos</span>{% endif %}
                             {% if estado == 'grabada' %}<span class="badge text-bg-secondary">Grabada</span>{% endif %}
                             {% if estado == 'en_curso' %}<span class="badge text-bg-danger">En vivo ahora</span>{% endif %}
                             {% if estado == 'proxima' %}<span class="badge text-bg-warning">En vivo</span>{% endif %}

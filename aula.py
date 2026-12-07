@@ -1,15 +1,28 @@
 """Aula: página de cada clase con sus partes, progreso del alumno y
 administración de módulos y partes."""
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from io import BytesIO
+from urllib.parse import urlsplit, urlunsplit
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 
 from db import db
 from forms import ModuloForm, ParteForm
-from models import Clase, Curso, Modulo, Parte, ahora_argentina
+from models import Clase, Curso, Imagen, Modulo, Parte, Recurso, ahora_argentina
 from progreso import armar_aula, avance_clase, marcar, video_embed, vistos
 from utils import exigir_editor, puede_editar_curso, staff_required, tiene_acceso_curso
 
 bp = Blueprint("aula", __name__)
+
+
+@bp.before_app_request
+def impedir_compra_de_borradores():
+    """Un curso en borrador no se puede abrir por enlace directo de compra."""
+    if request.endpoint != "comprar_curso" or not request.view_args:
+        return
+    curso = db.session.get(Curso, request.view_args.get("curso_id"))
+    if curso and not curso.publicada and not puede_editar_curso(current_user, curso):
+        abort(404)
 
 
 @bp.app_template_filter("video_embed")
@@ -23,9 +36,37 @@ def _clase_visible(curso_id, clase_id):
     clase = db.session.get(Clase, clase_id)
     if curso is None or clase is None or clase.curso_id != curso.id:
         abort(404)
-    if not clase.publicada and not puede_editar_curso(current_user, curso):
+    editor = puede_editar_curso(current_user, curso)
+    if (not curso.publicada or not clase.publicada) and not editor:
         abort(404)
     return curso, clase
+
+
+def _recurso_visible(curso_id, recurso_id):
+    curso = db.session.get(Curso, curso_id)
+    recurso = db.session.get(Recurso, recurso_id)
+    if curso is None or recurso is None or recurso.clase.curso_id != curso.id:
+        abort(404)
+    editor = puede_editar_curso(current_user, curso)
+    if (not curso.publicada or not recurso.clase.publicada) and not editor:
+        abort(404)
+    if not tiene_acceso_curso(current_user, curso):
+        abort(403)
+    return curso, recurso
+
+
+def _embed_con_inicio(embed, segundos):
+    if not embed or not segundos:
+        return embed
+    partes = urlsplit(embed)
+    host = (partes.hostname or "").lower()
+    if "youtube-nocookie.com" in host or "drive.google.com" in host:
+        query = partes.query + ("&" if partes.query else "") + f"start={segundos}"
+        return urlunsplit((partes.scheme, partes.netloc, partes.path, query, partes.fragment))
+    if "vimeo.com" in host:
+        query = partes.query + ("&" if partes.query else "") + f"t={segundos}s"
+        return urlunsplit((partes.scheme, partes.netloc, partes.path, query, partes.fragment))
+    return embed
 
 
 # ---------------------------------------------------------------- alumno
@@ -43,6 +84,24 @@ def ver_clase(curso_id, clase_id):
         pedido = request.args.get("parte", type=int)
         parte = next((p for p in clase.partes if p.id == pedido), None) or clase.partes[0]
 
+    recurso = None
+    capitulo = None
+    if clase.recursos:
+        recurso_id = request.args.get("recurso", type=int)
+        recurso = next((r for r in clase.recursos if r.id == recurso_id), None) if recurso_id else None
+        if recurso_id and recurso is None:
+            abort(404)
+        if recurso is None and not parte:
+            recurso = next((r for r in clase.recursos if r.tipo == "video"), clase.recursos[0])
+        if recurso is not None:
+            capitulo_id = request.args.get("capitulo", type=int)
+            if capitulo_id:
+                capitulo = next((c for c in recurso.capitulos if c.id == capitulo_id), None)
+                if capitulo is None:
+                    abort(404)
+            elif recurso.capitulos:
+                capitulo = recurso.capitulos[0]
+
     hechos = vistos(current_user, curso)
     clases = [c for c in curso.clases if c.publicada or puede_editar_curso(current_user, curso)]
     grupos, por_clase, total = armar_aula(curso, clases, hechos)
@@ -54,15 +113,55 @@ def ver_clase(curso_id, clase_id):
     siguiente = orden[i + 1] if 0 <= i < len(orden) - 1 else None
 
     video = parte.video_url if parte else clase.grabacion
+    embed = video_embed(video)
+    video_archivo = None
+    if recurso and recurso.tipo == "video":
+        if recurso.archivo_datos:
+            video = None
+            video_archivo = url_for("aula.recurso_archivo", curso_id=curso.id, recurso_id=recurso.id)
+            if capitulo:
+                video_archivo += f"#t={capitulo.segundos}"
+            embed = None
+        else:
+            video = recurso.url
+            embed = _embed_con_inicio(video_embed(video), capitulo.segundos if capitulo else 0)
     return render_template(
         "clase.html",
         curso=curso, clase=clase, parte=parte, hechos=hechos,
         grupos=grupos, por_clase=por_clase, total=total,
         avance=avance_clase(clase, hechos),
-        video=video, embed=video_embed(video),
+        video=video, embed=embed, recursos=clase.recursos,
+        recurso=recurso, capitulo=capitulo, video_archivo=video_archivo,
         anterior=anterior, siguiente=siguiente,
         ahora=ahora_argentina(),
     )
+
+
+@bp.get("/curso/<int:curso_id>/recurso/<int:recurso_id>/archivo")
+@login_required
+def recurso_archivo(curso_id, recurso_id):
+    curso, recurso = _recurso_visible(curso_id, recurso_id)
+    if recurso.tipo not in {"archivo", "video"} or not recurso.archivo_datos:
+        abort(404)
+    return send_file(
+        BytesIO(recurso.archivo_datos),
+        mimetype=recurso.archivo_mimetype or "application/octet-stream",
+        as_attachment=recurso.tipo == "archivo",
+        download_name=recurso.archivo_nombre or "recurso",
+        max_age=0,
+    )
+
+
+@bp.get("/curso/<int:curso_id>/recurso/<int:recurso_id>/imagen")
+@login_required
+def recurso_imagen(curso_id, recurso_id):
+    _, recurso = _recurso_visible(curso_id, recurso_id)
+    if recurso.tipo != "foto" or not recurso.imagen_id:
+        abort(404)
+    imagen = db.session.get(Imagen, recurso.imagen_id)
+    if imagen is None:
+        abort(404)
+    return send_file(BytesIO(imagen.datos), mimetype=imagen.mimetype, max_age=0)
 
 
 @bp.route("/curso/<int:curso_id>/clase/<int:clase_id>/visto", methods=["POST"])
