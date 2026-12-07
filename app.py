@@ -881,6 +881,7 @@ def inicio():
 
     return render_template("index.html", cursos=cursos, estados=estados, ultimas_noticias=noticias.ultimas(),
                            recursos_gratis=recursos.cantidades(), ultimo_episodio=recursos.ultimo_episodio(),
+                           textos=sitio.textos_portada(),
                            **sitio.contenido_portada())
 
 

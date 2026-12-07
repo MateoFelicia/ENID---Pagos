@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Textos de portada | ENID{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <p class="text-danger fw-bold text-uppercase mb-2">Administración</p>
+    <h1 class="display-6 fw-bold mb-2">Textos de la página principal</h1>
+    <p class="text-secondary mb-4">Editá una sección, mirá cómo queda y guardala. Los testimonios y las fotos se administran desde sus pestañas.</p>
+    {% include "admin/_menu_sitio.html" %}
+
+    <div class="d-grid gap-3">
+        {% for clave, seccion in secciones.items() %}
+        {% set vista_titulo, vista_texto, vista_boton = seccion.vista %}
+        <details id="{{ clave }}" data-vista-titulo="{{ vista_titulo }}" data-vista-texto="{{ vista_texto or '' }}" data-vista-boton="{{ vista_boton or '' }}" class="bg-white rounded-4 shadow-sm p-3 p-md-4" {{ 'open' if expandida == clave or (not expandida and loop.first) }}>
+            <summary class="h5 fw-bold">{{ seccion.nombre }}</summary>
+            <div class="row g-4 mt-1">
+                <div class="col-12 col-lg-7">
+                    <form method="post" action="{{ url_for('sitio.admin_textos') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="seccion" value="{{ clave }}">
+                        {% for nombre, etiqueta, maximo in seccion.campos %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ clave }}-{{ nombre }}">{{ etiqueta }}</label>
+                            {% if maximo > 180 or 'texto' in nombre or 'descripcion' in nombre or 'bajada' in nombre %}
+                            <textarea class="form-control" id="{{ clave }}-{{ nombre }}" name="{{ nombre }}" maxlength="{{ maximo }}" rows="3" data-campo-vista="{{ nombre }}">{{ textos.get(clave, {}).get(nombre, '') }}</textarea>
+                            {% else %}
+                            <input class="form-control" id="{{ clave }}-{{ nombre }}" name="{{ nombre }}" maxlength="{{ maximo }}" value="{{ textos.get(clave, {}).get(nombre, '') }}" data-campo-vista="{{ nombre }}">
+                            {% endif %}
+                            <div class="form-text">Hasta {{ maximo }} caracteres.</div>
+                        </div>
+                        {% endfor %}
+                        <button class="btn btn-danger">Guardar sección</button>
+                    </form>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="border rounded-3 p-3 h-100">
+                        <p class="small text-danger fw-bold text-uppercase mb-2">Vista previa</p>
+                        <h2 class="h4 fw-bold" data-preview-titulo>{{ textos.get(clave, {}).get(vista_titulo, sitio.entrenador_nombre if vista_titulo == 'entrenador' else '') }}</h2>
+                        <p class="text-secondary" data-preview-texto>{{ textos.get(clave, {}).get(vista_texto, '') if vista_texto != 'entrenador' else sitio.entrenador_bio }}</p>
+                        {% if vista_boton %}<span class="btn btn-danger btn-sm" data-preview-boton>{{ textos.get(clave, {}).get(vista_boton, '') }}</span>{% endif %}
+                        {% if clave in ('inicio', 'sobre') %}<p class="small mt-3 mb-0"><a href="{{ url_for('sitio.admin_sitio') }}">Editar fotos y presentación</a></p>{% endif %}
+                        {% if clave == 'testimonios' %}<p class="small mt-3 mb-0"><a href="{{ url_for('sitio.admin_testimonios') }}">Editar testimonios y sus fotos</a></p>{% endif %}
+                        {% if clave == 'galeria' %}<p class="small mt-3 mb-0"><a href="{{ url_for('sitio.admin_fotos') }}">Editar fotos de la galería</a></p>{% endif %}
+                        {% if clave == 'preguntas' %}<p class="small mt-3 mb-0"><a href="{{ url_for('sitio.admin_preguntas') }}">Editar preguntas y respuestas</a></p>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('details[id]').forEach((seccion) => {
+    const titulo = seccion.querySelector('[data-preview-titulo]');
+    const texto = seccion.querySelector('[data-preview-texto]');
+    const boton = seccion.querySelector('[data-preview-boton]');
+    seccion.querySelectorAll('[data-campo-vista]').forEach((campo) => {
+        campo.addEventListener('input', () => {
+            const nombre = campo.dataset.campoVista;
+            if (nombre === seccion.dataset.vistaTitulo && titulo) titulo.textContent = campo.value;
+            if (nombre === seccion.dataset.vistaTexto && texto) texto.textContent = campo.value;
+            if (nombre === seccion.dataset.vistaBoton && boton) boton.textContent = campo.value;
+        });
+    });
+});
+</script>
+{% endblock %}

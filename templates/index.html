@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "_newsletter.html" import form_newsletter with context %}
 
-{% block title %}Cursos de fútbol | Escuela de fútbol{% endblock %}
+{% block title %}{{ textos.meta.titulo }}{% endblock %}
 
-{% block descripcion %}Cursos de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.{% endblock %}
+{% block descripcion %}{{ textos.meta.descripcion }}{% endblock %}
 
 {% block body_class %}con-portada{% endblock %}
 
@@ -12,23 +12,23 @@
     <section class="portada"
         {% if sitio.portada_imagen_id %}style="background: linear-gradient(to top, #0a0a0a, transparent 45%), linear-gradient(90deg, rgba(10, 10, 10, 0.92), rgba(10, 10, 10, 0.38)), url('{{ url_for('sitio.media', imagen_id=sitio.portada_imagen_id | int) }}') center / cover;"{% endif %}>
         <div class="container portada-contenido">
-            <p class="portada-etiqueta">FORMACIÓN FUTBOLÍSTICA</p>
+            <p class="portada-etiqueta">{{ textos.inicio.etiqueta }}</p>
 
             <h1>
-                CRECÉ EN EL JUEGO.<br>
-                <span>DISFRUTÁ CADA PARTIDO.</span>
+                {{ textos.inicio.titulo_linea1 }}<br>
+                <span>{{ textos.inicio.titulo_linea2 }}</span>
             </h1>
 
             <p class="portada-descripcion">
-                Un espacio para aprender, entrenar y compartir la pasión por el fútbol.
+                {{ textos.inicio.descripcion }}
             </p>
 
             <div class="d-flex flex-column flex-sm-row gap-3">
                 <a class="btn btn-danger btn-lg btn-inscripcion" href="#precio">
-                    QUIERO INSCRIBIRME
+                    {{ textos.inicio.boton_primario }}
                 </a>
                 <a class="btn btn-outline-light btn-lg" href="{{ '#propuesta' if temas else '#modalidades' }}">
-                    CONOCER LA PROPUESTA
+                    {{ textos.inicio.boton_secundario }}
                 </a>
                 {% if ultimo_episodio %}
                 <a class="btn btn-outline-light btn-lg" href="#podcast">
@@ -48,8 +48,8 @@
     {% if temas %}
     <section class="seccion-propuesta py-5" id="propuesta">
         <div class="container py-lg-5">
-            <p class="seccion-etiqueta">QUÉ VAS A APRENDER</p>
-            <h2 class="titulo-seccion">HERRAMIENTAS PARA DIRIGIR Y FORMAR.</h2>
+            <p class="seccion-etiqueta">{{ textos.propuesta.etiqueta }}</p>
+            <h2 class="titulo-seccion">{{ textos.propuesta.titulo }}</h2>
 
             <div class="row g-4 mt-3">
                 {% for tema in temas %}
@@ -69,39 +69,39 @@
     {% set plan = membresia_a_la_venta() %}
     <section class="seccion-gris py-5" id="modalidades">
         <div class="container py-lg-4">
-            <p class="seccion-etiqueta">CÓMO SE CURSA</p>
-            <h2 class="titulo-seccion">EN VIVO, GRABADO Y A TU RITMO.</h2>
+            <p class="seccion-etiqueta">{{ textos.modalidades.etiqueta }}</p>
+            <h2 class="titulo-seccion">{{ textos.modalidades.titulo }}</h2>
 
             <ul class="lista-modalidades mt-4">
                 <li class="modalidad">
                     <span class="modalidad-icono">{{ icono("envivo") }}</span>
-                    <div><h3>Clases en vivo</h3>
-                    <p>Por Google Meet, con el profe. Preguntás en el momento.</p></div>
+                    <div><h3>{{ textos.modalidades.vivo_titulo }}</h3>
+                    <p>{{ textos.modalidades.vivo_texto }}</p></div>
                 </li>
                 <li class="modalidad">
                     <span class="modalidad-icono">{{ icono("grabada") }}</span>
-                    <div><h3>Clases grabadas</h3>
-                    <p>Si no llegás, la clase queda grabada para verla después.</p></div>
+                    <div><h3>{{ textos.modalidades.grabadas_titulo }}</h3>
+                    <p>{{ textos.modalidades.grabadas_texto }}</p></div>
                 </li>
                 <li class="modalidad">
                     <span class="modalidad-icono">{{ icono("ritmo") }}</span>
-                    <div><h3>A tu ritmo</h3>
-                    <p>Cada clase en partes cortas, como una lista de videos.</p></div>
+                    <div><h3>{{ textos.modalidades.ritmo_titulo }}</h3>
+                    <p>{{ textos.modalidades.ritmo_texto }}</p></div>
                 </li>
                 <li class="modalidad">
                     <span class="modalidad-icono">{{ icono("acceso") }}</span>
-                    <div><h3>Acceso permanente</h3>
-                    <p>Pagás el curso una vez y queda en tu cuenta.{% if plan %} O tomá la membresía y abrí todos.{% endif %}</p></div>
+                    <div><h3>{{ textos.modalidades.acceso_titulo }}</h3>
+                    <p>{{ textos.modalidades.acceso_texto }}{% if plan %} O tomá la membresía y abrí todos.{% endif %}</p></div>
                 </li>
                 <li class="modalidad">
                     <span class="modalidad-icono">{{ icono("progreso") }}</span>
-                    <div><h3>Tu progreso a la vista</h3>
-                    <p>Ves cuánto completaste de cada clase, módulo y curso.</p></div>
+                    <div><h3>{{ textos.modalidades.progreso_titulo }}</h3>
+                    <p>{{ textos.modalidades.progreso_texto }}</p></div>
                 </li>
                 <li class="modalidad">
                     <span class="modalidad-icono">{{ icono("celular") }}</span>
-                    <div><h3>Desde donde estés</h3>
-                    <p>En la compu, la tablet o el celular. Solo necesitás internet.</p></div>
+                    <div><h3>{{ textos.modalidades.celular_titulo }}</h3>
+                    <p>{{ textos.modalidades.celular_texto }}</p></div>
                 </li>
             </ul>
         </div>
@@ -140,7 +140,7 @@
                 </div>
                 {% endif %}
                 <div class="{{ 'col-lg-7' if sitio.entrenador_imagen_id else 'col-lg-8 mx-auto' }}">
-                    <p class="seccion-etiqueta">EL ENTRENADOR</p>
+                    <p class="seccion-etiqueta">{{ textos.sobre.etiqueta }}</p>
                     {% if sitio.entrenador_nombre %}
                     <h2 class="titulo-seccion">{{ sitio.entrenador_nombre | upper }}</h2>
                     {% endif %}
@@ -158,24 +158,24 @@
 
     <section class="py-5 {{ 'borde-superior' if sitio.entrenador_nombre or sitio.entrenador_bio else '' }}" id="como-funciona">
         <div class="container py-lg-5">
-            <p class="seccion-etiqueta">ASÍ DE SIMPLE</p>
-            <h2 class="titulo-seccion">EMPEZÁ EN TRES PASOS.</h2>
+            <p class="seccion-etiqueta">{{ textos.pasos.etiqueta }}</p>
+            <h2 class="titulo-seccion">{{ textos.pasos.titulo }}</h2>
 
             <div class="row g-4 mt-3">
                 <div class="col-md-4 paso">
                     <span class="paso-numero">1</span>
-                    <h3>ELEGÍ TU CURSO</h3>
-                    <p class="texto-secundario">Creás tu cuenta en un minuto y elegís el curso que más te sirva.</p>
+                    <h3>{{ textos.pasos.paso1_titulo }}</h3>
+                    <p class="texto-secundario">{{ textos.pasos.paso1_texto }}</p>
                 </div>
                 <div class="col-md-4 paso">
                     <span class="paso-numero">2</span>
-                    <h3>PAGÁ SEGURO</h3>
-                    <p class="texto-secundario">Pagás con Mercado Pago. Apenas se acredita, el acceso se habilita solo.</p>
+                    <h3>{{ textos.pasos.paso2_titulo }}</h3>
+                    <p class="texto-secundario">{{ textos.pasos.paso2_texto }}</p>
                 </div>
                 <div class="col-md-4 paso">
                     <span class="paso-numero">3</span>
-                    <h3>ENTRÁ Y ENTRENÁ</h3>
-                    <p class="texto-secundario">Clases en vivo por Meet y clases grabadas para ver cuando quieras.</p>
+                    <h3>{{ textos.pasos.paso3_titulo }}</h3>
+                    <p class="texto-secundario">{{ textos.pasos.paso3_texto }}</p>
                 </div>
             </div>
         </div>
@@ -190,8 +190,8 @@
 
     <section class="seccion-pago py-5" id="precio">
         <div class="container py-lg-5">
-            <p class="seccion-etiqueta">TU PRÓXIMO PASO</p>
-            <h2 class="titulo-seccion text-white">ELEGÍ TU CURSO ENID.</h2>
+            <p class="seccion-etiqueta">{{ textos.cursos.etiqueta }}</p>
+            <h2 class="titulo-seccion text-white">{{ textos.cursos.titulo }}</h2>
 
             <div class="row g-4 mt-3">
                 {% for curso in cursos %}
@@ -244,7 +244,7 @@
                     </article>
                 </div>
                 {% else %}
-                <p class="text-white-50">Todavía no hay cursos activos publicados.</p>
+                <p class="text-white-50">{{ textos.cursos.vacio }}</p>
                 {% endfor %}
             </div>
 
@@ -281,8 +281,8 @@
     {% if testimonios %}
     <section class="py-5" id="testimonios">
         <div class="container py-lg-4">
-            <p class="seccion-etiqueta">LO QUE DICEN</p>
-            <h2 class="titulo-seccion">ELLOS YA ENTRENAN CON ENID.</h2>
+            <p class="seccion-etiqueta">{{ textos.testimonios.etiqueta }}</p>
+            <h2 class="titulo-seccion">{{ textos.testimonios.titulo }}</h2>
 
             <div class="row g-4 mt-3">
                 {% for t in testimonios %}
@@ -312,8 +312,8 @@
     {% if fotos %}
     <section class="{{ 'seccion-gris' if testimonios else '' }} py-5" id="galeria">
         <div class="container py-lg-4">
-            <p class="seccion-etiqueta">EN LA CANCHA</p>
-            <h2 class="titulo-seccion">MOMENTOS ENID.</h2>
+            <p class="seccion-etiqueta">{{ textos.galeria.etiqueta }}</p>
+            <h2 class="titulo-seccion">{{ textos.galeria.titulo }}</h2>
 
             <div class="row g-3 mt-3">
                 {% for f in fotos %}
@@ -355,8 +355,8 @@
     {% if recursos_gratis.libros %}
     <section class="py-5 seccion-gris" id="recursos">
         <div class="container py-lg-4">
-            <p class="seccion-etiqueta">GRATIS PARA TODOS</p>
-            <h2 class="titulo-seccion">SEGUÍ APRENDIENDO.</h2>
+            <p class="seccion-etiqueta">{{ textos.recursos.etiqueta }}</p>
+            <h2 class="titulo-seccion">{{ textos.recursos.titulo }}</h2>
             <div class="row g-4 mt-2">
                 <div class="col-md-6">
                     <a class="tarjeta-recurso" href="{{ url_for('recursos.biblioteca') }}">
@@ -374,12 +374,12 @@
         <div class="container py-lg-4">
             <div class="row g-4 align-items-end mb-4">
                 <div class="col-lg-7">
-                    <p class="seccion-etiqueta">NOVEDADES</p>
-                    <h2 class="titulo-seccion">ENTERATE PRIMERO.</h2>
+                    <p class="seccion-etiqueta">{{ textos.novedades.etiqueta }}</p>
+                    <h2 class="titulo-seccion">{{ textos.novedades.titulo }}</h2>
                 </div>
                 <div class="col-lg-5">
                     <div class="caja-newsletter">
-                        <p class="fw-bold mb-2">{{ icono("noticias", 20) }} Cursos nuevos y clases en vivo, en tu mail</p>
+                        <p class="fw-bold mb-2">{{ icono("noticias", 20) }} {{ textos.novedades.bajada }}</p>
                         {{ form_newsletter(id="newsletter-portada") }}
                     </div>
                 </div>
@@ -399,8 +399,8 @@
         <div class="container py-lg-4">
             <div class="row justify-content-center">
                 <div class="col-lg-9">
-                    <p class="seccion-etiqueta">DUDAS FRECUENTES</p>
-                    <h2 class="titulo-seccion mb-4">PREGUNTAS FRECUENTES.</h2>
+                    <p class="seccion-etiqueta">{{ textos.preguntas.etiqueta }}</p>
+                    <h2 class="titulo-seccion mb-4">{{ textos.preguntas.titulo }}</h2>
 
                     <div class="accordion" id="acordeonPreguntas">
                         {% for pregunta, respuesta in preguntas %}
@@ -427,10 +427,10 @@
     <section class="banda-final py-5">
         <div class="container py-lg-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
             <div>
-                <h2 class="titulo-seccion mb-2 text-white">¿LISTO PARA EMPEZAR?</h2>
-                <p class="mb-0 opacity-75">Elegí tu curso y entrá a la primera clase hoy.</p>
+                <h2 class="titulo-seccion mb-2 text-white">{{ textos.cierre.titulo }}</h2>
+                <p class="mb-0 opacity-75">{{ textos.cierre.texto }}</p>
             </div>
-            <a class="btn btn-light btn-lg" href="#precio">VER LOS CURSOS</a>
+            <a class="btn btn-light btn-lg" href="#precio">{{ textos.cierre.boton }}</a>
         </div>
     </section>
 </main>

@@ -38,6 +38,7 @@ Variables del `.env` (hay un `.env.example` comentado):
 | Variable | Para qué |
 |---|---|
 | `SECRET_KEY` | Obligatoria. `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `ADMIN_EMAIL` | Email del dueño para crear el primer administrador con `flask crear-admin` |
 | `MP_ACCESS_TOKEN` | Access Token de Mercado Pago (en el piloto, el de **prueba**) |
 | `MP_WEBHOOK_SECRET` | Clave secreta que genera Mercado Pago al configurar el webhook |
 | `PUBLIC_URL` | URL pública **https** de la web (ngrok hoy, dominio mañana). A ella vuelve el comprador |
@@ -106,7 +107,8 @@ Un profe ve **Panel del profe** (`/profe`) en el menú: ahí están sus cursos y
 | `/admin/cursos` y `/admin/cursos/<id>/clases` | Cursos (nombre, descripción, precio), sus **módulos** y sus **clases** (en vivo, grabadas o ambas, divididas en partes; borradores; aviso por mail al guardar) |
 | `/admin/profesores` | **Profesores:** alta por email (crea la cuenta y da un enlace para elegir contraseña), perfil con foto, cursos que dicta y quitar el rol |
 | `/admin/membresia` | **Membresía mensual:** nombre, precio, a la venta o no, y la lista de suscripciones con su estado |
-| `/admin/sitio` | **Contenido del sitio:** entrenador, foto de portada, galería de fotos, testimonios, preguntas frecuentes, WhatsApp / Instagram / email, datos legales |
+| `/admin/sitio` | Entrenador, foto de portada, galería, testimonios, preguntas, contacto y datos legales |
+| `/admin/sitio/textos` | Textos de la portada agrupados por sección, con vista previa antes de guardar |
 | `/admin/arrepentimientos` | Solicitudes del botón de arrepentimiento |
 
 Notas:

@@ -24,6 +24,7 @@ from flask_login import current_user
 from werkzeug.utils import secure_filename
 
 from ajustes import ajustes_sitio, contacto_email, guardar_ajustes, whatsapp_digitos
+from contenido_web import CONTENIDO_INICIAL, SECCIONES
 from db import db
 from emailer import enviar_arrepentimiento, url_externa
 from extensions import limiter
@@ -34,6 +35,7 @@ from models import (
     Ajuste,
     Arrepentimiento,
     Foto,
+    ContenidoSitio,
     Imagen,
     Libro,
     Noticia,
@@ -117,6 +119,16 @@ def contenido_portada():
             "temas": temas_portada(ajustes_sitio().get("temas_portada"))}
 
 
+def textos_portada():
+    """Devuelve los textos editables, usando el texto original como valor de respaldo."""
+    textos = {seccion: valores.copy() for seccion, valores in CONTENIDO_INICIAL.items()}
+    filas = db.session.execute(db.select(ContenidoSitio)).scalars().all()
+    for fila in filas:
+        if fila.tipo == "texto" and fila.valor is not None and fila.clave in textos.get(fila.seccion, {}):
+            textos[fila.seccion][fila.clave] = fila.valor
+    return textos
+
+
 # ---------------------------------------------------------------------------
 # Imágenes
 # ---------------------------------------------------------------------------
@@ -181,6 +193,43 @@ def _siguiente_orden(modelo):
 # ---------------------------------------------------------------------------
 # Administración: ajustes del sitio
 # ---------------------------------------------------------------------------
+
+@bp.route("/admin/sitio/textos", methods=["GET", "POST"])
+@admin_required
+def admin_textos():
+    if request.method == "POST":
+        seccion = request.form.get("seccion", "")
+        config = SECCIONES.get(seccion)
+        if config is None:
+            abort(400)
+        valores = {}
+        errores = []
+        for clave, etiqueta, maximo in config["campos"]:
+            valor = (request.form.get(clave) or "").strip()
+            if len(valor) > maximo:
+                errores.append(f"{etiqueta}: usá hasta {maximo} caracteres.")
+            valores[clave] = valor
+        if errores:
+            for error in errores:
+                flash(error, "danger")
+            borrador = textos_portada()
+            borrador.setdefault(seccion, {}).update(valores)
+            return render_template("admin/sitio_textos.html", secciones=SECCIONES,
+                                   textos=borrador, expandida=seccion)
+        for clave, valor in valores.items():
+            fila = db.session.execute(db.select(ContenidoSitio).where(
+                ContenidoSitio.seccion == seccion, ContenidoSitio.clave == clave
+            )).scalar_one_or_none()
+            if fila is None:
+                fila = ContenidoSitio(seccion=seccion, clave=clave, tipo="texto")
+                db.session.add(fila)
+            fila.tipo = "texto"
+            fila.valor = valor
+        db.session.commit()
+        flash("Guardado ✓", "success")
+        return redirect(url_for("sitio.admin_textos") + f"#{seccion}")
+
+    return render_template("admin/sitio_textos.html", secciones=SECCIONES, textos=textos_portada())
 
 @bp.route("/admin/sitio", methods=["GET", "POST"])
 @admin_required
