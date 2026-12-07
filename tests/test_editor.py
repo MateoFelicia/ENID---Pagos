@@ -87,3 +87,44 @@ def test_profe_no_puede_abrir_ni_modificar_curso_ajeno(app, cliente_admin, curso
     }).status_code == 403
     with ctx():
         assert db.session.execute(db.select(db.func.count(Recurso.id))).scalar_one() == 0
+
+
+def test_ordenar_clases_con_orden_duplicado(app, curso):
+    profe = hacer_profe(app, curso)
+    with ctx():
+        clases = db.session.execute(
+            db.select(Clase).where(Clase.curso_id == curso).order_by(Clase.id)
+        ).scalars().all()
+        clases[0].orden = clases[1].orden = 1
+        primera_id, segunda_id = clases[0].id, clases[1].id
+        db.session.commit()
+
+    respuesta = profe.post(f"/cursos/{curso}/ordenar", data={
+        "tipo": "clase", "id": segunda_id, "direccion": "arriba",
+    })
+    assert respuesta.status_code == 302
+    with ctx():
+        clases = db.session.execute(
+            db.select(Clase).where(Clase.curso_id == curso).order_by(Clase.orden, Clase.id)
+        ).scalars().all()
+        assert [clase.id for clase in clases] == [segunda_id, primera_id]
+        assert [clase.orden for clase in clases] == [1, 2]
+
+
+def test_profe_no_puede_reordenar_curso_ajeno_y_id_ajeno_da_404(app, curso):
+    profe = hacer_profe(app, curso)
+    with ctx():
+        ajeno = Curso(nombre="Ajeno", precio=5000, activo=True)
+        db.session.add(ajeno)
+        db.session.flush()
+        clase_ajena = Clase(curso=ajeno, titulo="Clase ajena", orden=1)
+        db.session.add(clase_ajena)
+        db.session.commit()
+        curso_ajeno_id, clase_ajena_id = ajeno.id, clase_ajena.id
+
+    assert profe.post(f"/cursos/{curso_ajeno_id}/ordenar", data={
+        "tipo": "clase", "id": clase_ajena_id, "direccion": "arriba",
+    }).status_code == 403
+    assert profe.post(f"/cursos/{curso}/ordenar", data={
+        "tipo": "clase", "id": clase_ajena_id, "direccion": "arriba",
+    }).status_code == 404

@@ -165,7 +165,7 @@ def nuevo_recurso(curso_id, clase_id):
     if clase is None or clase.curso_id != curso.id:
         abort(404)
     tipo = request.form.get("tipo", "")
-    recurso = Recurso(clase=clase, orden=len(clase.recursos) + 1)
+    recurso = Recurso(clase=clase, orden=max((item.orden for item in clase.recursos), default=0) + 1)
     if _guardar_recurso(recurso, clase, tipo):
         db.session.add(recurso)
         db.session.commit()
@@ -207,12 +207,16 @@ def ordenar(curso_id):
     direccion = -1 if request.form.get("direccion") == "arriba" else 1
     if tipo == "modulo":
         actual = db.session.get(Modulo, identidad)
+        if actual is None or actual.curso_id != curso.id:
+            abort(404)
         lista = curso.modulos
         clave_grupo = lambda item: True
     elif tipo == "clase":
         actual = db.session.get(Clase, identidad)
+        if actual is None or actual.curso_id != curso.id:
+            abort(404)
         lista = curso.clases
-        clave_grupo = lambda item: actual is not None and item.modulo_id == actual.modulo_id
+        clave_grupo = lambda item: item.modulo_id == actual.modulo_id
     elif tipo == "recurso":
         actual = db.session.get(Recurso, identidad)
         if actual is None or actual.clase.curso_id != curso.id:
@@ -221,12 +225,12 @@ def ordenar(curso_id):
         clave_grupo = lambda item: True
     else:
         abort(400)
-    if actual is None or getattr(actual, "curso_id", None) != curso.id and tipo != "recurso":
-        abort(404)
     grupo = [item for item in lista if clave_grupo(item)]
     posicion = grupo.index(actual)
     destino = posicion + direccion
     if 0 <= destino < len(grupo):
+        for orden, item in enumerate(grupo, 1):
+            item.orden = orden
         grupo[posicion].orden, grupo[destino].orden = grupo[destino].orden, grupo[posicion].orden
         db.session.commit()
         flash("Orden actualizado ✓", "success")
