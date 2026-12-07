@@ -37,6 +37,7 @@ from sqlalchemy.orm import selectinload
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import aula
+import editor
 import membresia
 import noticias
 import recursos
@@ -156,6 +157,7 @@ login_manager.login_message_category = "warning"
 app.register_blueprint(sitio.bp)
 app.register_blueprint(gestion.bp)
 app.register_blueprint(aula.bp)
+app.register_blueprint(editor.bp)
 app.register_blueprint(profes.bp)
 app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)

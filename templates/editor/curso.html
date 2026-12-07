@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Editor de {{ curso.nombre }} | ENID{% endblock %}
+
+{% block content %}
+<section class="container py-4 py-lg-5">
+    <header class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <p class="text-danger fw-bold text-uppercase mb-2">{{ "Administración" if current_user.es_admin else "Panel del profe" }}</p>
+            <h1 class="display-6 fw-bold mb-2">{{ curso.nombre }}</h1>
+            <p class="text-secondary mb-0">Ordená módulos, clases y materiales. Los cambios se guardan al confirmar cada formulario.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if current_user.es_admin %}
+            <a href="{{ url_for('administrar_cursos') }}" class="btn btn-outline-secondary">Volver a cursos</a>
+            {% else %}
+            <a href="{{ url_for('profes.panel') }}" class="btn btn-outline-secondary">Volver a mis cursos</a>
+            {% endif %}
+            <a href="{{ url_for('aula.nuevo_modulo', curso_id=curso.id) }}" class="btn btn-outline-dark">+ Módulo</a>
+            <a href="{{ url_for('nueva_clase', curso_id=curso.id) }}" class="btn btn-danger">+ Clase</a>
+        </div>
+    </header>
+
+    {% set grupos = namespace() %}
+    <div class="d-grid gap-3">
+        {% for modulo in curso.modulos %}
+        <section class="bg-white rounded-4 shadow-sm p-3 p-lg-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+                <div><span class="text-danger fw-bold">Módulo {{ modulo.orden }}</span><h2 class="h5 fw-bold mb-0">{{ modulo.titulo }}</h2>
+                    {% if modulo.descripcion %}<p class="small text-secondary mb-0 mt-1">{{ modulo.descripcion }}</p>{% endif %}</div>
+                <div class="d-flex gap-2 align-items-center">
+                    {% for direccion, flecha, etiqueta in [('arriba','↑','Subir módulo'),('abajo','↓','Bajar módulo')] %}
+                    <form method="post" action="{{ url_for('editor.ordenar', curso_id=curso.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tipo" value="modulo"><input type="hidden" name="id" value="{{ modulo.id }}"><input type="hidden" name="direccion" value="{{ direccion }}"><button class="btn btn-sm btn-outline-secondary" aria-label="{{ etiqueta }}">{{ flecha }}</button></form>
+                    {% endfor %}
+                    <a class="btn btn-sm btn-outline-dark" href="{{ url_for('aula.editar_modulo', modulo_id=modulo.id) }}">Editar módulo</a>
+                    <a class="btn btn-sm btn-danger" href="{{ url_for('nueva_clase', curso_id=curso.id, modulo=modulo.id) }}">+ Clase</a>
+                </div>
+            </div>
+            <div class="d-grid gap-3">
+                {% for clase in modulo.clases %}
+                {% include "editor/_clase.html" %}
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+
+        {% set sueltas = curso.clases | selectattr('modulo_id', 'none') | list %}
+        {% if sueltas or not curso.modulos %}
+        <section class="bg-white rounded-4 shadow-sm p-3 p-lg-4">
+            <h2 class="h5 fw-bold mb-3">{{ "Clases sin módulo" if curso.modulos else "Clases" }}</h2>
+            <div class="d-grid gap-3">
+                {% for clase in sueltas %}{% include "editor/_clase.html" %}{% endfor %}
+                {% if not sueltas %}<p class="text-secondary mb-0">Todavía no hay clases. Usá «+ Clase» para agregar la primera.</p>{% endif %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-video-preview]').forEach((zona) => {
+    const campo = zona.querySelector('input[name="url"]');
+    const caja = zona.querySelector('[data-preview-box]');
+    const frame = caja.querySelector('iframe');
+    const aviso = zona.querySelector('[data-invalid-link]');
+    const actualizar = () => {
+        let url;
+        try { url = new URL(campo.value); } catch { url = null; }
+        const host = url?.hostname.replace(/^www\./, '').replace(/^m\./, '');
+        const partes = url?.pathname.split('/').filter(Boolean) || [];
+        let embed = '';
+        if (url && ['youtube.com', 'youtube-nocookie.com'].includes(host)) {
+            const id = url.pathname === '/watch' ? url.searchParams.get('v') : (['embed', 'shorts', 'live'].includes(partes[0]) ? partes[1] : '');
+            if (/^[A-Za-z0-9_-]{11}$/.test(id || '')) embed = `https://www.youtube-nocookie.com/embed/${id}`;
+        } else if (url && host === 'youtu.be' && /^[A-Za-z0-9_-]{11}$/.test(partes[0] || '')) {
+            embed = `https://www.youtube-nocookie.com/embed/${partes[0]}`;
+        } else if (url && host === 'vimeo.com' && /^\d+$/.test(partes[0] || '')) {
+            embed = `https://player.vimeo.com/video/${partes[0]}`;
+        } else if (url && host === 'drive.google.com' && partes[0] === 'file' && partes[1] === 'd' && partes[2]) {
+            embed = `https://drive.google.com/file/d/${partes[2]}/preview`;
+        }
+        caja.classList.toggle('d-none', !embed);
+        aviso.classList.toggle('d-none', !campo.value || Boolean(embed));
+        if (embed && frame.src !== embed) frame.src = embed;
+        if (!embed) frame.removeAttribute('src');
+    };
+    campo.addEventListener('input', actualizar);
+    actualizar();
+});
+</script>
+{% endblock %}

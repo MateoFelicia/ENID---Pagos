@@ -44,6 +44,8 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-2">
+                            <a href="{{ url_for('editor.curso', curso_id=curso.id) }}"
+                                class="btn btn-sm btn-danger">Abrir editor</a>
                             <a href="{{ url_for('administrar_clases', curso_id=curso.id) }}"
                                 class="btn btn-sm btn-dark">
                                 Clases ({{ curso.clases | length }})

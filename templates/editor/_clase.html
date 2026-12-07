@@ -1,0 +1,92 @@
+<article class="border rounded-3 p-3" id="clase-{{ clase.id }}">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge text-bg-light border text-dark">Clase {{ clase.orden }}</span>
+                {% if not clase.publicada %}<span class="badge text-bg-warning">Borrador</span>{% endif %}
+                <h3 class="h6 fw-bold mb-0">{{ clase.titulo }}</h3>
+            </div>
+            {% if clase.descripcion %}<p class="small text-secondary mt-1 mb-0">{{ clase.descripcion }}</p>{% endif %}
+        </div>
+        <div class="d-flex gap-2 align-items-start flex-wrap">
+            {% for direccion, flecha, etiqueta in [('arriba','↑','Subir clase'),('abajo','↓','Bajar clase')] %}
+            <form method="post" action="{{ url_for('editor.ordenar', curso_id=curso.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tipo" value="clase"><input type="hidden" name="id" value="{{ clase.id }}"><input type="hidden" name="direccion" value="{{ direccion }}"><button class="btn btn-sm btn-outline-secondary" aria-label="{{ etiqueta }}">{{ flecha }}</button></form>
+            {% endfor %}
+            <a class="btn btn-sm btn-outline-dark" href="{{ url_for('editar_clase', clase_id=clase.id) }}">Editar clase</a>
+        </div>
+    </div>
+
+    {% if clase.recursos %}
+    <div class="d-grid gap-3 mb-3">
+        {% for recurso in clase.recursos %}
+        <div class="bg-light rounded-3 p-3">
+            <form method="post" enctype="multipart/form-data" action="{{ url_for('editor.guardar_recurso', curso_id=curso.id, recurso_id=recurso.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-3"><label class="form-label small" for="titulo-{{ recurso.id }}">Título</label><input id="titulo-{{ recurso.id }}" class="form-control" name="titulo" maxlength="160" required value="{{ recurso.titulo }}"></div>
+                    {% if recurso.tipo in ('video','link') %}
+                    <div class="col-12 col-md-6"><label class="form-label small" for="url-{{ recurso.id }}">{{ "Link del video" if recurso.tipo == 'video' else "Link" }}</label><input id="url-{{ recurso.id }}" class="form-control" name="url" type="url" value="{{ recurso.url or '' }}" placeholder="https://…"></div>
+                    {% elif recurso.tipo == 'texto' %}
+                    <div class="col-12 col-md-6"><label class="form-label small" for="texto-{{ recurso.id }}">Texto</label><textarea id="texto-{{ recurso.id }}" class="form-control" name="texto" rows="2" required>{{ recurso.texto or '' }}</textarea></div>
+                    {% elif recurso.tipo == 'foto' %}
+                    <div class="col-12 col-md-6"><label class="form-label small" for="foto-{{ recurso.id }}">Cambiar foto (opcional)</label><input id="foto-{{ recurso.id }}" class="form-control" type="file" name="foto" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"></div>
+                    {% else %}
+                    <div class="col-12 col-md-6"><label class="form-label small" for="archivo-{{ recurso.id }}">Reemplazar archivo (opcional)</label><input id="archivo-{{ recurso.id }}" class="form-control" type="file" name="archivo"></div>
+                    {% endif %}
+                    <div class="col-12 col-md-3 d-flex gap-2">
+                        <button class="btn btn-sm btn-danger flex-grow-1">Guardar</button>
+                        {% for direccion, flecha, etiqueta in [('arriba','↑','Subir recurso'),('abajo','↓','Bajar recurso')] %}
+                        <button form="orden-{{ recurso.id }}-{{ direccion }}" class="btn btn-sm btn-outline-secondary" aria-label="{{ etiqueta }}">{{ flecha }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if recurso.tipo == 'video' %}
+                <div class="mt-3">
+                    {% if recurso.archivo_datos %}<span class="small text-secondary">Video subido: {{ recurso.archivo_nombre }}</span>
+                    {% elif embeds.get(recurso.id) %}<div class="ratio ratio-16x9" style="max-width:640px"><iframe src="{{ embeds[recurso.id] }}" title="Vista previa de {{ recurso.titulo }}" loading="lazy" allowfullscreen></iframe></div>
+                    {% endif %}
+                    <label class="form-label small mt-2" for="capitulos-{{ recurso.id }}">Partes del video <span class="text-secondary">(una por línea: título | mm:ss)</span></label>
+                    <textarea id="capitulos-{{ recurso.id }}" class="form-control font-monospace" name="capitulos" rows="3" placeholder="Presión | 01:25&#10;Definición | 03:40">{% for capitulo in recurso.capitulos %}{{ capitulo.titulo }} | {{ '%02d' | format(capitulo.segundos // 60) }}:{{ '%02d' | format(capitulo.segundos % 60) }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
+                </div>
+                {% elif recurso.tipo == 'foto' and recurso.imagen_id %}<img class="img-fluid rounded mt-2" style="max-height:180px" src="{{ url_for('sitio.media', imagen_id=recurso.imagen_id) }}" alt="Vista previa de {{ recurso.titulo }}">
+                {% elif recurso.tipo == 'archivo' and recurso.archivo_nombre %}<p class="small text-secondary mt-2 mb-0">Archivo actual: {{ recurso.archivo_nombre }}</p>
+                {% endif %}
+            </form>
+            <div class="d-flex justify-content-end mt-2">
+                {% for direccion, flecha, etiqueta in [('arriba','↑','Subir recurso'),('abajo','↓','Bajar recurso')] %}
+                <form id="orden-{{ recurso.id }}-{{ direccion }}" method="post" action="{{ url_for('editor.ordenar', curso_id=curso.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="tipo" value="recurso"><input type="hidden" name="id" value="{{ recurso.id }}"><input type="hidden" name="direccion" value="{{ direccion }}"></form>
+                {% endfor %}
+                <form method="post" action="{{ url_for('editor.eliminar_recurso', curso_id=curso.id, recurso_id=recurso.id) }}" onsubmit="return confirm('¿Querés borrar este recurso? No se puede deshacer.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Borrar recurso</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <details>
+        <summary class="btn btn-sm btn-outline-danger">+ Agregar recurso</summary>
+        <form class="mt-3 p-3 border rounded-3" method="post" enctype="multipart/form-data" action="{{ url_for('editor.nuevo_recurso', curso_id=curso.id, clase_id=clase.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4"><label class="form-label" for="nuevo-titulo-{{ clase.id }}">Título del recurso</label><input id="nuevo-titulo-{{ clase.id }}" class="form-control" name="titulo" maxlength="160" required></div>
+                <div class="col-12 col-md-4" data-video-preview>
+                    <label class="form-label" for="nuevo-url-{{ clase.id }}">Link de video o enlace</label>
+                    <input id="nuevo-url-{{ clase.id }}" class="form-control" name="url" type="url" placeholder="https://…">
+                    <div class="ratio ratio-16x9 mt-2 d-none" data-preview-box><iframe title="Vista previa del video" loading="lazy" allowfullscreen></iframe></div>
+                    <small class="text-danger d-none" data-invalid-link>Revisá el link de YouTube, Vimeo o Drive.</small>
+                </div>
+                <div class="col-12 col-md-4"><label class="form-label" for="nuevo-texto-{{ clase.id }}">Texto o material</label><textarea id="nuevo-texto-{{ clase.id }}" class="form-control" name="texto" rows="2" placeholder="Para un recurso de texto"></textarea></div>
+                <div class="col-12 col-md-6"><label class="form-label" for="nuevo-foto-{{ clase.id }}">Foto (JPG, PNG, WEBP o GIF; hasta 10 MB)</label><input id="nuevo-foto-{{ clase.id }}" class="form-control" name="foto" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"></div>
+                <div class="col-12 col-md-6"><label class="form-label" for="nuevo-archivo-{{ clase.id }}">Archivo (hasta 30 MB)</label><input id="nuevo-archivo-{{ clase.id }}" class="form-control" name="archivo" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.mp4,.webm,.mov"></div>
+                <div class="col-12"><label class="form-label" for="nuevo-capitulos-{{ clase.id }}">Partes del video <span class="text-secondary">(título | mm:ss, una por línea)</span></label><textarea id="nuevo-capitulos-{{ clase.id }}" class="form-control font-monospace" name="capitulos" rows="2" placeholder="Presión | 01:25&#10;Definición | 03:40"></textarea></div>
+                <div class="col-12 d-flex flex-wrap gap-2 mt-3">
+                    {% for tipo, texto_boton in [('video','+ Video'),('link','+ Link'),('foto','+ Foto'),('archivo','+ Archivo'),('texto','+ Texto')] %}
+                    <button class="btn {{ 'btn-danger' if tipo == 'video' else 'btn-outline-dark' }}" name="tipo" value="{{ tipo }}">{{ texto_boton }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+    </details>
+</article>
