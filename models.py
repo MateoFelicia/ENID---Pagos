@@ -170,6 +170,12 @@ class Clase(db.Model):
         cascade="all, delete-orphan",
         order_by="Parte.orden, Parte.id"
     )
+    recursos = db.relationship(
+        "Recurso",
+        back_populates="clase",
+        cascade="all, delete-orphan",
+        order_by="Recurso.orden, Recurso.id"
+    )
     progresos = db.relationship("Progreso", cascade="all, delete-orphan")
 
     def estado(self, ahora=None):
@@ -213,6 +219,61 @@ class Parte(db.Model):
 
     clase = db.relationship("Clase", back_populates="partes")
     progresos = db.relationship("Progreso", cascade="all, delete-orphan")
+
+
+class Recurso(db.Model):
+    """Material ordenado de una clase: video, enlace, imagen, archivo o texto."""
+    __tablename__ = "recursos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    clase_id = db.Column(db.Integer, db.ForeignKey("clases.id", ondelete="CASCADE"), nullable=False)
+    tipo = db.Column(db.String(20), nullable=False)
+    titulo = db.Column(db.String(160), nullable=False)
+    orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
+    url = db.Column(db.String(1000))
+    texto = db.Column(db.Text)
+    imagen_id = db.Column(db.Integer, db.ForeignKey("imagenes.id", ondelete="SET NULL"))
+    archivo_nombre = db.Column(db.String(255))
+    archivo_mimetype = db.Column(db.String(120))
+    archivo_datos = db.Column(db.LargeBinary)
+
+    clase = db.relationship("Clase", back_populates="recursos")
+    imagen = db.relationship("Imagen")
+    capitulos = db.relationship(
+        "CapituloVideo",
+        back_populates="recurso",
+        cascade="all, delete-orphan",
+        order_by="CapituloVideo.orden, CapituloVideo.id"
+    )
+
+
+class CapituloVideo(db.Model):
+    """Punto de inicio de un capítulo dentro de un recurso de video, en segundos."""
+    __tablename__ = "capitulos_video"
+    __table_args__ = (db.CheckConstraint("segundos >= 0", name="ck_capitulo_segundos_no_negativos"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    recurso_id = db.Column(db.Integer, db.ForeignKey("recursos.id", ondelete="CASCADE"), nullable=False)
+    titulo = db.Column(db.String(160), nullable=False)
+    segundos = db.Column(db.Integer, nullable=False)
+    orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
+
+    recurso = db.relationship("Recurso", back_populates="capitulos")
+
+
+class ContenidoSitio(db.Model):
+    """Contenido editable agrupado por sección y clave, para la página principal."""
+    __tablename__ = "contenido_sitio"
+    __table_args__ = (UniqueConstraint("seccion", "clave", name="uq_contenido_sitio_seccion_clave"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    seccion = db.Column(db.String(80), nullable=False)
+    clave = db.Column(db.String(120), nullable=False)
+    tipo = db.Column(db.String(20), nullable=False, default="texto", server_default="texto")
+    valor = db.Column(db.Text)
+    imagen_id = db.Column(db.Integer, db.ForeignKey("imagenes.id", ondelete="SET NULL"))
+
+    imagen = db.relationship("Imagen")
 
 
 class Progreso(db.Model):
