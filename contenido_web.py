@@ -93,15 +93,15 @@ SECCIONES = {
 CONTENIDO_INICIAL = {
     "meta": {
         "titulo": "Cursos de fútbol | Escuela de fútbol",
-        "descripcion": "Cursos de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.",
+        "descripcion": "Capacitación para entrenadores de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.",
     },
     "inicio": {
-        "etiqueta": "FORMACIÓN FUTBOLÍSTICA", "titulo_linea1": "CRECÉ EN EL JUEGO.",
-        "titulo_linea2": "DISFRUTÁ CADA PARTIDO.",
-        "descripcion": "Un espacio para aprender, entrenar y compartir la pasión por el fútbol.",
-        "boton_primario": "QUIERO INSCRIBIRME", "boton_secundario": "CONOCER LA PROPUESTA",
+        "etiqueta": "CAPACITACIÓN PARA ENTRENADORES", "titulo_linea1": "CRECÉ EN EL JUEGO.",
+        "titulo_linea2": "SUBÍ AL SIGUIENTE NIVEL.",
+        "descripcion": "Un espacio para capacitarse, aprender y potenciar tus virtudes.",
+        "boton_primario": "QUIERO INSCRIBIRME A ENID", "boton_secundario": "CONOCER LA PROPUESTA",
     },
-    "propuesta": {"etiqueta": "QUÉ VAS A APRENDER", "titulo": "HERRAMIENTAS PARA DIRIGIR Y FORMAR."},
+    "propuesta": {"etiqueta": "QUÉ VAS A APRENDER", "titulo": "HERRAMIENTAS PARA LIDERAR, ENTRENAR Y SISTEMATIZAR UN EQUIPO."},
     "modalidades": {
         "etiqueta": "CÓMO SE CURSA", "titulo": "EN VIVO, GRABADO Y A TU RITMO.",
         "vivo_titulo": "Clases en vivo", "vivo_texto": "Por Google Meet, con el profe. Preguntás en el momento.",

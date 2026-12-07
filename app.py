@@ -91,6 +91,7 @@ log = logging.getLogger("enid")
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+app.config["WHATSAPP_NUMERO"] = os.getenv("WHATSAPP_NUMERO", "5493515523929")
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("Falta SECRET_KEY en el archivo .env")
 

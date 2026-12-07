@@ -30,7 +30,7 @@ def test_icono_desconocido_no_rompe_y_no_inyecta_html():
 def test_portada_muestra_modalidades_y_temas_por_defecto(cliente):
     html = cliente.get("/").get_data(as_text=True)
     for texto in ("CÓMO SE CURSA", "Clases en vivo", "Clases grabadas", "A tu ritmo", "Acceso permanente",
-                  "QUÉ VAS A APRENDER", "TÁCTICA Y ESTRATEGIA", "PREPARACIÓN FÍSICA"):
+                  "QUÉ VAS A APRENDER", "CONOCIMIENTO DEL JUEGO", "METODOLOGÍA"):
         assert texto in html, texto
     assert html.count('class="icono') >= 12
     assert "membresía" not in html.split('id="modalidades"')[1].split("</section>")[0]  # sin plan a la venta
@@ -41,19 +41,19 @@ def test_dueno_cambia_los_temas_desde_el_panel(cliente_admin, cliente):
     assert "Ajustes guardados" in r.get_data(as_text=True)
     html = cliente.get("/").get_data(as_text=True)
     assert "ARBITRAJE" in html and "Reglas del juego." in html and "ARQUEROS" in html
-    assert "TÁCTICA Y ESTRATEGIA" not in html
+    assert "CONOCIMIENTO DEL JUEGO" not in html
 
 
 def test_temas_con_errores_no_se_guardan_y_se_explica_por_que(cliente_admin, cliente):
     html = guardar_temas(cliente_admin, "pizarra | Táctica\ncohete | Viajes espaciales\nvideo").get_data(as_text=True)
     assert "Línea 2: el ícono «cohete» no existe." in html and "Línea 3: falta el título" in html
-    assert "TÁCTICA Y ESTRATEGIA" in cliente.get("/").get_data(as_text=True)  # quedó lo anterior
+    assert "CONOCIMIENTO DEL JUEGO" in cliente.get("/").get_data(as_text=True)  # quedó lo anterior
 
 
-def test_sin_temas_la_seccion_no_aparece_y_el_boton_apunta_a_modalidades(cliente_admin, cliente):
+def test_sin_temas_la_seccion_y_su_enlace_no_aparecen(cliente_admin, cliente):
     guardar_temas(cliente_admin, "")
     html = cliente.get("/").get_data(as_text=True)
-    assert "QUÉ VAS A APRENDER" not in html and 'href="#modalidades"' in html
+    assert "QUÉ VAS A APRENDER" not in html and 'href="#propuesta"' not in html
 
 
 def test_temas_se_limitan_y_toleran_espacios():
@@ -99,3 +99,29 @@ def test_tarjeta_del_curso_muestra_la_ficha_con_iconos(cliente, curso):
     for dato in ("1 módulo", "2 clases", "4 videos", "3 h 20 min", "Con clases en vivo"):
         assert dato in texto, dato
     assert ficha.count("<svg") == 5
+
+
+def test_portada_muestra_cta_y_enlaces_solo_para_secciones_con_contenido(cliente):
+    html = cliente.get("/").get_data(as_text=True)
+    assert "CAPACITACIÓN PARA ENTRENADORES" in html
+    assert "SUBÍ AL SIGUIENTE NIVEL." in html
+    assert "Un espacio para capacitarse, aprender y potenciar tus virtudes." in html
+    assert "QUIERO INSCRIBIRME A ENID" in html
+    assert 'class="btn btn-danger btn-lg btn-inscripcion portada-cta"' in html
+    assert 'href="#propuesta">Conocer la propuesta</a>' in html
+    assert "Momentos del juego, estructuras en cada momento y sus respectivos principios." in html
+    assert "Planificación semanal, elaboración de una sesión y creación de los diferentes estímulos." in html
+    assert "Testimonios</a>" not in html
+    assert "Escuchar clase gratis</a>" not in html
+    assert "img/logo-enid.png" in html
+    assert "img/favicon-32.png" in html and "img/apple-touch-icon.png" in html
+
+
+def test_whatsapp_publico_usa_numero_configurable_y_no_aparece_en_admin(app, cliente, cliente_admin, monkeypatch):
+    monkeypatch.setitem(app.config, "WHATSAPP_NUMERO", "5491112345678")
+    html = cliente.get("/").get_data(as_text=True)
+    assert 'href="https://wa.me/5491112345678"' in html
+    assert 'target="_blank" rel="noopener"' in html
+    assert 'aria-label="Escribinos por WhatsApp"' in html
+    admin = cliente_admin.get("/admin/sitio").get_data(as_text=True)
+    assert 'class="boton-whatsapp"' not in admin
