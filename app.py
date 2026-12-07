@@ -75,6 +75,7 @@ from models import (
 )
 from progreso import armar_aula, resumen_curso, vistos
 from utils import (
+    acceso_a_curso,
     admin_required,
     destino_seguro,
     exigir_editor,
@@ -968,7 +969,8 @@ def comprar_curso(curso_id):
     if curso is None or not curso.activo:
         flash("Ese curso ya no está disponible.", "warning")
         return redirect(url_for("inicio"))
-    if inscripcion_con_acceso(current_user, curso):
+    if inscripcion_con_acceso(current_user, curso) or (
+            curso.modalidad == "vivo" and acceso_a_curso(current_user, curso)[0]):
         flash("Ya tenés acceso a este curso.", "info")
         return redirect(url_for("ver_curso", curso_id=curso.id))
     return _crear_preferencia(producto=curso, curso=curso)

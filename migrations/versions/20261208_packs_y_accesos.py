@@ -38,6 +38,12 @@ def upgrade():
 
 
 def downgrade():
+    conexion = op.get_bind()
+    if conexion.execute(sa.text("SELECT COUNT(*) FROM inscripciones WHERE pack_id IS NOT NULL")).scalar():
+        raise RuntimeError(
+            "Hay inscripciones a packs: no se puede volver atrás esta migración sin perderlas. "
+            "Exportalas y borralas a mano antes de hacer downgrade."
+        )
     with op.batch_alter_table("inscripciones") as batch:
         batch.drop_constraint("ck_inscripcion_curso_o_pack", type_="check")
         batch.alter_column("curso_id", existing_type=sa.Integer(), nullable=False)

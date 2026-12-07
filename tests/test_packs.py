@@ -166,3 +166,18 @@ def test_pack_sin_cursos_no_se_muestra_ni_se_vende(app):
     cliente = app.test_client()
     assert cliente.get(f"/pack/{pack_id}").status_code == 404
     assert f"/pack/{pack_id}" not in cliente.get("/").get_data(as_text=True)
+
+
+def test_no_se_cobra_un_modulo_que_ya_viene_en_un_pack_pagado(cliente_alumno, curso, mp):
+    with ctx():
+        c = db.session.get(Curso, curso)
+        pack = Pack(nombre="Pack con modulo", precio=1000, publicada=True, cursos=[c])
+        db.session.add(pack)
+        db.session.commit()
+        pid = pack.id
+    cliente_alumno.post(f"/comprar-pack/{pid}")
+    mp.pagos["883"] = pago_mp(883, 1, 1000)
+    enviar_webhook(cliente_alumno, 883)
+    total = len(mp.preferencias)
+    r = cliente_alumno.post(f"/comprar/{curso}")
+    assert r.status_code == 302 and len(mp.preferencias) == total
