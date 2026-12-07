@@ -52,9 +52,19 @@ SECCIONES = {
         "vista": ("titulo", "paso1_texto", "paso1_titulo"),
     },
     "cursos": {
-        "nombre": "Cursos",
+        "nombre": "Programa en vivo",
         "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160),
                    ("vacio", "Mensaje si todavía no hay cursos", 200)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "capsulas": {
+        "nombre": "Cápsulas pregrabadas",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "libros_entrenador": {
+        "nombre": "Libros del entrenador",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
         "vista": ("titulo", "etiqueta", None),
     },
     "testimonios": {
@@ -118,7 +128,9 @@ CONTENIDO_INICIAL = {
         "paso2_titulo": "PAGÁ SEGURO", "paso2_texto": "Pagás con Mercado Pago. Apenas se acredita, el acceso se habilita solo.",
         "paso3_titulo": "ENTRÁ Y ENTRENÁ", "paso3_texto": "Clases en vivo por Meet y clases grabadas para ver cuando quieras.",
     },
-    "cursos": {"etiqueta": "TU PRÓXIMO PASO", "titulo": "ELEGÍ TU CURSO ENID.", "vacio": "Todavía no hay cursos activos publicados."},
+    "cursos": {"etiqueta": "PROGRAMA EN VIVO", "titulo": "LOS 8 MÓDULOS ENID.", "vacio": "Todavía no hay cursos activos publicados."},
+    "capsulas": {"etiqueta": "GRABADAS, PARA SIEMPRE", "titulo": "CÁPSULAS PREGRABADAS."},
+    "libros_entrenador": {"etiqueta": "DEL AUTOR", "titulo": "LIBROS DEL ENTRENADOR."},
     "testimonios": {"etiqueta": "LO QUE DICEN", "titulo": "ELLOS YA ENTRENAN CON ENID."},
     "galeria": {"etiqueta": "EN LA CANCHA", "titulo": "MOMENTOS ENID."},
     "recursos": {"etiqueta": "GRATIS PARA TODOS", "titulo": "SEGUÍ APRENDIENDO."},

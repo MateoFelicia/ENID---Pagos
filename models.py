@@ -15,6 +15,11 @@ ZONA_ARGENTINA = timezone(timedelta(hours=-3))
 # Cuánto se considera que dura una clase en vivo (para mostrar "en vivo ahora")
 DURACION_CLASE = timedelta(hours=2)
 
+MODALIDADES = {
+    "vivo": "En vivo",
+    "capsula": "Cápsula pregrabada",
+}
+
 
 def ahora_argentina():
     return datetime.now(ZONA_ARGENTINA).replace(tzinfo=None)
@@ -114,6 +119,8 @@ class Curso(db.Model):
     precio = db.Column(db.Numeric(10, 2), nullable=False)
     activo = db.Column(db.Boolean, default=True, nullable=False)
     publicada = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    modalidad = db.Column(db.String(20), nullable=False, default="vivo", server_default="vivo")
+    numero = db.Column(db.Integer)
     # Legado: antes un curso tenía una sola clase. Ahora van en la tabla "clases"
     # (la migración copió estos datos). Ya no se usan; se conservan para no perder nada.
     meet_link = db.Column(db.String(300))
@@ -581,5 +588,6 @@ class Libro(db.Model):
     imagen_id = db.Column(db.Integer, db.ForeignKey("imagenes.id"))
     orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     visible = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    del_entrenador = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     imagen = db.relationship("Imagen")

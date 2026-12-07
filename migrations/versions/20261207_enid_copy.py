@@ -19,6 +19,8 @@ CONTENIDOS = (
     ("inicio", "boton_primario", "QUIERO INSCRIBIRME", "QUIERO INSCRIBIRME A ENID"),
     ("propuesta", "titulo", "HERRAMIENTAS PARA DIRIGIR Y FORMAR.",
      "HERRAMIENTAS PARA LIDERAR, ENTRENAR Y SISTEMATIZAR UN EQUIPO."),
+    ("cursos", "etiqueta", "TU PRÓXIMO PASO", "PROGRAMA EN VIVO"),
+    ("cursos", "titulo", "ELEGÍ TU CURSO ENID.", "LOS 8 MÓDULOS ENID."),
 )
 
 TEMAS_ANTERIORES = """\\

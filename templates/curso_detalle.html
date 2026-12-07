@@ -21,6 +21,11 @@
                 {% if curso.descripcion %}
                 <p class="text-secondary mb-3">{{ curso.descripcion }}</p>
                 {% endif %}
+                <p class="small text-secondary mb-3">
+                    <strong>Modalidad:</strong> {% if curso.modalidad == 'capsula' %}Cápsula pregrabada · Acceso permanente{% else %}En vivo{% endif %}
+                    {% if curso.modalidad == 'vivo' and curso.numero %} · <strong>Módulo {{ curso.numero }}</strong>{% endif %}
+                    {% if curso.modalidad == 'vivo' and curso.fecha %} · Inicio: {{ curso.fecha | dia }}{% endif %}
+                </p>
                 {% if curso.profesores %}
                 <p class="small mb-3"><strong>Dictado por:</strong>
                     {% for profe in curso.profesores %}{{ profe.nombre }}{% if profe.titulo_profesional %} <span class="text-secondary">({{ profe.titulo_profesional }})</span>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}

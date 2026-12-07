@@ -584,8 +584,11 @@ def nuevo_curso():
             nombre=form.nombre.data.strip(),
             descripcion=(form.descripcion.data or "").strip() or None,
             precio=form.precio.data,
+            fecha=datetime.combine(form.fecha.data, datetime.min.time()) if form.fecha.data and form.modalidad.data == "vivo" else None,
             activo=form.activo.data,
             publicada=form.publicada.data,
+            modalidad=form.modalidad.data,
+            numero=form.numero.data if form.modalidad.data == "vivo" else None,
         )
         db.session.add(curso)
         db.session.commit()
@@ -608,8 +611,11 @@ def editar_curso(curso_id):
         curso.nombre = form.nombre.data.strip()
         curso.descripcion = (form.descripcion.data or "").strip() or None
         curso.precio = form.precio.data
+        curso.fecha = datetime.combine(form.fecha.data, datetime.min.time()) if form.fecha.data and form.modalidad.data == "vivo" else None
         curso.activo = form.activo.data
         curso.publicada = form.publicada.data
+        curso.modalidad = form.modalidad.data
+        curso.numero = form.numero.data if form.modalidad.data == "vivo" else None
 
         db.session.commit()
         flash("Curso actualizado.", "success")
@@ -871,6 +877,11 @@ def inicio():
     cursos = db.session.execute(
         db.select(Curso).where(Curso.activo.is_(True), Curso.publicada.is_(True)).order_by(Curso.id)
     ).scalars().all()
+    cursos_vivos = sorted(
+        (curso for curso in cursos if curso.modalidad == "vivo"),
+        key=lambda curso: (curso.numero is None, curso.numero or 0, curso.fecha is None, curso.fecha, curso.id),
+    )
+    cursos_capsulas = [curso for curso in cursos if curso.modalidad == "capsula"]
 
     # Para que cada tarjeta muestre "Inscribirme", "Completar pago" o "Entrar al curso"
     estados = {}
@@ -883,7 +894,9 @@ def inicio():
             elif inscripcion.estado == "pendiente":
                 estados.setdefault(inscripcion.curso_id, "pendiente")
 
-    return render_template("index.html", cursos=cursos, estados=estados, ultimas_noticias=noticias.ultimas(),
+    return render_template("index.html", cursos=cursos_vivos, cursos_vivos=cursos_vivos,
+                           cursos_capsulas=cursos_capsulas, libros_entrenador=recursos.libros_entrenador_visibles(),
+                           estados=estados, ultimas_noticias=noticias.ultimas(),
                            recursos_gratis=recursos.cantidades(), ultimo_episodio=recursos.ultimo_episodio(),
                            textos=sitio.textos_portada(),
                            **sitio.contenido_portada())

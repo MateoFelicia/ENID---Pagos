@@ -277,6 +277,12 @@ body {
 .tarjeta-pago h3 {
     font-family: "Anton", sans-serif;
     font-size: 1.8rem;
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-pago p,
+.indice-modulos a {
+    overflow-wrap: anywhere;
 }
 
 .etiqueta-prueba {
