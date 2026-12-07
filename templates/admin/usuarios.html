@@ -65,6 +65,7 @@
                         <td>
                             <strong>{{ u.nombre }}</strong>
                             {% if u.es_admin %}<span class="badge text-bg-dark ms-1">Admin</span>{% endif %}
+                            {% if u.es_profesor %}<span class="badge text-bg-danger ms-1">Profe</span>{% endif %}
                             {% if not u.avisos_email %}<span class="badge text-bg-light border text-dark ms-1" title="Se dio de baja de los recordatorios">sin avisos</span>{% endif %}
                             <div class="small text-secondary">{{ u.email }}</div>
                             <div class="small text-secondary">Alta: {{ u.creado_en | dia }} · Último ingreso: {{ u.ultimo_ingreso | dia }}</div>
@@ -98,6 +99,16 @@
                         </td>
                         <td class="text-end">
                             <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+                                <form method="POST" action="{{ url_for('cambiar_rol_usuario', usuario_id=u.id) }}" class="d-flex gap-1">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <label class="visually-hidden" for="rol-{{ u.id }}">Rol de {{ u.nombre }}</label>
+                                    <select id="rol-{{ u.id }}" class="form-select form-select-sm" name="rol" aria-label="Rol de {{ u.nombre }}">
+                                        <option value="alumno" {{ 'selected' if not u.es_admin and not u.es_profesor }}>Alumno</option>
+                                        <option value="profe" {{ 'selected' if u.es_profesor and not u.es_admin }}>Profe</option>
+                                        <option value="admin" {{ 'selected' if u.es_admin }}>Admin</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-dark">Cambiar rol</button>
+                                </form>
                                 <a class="btn btn-sm btn-outline-dark"
                                     href="{{ url_for('nueva_inscripcion_manual', nombre=u.nombre, email=u.email) }}">
                                     Dar acceso

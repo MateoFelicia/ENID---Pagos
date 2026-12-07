@@ -27,7 +27,7 @@
 <body class="{% block body_class %}{% endblock %}">
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
 
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-escuela" aria-label="Navegación principal">
+    <nav class="navbar navbar-expand-xl navbar-dark navbar-escuela" aria-label="Navegación principal">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('inicio') }}">ENID</a>
 
@@ -37,7 +37,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('inicio') }}#propuesta">La propuesta</a>
                     </li>
@@ -78,6 +78,8 @@
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                             aria-expanded="false">Administración</a>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('panel_admin') }}">Panel de administración</a></li>
+                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('administrar_usuarios') }}">Alumnos</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('administrar_inscripciones') }}">Inscripciones</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('administrar_cursos') }}">Cursos y clases</a></li>
@@ -208,6 +210,7 @@
     </footer>
 
     <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 
 </html>

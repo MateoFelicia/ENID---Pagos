@@ -183,10 +183,11 @@ def resumen_curso(curso):
     clases = [c for c in curso.clases if c.publicada]
     ids_modulos = {m.id for m in curso.modulos}
     partes = [p for c in clases for p in c.partes]
+    videos_recursos = [r for c in clases for r in c.recursos if r.tipo == "video"]
     return ResumenCurso(
         modulos=len({c.modulo_id for c in clases if c.modulo_id in ids_modulos}),
         clases=len(clases),
-        videos=len(partes),
+        videos=len(partes) + len(videos_recursos),
         minutos=sum(p.duracion_min or 0 for p in partes),
         en_vivo=any(c.meet_link for c in clases),
     )

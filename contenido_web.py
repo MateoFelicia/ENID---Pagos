@@ -1,0 +1,132 @@
+"""Textos de la portada y secciones que el dueño puede editar desde la web."""
+
+SECCIONES = {
+    "meta": {
+        "nombre": "Título de la pestaña y descripción",
+        "campos": [("titulo", "Título de la página", 160), ("descripcion", "Descripción", 240)],
+        "vista": ("titulo", "descripcion", None),
+    },
+    "inicio": {
+        "nombre": "Inicio",
+        "campos": [
+            ("etiqueta", "Texto superior", 80),
+            ("titulo_linea1", "Título, primera línea", 100),
+            ("titulo_linea2", "Título, segunda línea", 100),
+            ("descripcion", "Bajada", 300),
+            ("boton_primario", "Botón principal", 60),
+            ("boton_secundario", "Botón secundario", 60),
+        ],
+        "vista": ("titulo_linea1", "descripcion", "boton_primario"),
+    },
+    "propuesta": {
+        "nombre": "Qué vas a aprender",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "modalidades": {
+        "nombre": "Cómo se cursa",
+        "campos": [
+            ("etiqueta", "Texto superior", 80), ("titulo", "Título", 160),
+            ("vivo_titulo", "Título: clases en vivo", 100), ("vivo_texto", "Texto: clases en vivo", 300),
+            ("grabadas_titulo", "Título: clases grabadas", 100), ("grabadas_texto", "Texto: clases grabadas", 300),
+            ("ritmo_titulo", "Título: a tu ritmo", 100), ("ritmo_texto", "Texto: a tu ritmo", 300),
+            ("acceso_titulo", "Título: acceso", 100), ("acceso_texto", "Texto: acceso", 300),
+            ("progreso_titulo", "Título: progreso", 100), ("progreso_texto", "Texto: progreso", 300),
+            ("celular_titulo", "Título: desde donde estés", 100), ("celular_texto", "Texto: desde donde estés", 300),
+        ],
+        "vista": ("titulo", "vivo_texto", None),
+    },
+    "sobre": {
+        "nombre": "Sobre nosotros",
+        "campos": [("etiqueta", "Texto superior", 80)],
+        "vista": ("etiqueta", "entrenador", None),
+    },
+    "pasos": {
+        "nombre": "Empezá en tres pasos",
+        "campos": [
+            ("etiqueta", "Texto superior", 80), ("titulo", "Título", 160),
+            ("paso1_titulo", "Paso 1 · Título", 100), ("paso1_texto", "Paso 1 · Texto", 300),
+            ("paso2_titulo", "Paso 2 · Título", 100), ("paso2_texto", "Paso 2 · Texto", 300),
+            ("paso3_titulo", "Paso 3 · Título", 100), ("paso3_texto", "Paso 3 · Texto", 300),
+        ],
+        "vista": ("titulo", "paso1_texto", "paso1_titulo"),
+    },
+    "cursos": {
+        "nombre": "Cursos",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160),
+                   ("vacio", "Mensaje si todavía no hay cursos", 200)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "testimonios": {
+        "nombre": "Testimonios",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "galeria": {
+        "nombre": "Fotos",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "recursos": {
+        "nombre": "Recursos gratuitos",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "novedades": {
+        "nombre": "Novedades",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160),
+                   ("bajada", "Texto de presentación", 200)],
+        "vista": ("titulo", "bajada", None),
+    },
+    "preguntas": {
+        "nombre": "Preguntas frecuentes",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
+        "vista": ("titulo", "etiqueta", None),
+    },
+    "cierre": {
+        "nombre": "Llamado final",
+        "campos": [("titulo", "Título", 160), ("texto", "Texto", 240), ("boton", "Botón", 60)],
+        "vista": ("titulo", "texto", "boton"),
+    },
+}
+
+CONTENIDO_INICIAL = {
+    "meta": {
+        "titulo": "Cursos de fútbol | Escuela de fútbol",
+        "descripcion": "Cursos de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.",
+    },
+    "inicio": {
+        "etiqueta": "FORMACIÓN FUTBOLÍSTICA", "titulo_linea1": "CRECÉ EN EL JUEGO.",
+        "titulo_linea2": "DISFRUTÁ CADA PARTIDO.",
+        "descripcion": "Un espacio para aprender, entrenar y compartir la pasión por el fútbol.",
+        "boton_primario": "QUIERO INSCRIBIRME", "boton_secundario": "CONOCER LA PROPUESTA",
+    },
+    "propuesta": {"etiqueta": "QUÉ VAS A APRENDER", "titulo": "HERRAMIENTAS PARA DIRIGIR Y FORMAR."},
+    "modalidades": {
+        "etiqueta": "CÓMO SE CURSA", "titulo": "EN VIVO, GRABADO Y A TU RITMO.",
+        "vivo_titulo": "Clases en vivo", "vivo_texto": "Por Google Meet, con el profe. Preguntás en el momento.",
+        "grabadas_titulo": "Clases grabadas", "grabadas_texto": "Si no llegás, la clase queda grabada para verla después.",
+        "ritmo_titulo": "A tu ritmo", "ritmo_texto": "Cada clase en partes cortas, como una lista de videos.",
+        "acceso_titulo": "Acceso permanente", "acceso_texto": "Pagás el curso una vez y queda en tu cuenta.",
+        "progreso_titulo": "Tu progreso a la vista", "progreso_texto": "Ves cuánto completaste de cada clase, módulo y curso.",
+        "celular_titulo": "Desde donde estés", "celular_texto": "En la compu, la tablet o el celular. Solo necesitás internet.",
+    },
+    "sobre": {"etiqueta": "EL ENTRENADOR"},
+    "pasos": {
+        "etiqueta": "ASÍ DE SIMPLE", "titulo": "EMPEZÁ EN TRES PASOS.",
+        "paso1_titulo": "ELEGÍ TU CURSO", "paso1_texto": "Creás tu cuenta en un minuto y elegís el curso que más te sirva.",
+        "paso2_titulo": "PAGÁ SEGURO", "paso2_texto": "Pagás con Mercado Pago. Apenas se acredita, el acceso se habilita solo.",
+        "paso3_titulo": "ENTRÁ Y ENTRENÁ", "paso3_texto": "Clases en vivo por Meet y clases grabadas para ver cuando quieras.",
+    },
+    "cursos": {"etiqueta": "TU PRÓXIMO PASO", "titulo": "ELEGÍ TU CURSO ENID.", "vacio": "Todavía no hay cursos activos publicados."},
+    "testimonios": {"etiqueta": "LO QUE DICEN", "titulo": "ELLOS YA ENTRENAN CON ENID."},
+    "galeria": {"etiqueta": "EN LA CANCHA", "titulo": "MOMENTOS ENID."},
+    "recursos": {"etiqueta": "GRATIS PARA TODOS", "titulo": "SEGUÍ APRENDIENDO."},
+    "novedades": {"etiqueta": "NOVEDADES", "titulo": "ENTERATE PRIMERO.", "bajada": "Cursos nuevos y clases en vivo, en tu mail"},
+    "preguntas": {"etiqueta": "DUDAS FRECUENTES", "titulo": "PREGUNTAS FRECUENTES."},
+    "cierre": {"titulo": "¿LISTO PARA EMPEZAR?", "texto": "Elegí tu curso y entrá a la primera clase hoy.", "boton": "VER LOS CURSOS"},
+}
+
+
+def claves_de_seccion(seccion):
+    return CONTENIDO_INICIAL.get(seccion, {}).keys()

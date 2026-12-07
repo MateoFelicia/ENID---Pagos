@@ -36,6 +36,11 @@
                     </td>
                     <td>${{ curso.precio | ars }} ARS</td>
                     <td>
+                        {% if curso.publicada %}
+                        <span class="badge text-bg-success">Publicado</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Borrador</span>
+                        {% endif %}<br>
                         {% if curso.activo %}
                         <span class="badge text-bg-success">Activo</span>
                         {% else %}
@@ -44,6 +49,8 @@
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-2">
+                            <a href="{{ url_for('editor.curso', curso_id=curso.id) }}"
+                                class="btn btn-sm btn-danger">Abrir editor</a>
                             <a href="{{ url_for('administrar_clases', curso_id=curso.id) }}"
                                 class="btn btn-sm btn-dark">
                                 Clases ({{ curso.clases | length }})

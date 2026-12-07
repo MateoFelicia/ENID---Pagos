@@ -67,6 +67,7 @@ class CursoForm(FlaskForm):
         validators=[DataRequired(), NumberRange(min=0.01)]
     )
     activo = BooleanField("Curso disponible", default=True)
+    publicada = BooleanField("Publicado para los alumnos", default=True)
     enviar = SubmitField("Guardar curso")
 
 

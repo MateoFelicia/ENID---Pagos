@@ -36,9 +36,21 @@
         {# ------------------------------------------------ reproductor #}
         <div class="col-12 col-lg-8">
             <div class="bg-white text-dark rounded-4 shadow overflow-hidden">
-                {% if embed %}
+                {% if video_archivo %}
                 <div class="ratio ratio-16x9 bg-black">
-                    <iframe src="{{ embed }}" title="{{ parte.titulo if parte else clase.titulo }}"
+                    <video controls preload="metadata" class="w-100 h-100"><source src="{{ video_archivo }}">Tu navegador no pudo cargar el video.</video>
+                </div>
+                {% elif recurso and recurso.tipo == 'foto' and recurso.imagen_id %}
+                <img class="img-fluid w-100" src="{{ url_for('aula.recurso_imagen', curso_id=curso.id, recurso_id=recurso.id) }}" alt="{{ recurso.titulo }}">
+                {% elif recurso and recurso.tipo == 'texto' %}
+                <div class="p-4 bg-light" style="white-space:pre-line">{{ recurso.texto }}</div>
+                {% elif recurso and recurso.tipo == 'archivo' %}
+                <div class="p-4 bg-light"><a class="btn btn-danger" href="{{ url_for('aula.recurso_archivo', curso_id=curso.id, recurso_id=recurso.id) }}">Descargar {{ recurso.archivo_nombre or recurso.titulo }}</a></div>
+                {% elif recurso and recurso.tipo == 'link' %}
+                <div class="p-4 bg-light"><a class="btn btn-danger" href="{{ recurso.url }}" target="_blank" rel="noopener noreferrer">Abrir {{ recurso.titulo }}</a></div>
+                {% elif embed %}
+                <div class="ratio ratio-16x9 bg-black">
+                    <iframe src="{{ embed }}" title="{{ recurso.titulo if recurso else (parte.titulo if parte else clase.titulo) }}"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                         allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 </div>
@@ -102,6 +114,36 @@
                                 {% if p.duracion_min %}<span class="d-block small text-secondary">{{ p.duracion_min }} min</span>{% endif %}
                             </span>
                         </a>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% endif %}
+
+            {% if recursos %}
+            <div class="bg-white text-dark rounded-4 shadow p-3 mb-4">
+                <h2 class="h6 fw-bold px-1 mb-2">Recursos de la clase</h2>
+                <ol class="list-unstyled mb-0 lista-partes">
+                    {% for r in recursos %}
+                    <li>
+                        {% if r.tipo == 'link' %}
+                        <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark" href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><span class="numero">↗</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
+                        {% elif r.tipo == 'archivo' %}
+                        <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark" href="{{ url_for('aula.recurso_archivo', curso_id=curso.id, recurso_id=r.id) }}"><span class="numero">↓</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
+                        {% elif r.tipo == 'foto' %}
+                        <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark {{ 'activa' if recurso and r.id == recurso.id }}" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=r.id) }}"><span class="numero">▧</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
+                        {% elif r.tipo == 'texto' %}
+                        <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark {{ 'activa' if recurso and r.id == recurso.id }}" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=r.id) }}"><span class="numero">≡</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
+                        {% else %}
+                        <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark {{ 'activa' if recurso and r.id == recurso.id }}" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=r.id) }}"><span class="numero">{{ loop.index }}</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
+                        {% if recurso and r.id == recurso.id and r.capitulos %}
+                        <ul class="list-unstyled ms-4 mb-2 border-start ps-2">
+                            {% for c in r.capitulos %}
+                            <li><a class="d-block small rounded p-1 text-decoration-none {{ 'fw-bold text-danger' if capitulo and capitulo.id == c.id else 'text-secondary' }}" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=r.id, capitulo=c.id) }}">{{ c.titulo }} <span class="text-nowrap">{{ '%02d' | format(c.segundos // 60) }}:{{ '%02d' | format(c.segundos % 60) }}</span></a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endif %}
                     </li>
                     {% endfor %}
                 </ol>

@@ -35,7 +35,7 @@ body {
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent);
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .navbar-escuela .navbar-collapse {
         margin-top: 0.75rem;
         padding: 1rem;

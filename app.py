@@ -37,6 +37,7 @@ from sqlalchemy.orm import selectinload
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import aula
+import editor
 import membresia
 import noticias
 import recursos
@@ -156,6 +157,7 @@ login_manager.login_message_category = "warning"
 app.register_blueprint(sitio.bp)
 app.register_blueprint(gestion.bp)
 app.register_blueprint(aula.bp)
+app.register_blueprint(editor.bp)
 app.register_blueprint(profes.bp)
 app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
@@ -324,6 +326,20 @@ def administrar_cursos():
     return render_template("admin/cursos.html", cursos=cursos)
 
 
+@app.route("/admin")
+@admin_required
+def panel_admin():
+    """Inicio del panel de administración."""
+    usuarios = db.session.execute(db.select(Usuario)).scalars().all()
+    cursos = db.session.execute(db.select(Curso)).scalars().all()
+    resumen = {
+        "cursos": len(cursos),
+        "alumnos": sum(1 for u in usuarios if not u.es_admin and not u.es_profesor),
+        "profes": sum(1 for u in usuarios if u.es_profesor and not u.es_admin),
+    }
+    return render_template("admin/panel.html", resumen=resumen)
+
+
 @app.route("/admin/inscripciones")
 @admin_required
 def administrar_inscripciones():
@@ -349,7 +365,7 @@ def administrar_usuarios():
     inscripciones = db.session.execute(db.select(Inscripcion)).scalars().all()
 
     stats = {
-        "alumnos": sum(1 for u in usuarios if not u.es_admin),
+        "alumnos": sum(1 for u in usuarios if not u.es_admin and not u.es_profesor),
         "pagadas": sum(1 for i in inscripciones if i.estado == "pagada"),
         "pendientes": sum(1 for i in inscripciones if i.estado == "pendiente"),
         "manuales": sum(1 for i in inscripciones if i.origen == "manual"),
@@ -359,6 +375,36 @@ def administrar_usuarios():
         ),
     }
     return render_template("admin/usuarios.html", usuarios=usuarios, stats=stats)
+
+
+@app.route("/admin/usuarios/<int:usuario_id>/rol", methods=["POST"])
+@admin_required
+def cambiar_rol_usuario(usuario_id):
+    usuario = db.session.get(Usuario, usuario_id)
+    if usuario is None:
+        abort(404)
+    if usuario.id == current_user.id:
+        flash("No podés cambiar tu propio rol desde esta pantalla.", "warning")
+        return redirect(url_for("administrar_usuarios"))
+
+    rol = request.form.get("rol")
+    if rol not in {"admin", "profe", "alumno"}:
+        abort(400)
+    if usuario.es_admin and rol != "admin":
+        cantidad_admins = db.session.execute(
+            db.select(db.func.count(Usuario.id)).where(Usuario.es_admin.is_(True))
+        ).scalar_one()
+        if cantidad_admins <= 1:
+            flash("No se puede quitar el único rol de administrador.", "danger")
+            return redirect(url_for("administrar_usuarios"))
+
+    usuario.es_admin = rol == "admin"
+    usuario.es_profesor = rol == "profe"
+    if not usuario.es_profesor:
+        usuario.cursos_dictados = []
+    db.session.commit()
+    flash(f"Rol actualizado para {usuario.nombre}.", "success")
+    return redirect(url_for("administrar_usuarios"))
 
 
 def _celda_segura(valor):
@@ -529,6 +575,8 @@ def nueva_inscripcion_manual():
 @admin_required
 def nuevo_curso():
     form = CursoForm()
+    if request.method == "GET":
+        form.publicada.data = False  # un curso nuevo empieza como borrador
 
     if form.validate_on_submit():
         curso = Curso(
@@ -536,6 +584,7 @@ def nuevo_curso():
             descripcion=(form.descripcion.data or "").strip() or None,
             precio=form.precio.data,
             activo=form.activo.data,
+            publicada=form.publicada.data,
         )
         db.session.add(curso)
         db.session.commit()
@@ -559,6 +608,7 @@ def editar_curso(curso_id):
         curso.descripcion = (form.descripcion.data or "").strip() or None
         curso.precio = form.precio.data
         curso.activo = form.activo.data
+        curso.publicada = form.publicada.data
 
         db.session.commit()
         flash("Curso actualizado.", "success")
@@ -770,11 +820,11 @@ def cerrar_sesion():
 @app.route("/mis-inscripciones")
 @login_required
 def mis_inscripciones():
-    inscripciones = db.session.execute(
-        db.select(Inscripcion)
-        .where(Inscripcion.usuario_id == current_user.id)
-        .order_by(Inscripcion.id.desc())
-    ).scalars().all()
+    consulta = db.select(Inscripcion).where(Inscripcion.usuario_id == current_user.id)
+    if not current_user.es_admin:
+        consulta = consulta.where(Curso.publicada.is_(True) | Curso.profesores.any(Usuario.id == current_user.id))
+        consulta = consulta.join(Curso, Inscripcion.curso_id == Curso.id)
+    inscripciones = db.session.execute(consulta.order_by(Inscripcion.id.desc())).scalars().all()
     return render_template("mis_inscripciones.html", inscripciones=inscripciones)
 
 
@@ -785,13 +835,16 @@ def ver_curso(curso_id):
     if curso is None:
         abort(404)
 
+    editor = puede_editar_curso(current_user, curso)
+    if not curso.publicada and not editor:
+        abort(404)
+
     if not tiene_acceso_curso(current_user, curso):
         flash("No tenés acceso a este curso.", "warning")
         return redirect(url_for("mis_inscripciones"))
 
     ahora = ahora_argentina()
     # Los alumnos solo ven las clases publicadas; el admin también ve los borradores
-    editor = puede_editar_curso(current_user, curso)
     clases = [c for c in curso.clases if c.publicada or editor]
     proxima = min(
         (c for c in clases if c.fecha and c.estado(ahora) in ("proxima", "en_curso")),
@@ -815,7 +868,7 @@ def ver_curso(curso_id):
 @app.route("/")
 def inicio():
     cursos = db.session.execute(
-        db.select(Curso).where(Curso.activo.is_(True)).order_by(Curso.id)
+        db.select(Curso).where(Curso.activo.is_(True), Curso.publicada.is_(True)).order_by(Curso.id)
     ).scalars().all()
 
     # Para que cada tarjeta muestre "Inscribirme", "Completar pago" o "Entrar al curso"
@@ -831,6 +884,7 @@ def inicio():
 
     return render_template("index.html", cursos=cursos, estados=estados, ultimas_noticias=noticias.ultimas(),
                            recursos_gratis=recursos.cantidades(), ultimo_episodio=recursos.ultimo_episodio(),
+                           textos=sitio.textos_portada(),
                            **sitio.contenido_portada())
 
 
@@ -1176,22 +1230,27 @@ def confirmar_email(token):
 # ---------------------------------------------------------------------------
 
 @app.cli.command("crear-admin")
-@click.option("--email", prompt="Email del administrador")
-@click.option("--nombre", prompt="Nombre", default="Administrador")
-@click.password_option("--password", prompt="Contraseña (mínimo 8 caracteres)")
-def crear_admin(email, nombre, password):
-    """Crea un administrador, o promueve y actualiza la clave de un usuario existente."""
+@click.option("--email", envvar="ADMIN_EMAIL", help="Email definido en ADMIN_EMAIL.")
+@click.option("--nombre", envvar="ADMIN_NOMBRE", default="Administrador")
+def crear_admin(email, nombre):
+    """Crea el primer administrador usando ADMIN_EMAIL o promueve una cuenta existente."""
+    if not email or not email.strip():
+        raise click.ClickException("Definí ADMIN_EMAIL en el entorno o en el archivo .env.")
     email = email.strip().lower()
-    if len(password) < 8:
-        raise click.ClickException("La contraseña debe tener al menos 8 caracteres.")
-
     usuario = db.session.execute(
         db.select(Usuario).where(db.func.lower(Usuario.email) == email)
     ).scalar_one_or_none()
     if usuario is None:
+        password = click.prompt("Contraseña (mínimo 8 caracteres)", hide_input=True, confirmation_prompt=True)
+        if len(password) < 8:
+            raise click.ClickException("La contraseña debe tener al menos 8 caracteres.")
         usuario = Usuario(nombre=nombre.strip(), email=email)
         db.session.add(usuario)
-    usuario.establecer_password(password)
+        usuario.establecer_password(password)
+    elif usuario.es_admin:
+        click.echo(f"El administrador ya existe: {email}")
+        return
+    # Promover una cuenta existente no debe cambiarle la contraseña.
     usuario.es_admin = True
     db.session.commit()
     click.echo(f"Administrador listo: {email}")
