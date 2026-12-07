@@ -1176,22 +1176,27 @@ def confirmar_email(token):
 # ---------------------------------------------------------------------------
 
 @app.cli.command("crear-admin")
-@click.option("--email", prompt="Email del administrador")
-@click.option("--nombre", prompt="Nombre", default="Administrador")
-@click.password_option("--password", prompt="Contraseña (mínimo 8 caracteres)")
-def crear_admin(email, nombre, password):
-    """Crea un administrador, o promueve y actualiza la clave de un usuario existente."""
+@click.option("--email", envvar="ADMIN_EMAIL", help="Email definido en ADMIN_EMAIL.")
+@click.option("--nombre", envvar="ADMIN_NOMBRE", default="Administrador")
+def crear_admin(email, nombre):
+    """Crea el primer administrador usando ADMIN_EMAIL o promueve una cuenta existente."""
+    if not email or not email.strip():
+        raise click.ClickException("Definí ADMIN_EMAIL en el entorno o en el archivo .env.")
     email = email.strip().lower()
-    if len(password) < 8:
-        raise click.ClickException("La contraseña debe tener al menos 8 caracteres.")
-
     usuario = db.session.execute(
         db.select(Usuario).where(db.func.lower(Usuario.email) == email)
     ).scalar_one_or_none()
     if usuario is None:
+        password = click.prompt("Contraseña (mínimo 8 caracteres)", hide_input=True, confirmation_prompt=True)
+        if len(password) < 8:
+            raise click.ClickException("La contraseña debe tener al menos 8 caracteres.")
         usuario = Usuario(nombre=nombre.strip(), email=email)
         db.session.add(usuario)
-    usuario.establecer_password(password)
+        usuario.establecer_password(password)
+    elif usuario.es_admin:
+        click.echo(f"El administrador ya existe: {email}")
+        return
+    # Promover una cuenta existente no debe cambiarle la contraseña.
     usuario.es_admin = True
     db.session.commit()
     click.echo(f"Administrador listo: {email}")

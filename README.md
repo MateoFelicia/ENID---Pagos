@@ -123,7 +123,7 @@ En Excel o Google Sheets armá una planilla con las columnas `nombre`, `email`, 
 | Comando | Para qué |
 |---|---|
 | `flask db upgrade` | Crea o actualiza las tablas (correrlo después de cada actualización) |
-| `flask crear-admin` | Crea (o promueve) un administrador |
+| `flask crear-admin` | Con `ADMIN_EMAIL` definido en `.env`, crea el primer administrador (pide una contraseña segura) o promueve una cuenta existente sin cambiar su contraseña |
 | `flask seed-cursos` | Carga cursos y clases de ejemplo |
 | `flask sincronizar-membresias` | Vuelve a consultar las membresías en Mercado Pago (respaldo de los webhooks; correrlo a diario) |
 | `flask verificar-config` | Revisa que la configuración esté lista para cobrar de verdad |
