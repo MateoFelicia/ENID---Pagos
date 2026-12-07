@@ -117,7 +117,7 @@ CONTENIDO_INICIAL = {
         "vivo_titulo": "Clases en vivo", "vivo_texto": "Por Google Meet, con el profe. Preguntás en el momento.",
         "grabadas_titulo": "Clases grabadas", "grabadas_texto": "Si no llegás, la clase queda grabada para verla después.",
         "ritmo_titulo": "A tu ritmo", "ritmo_texto": "Cada clase en partes cortas, como una lista de videos.",
-        "acceso_titulo": "Acceso permanente", "acceso_texto": "Pagás el curso una vez y queda en tu cuenta.",
+        "acceso_titulo": "Acceso según tu plan", "acceso_texto": "Las cápsulas quedan para siempre. Las clases en vivo, según el plan que elijas.",
         "progreso_titulo": "Tu progreso a la vista", "progreso_texto": "Ves cuánto completaste de cada clase, módulo y curso.",
         "celular_titulo": "Desde donde estés", "celular_texto": "En la compu, la tablet o el celular. Solo necesitás internet.",
     },

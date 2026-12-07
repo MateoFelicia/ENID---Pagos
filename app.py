@@ -1,4 +1,5 @@
 import csv
+import calendar
 import io
 import logging
 import os
@@ -67,6 +68,7 @@ from models import (
     Clase,
     Curso,
     Inscripcion,
+    Pack,
     Pago,
     Usuario,
     ahora_argentina,
@@ -80,6 +82,7 @@ from utils import (
     staff_required,
     inscripcion_con_acceso,
     tiene_acceso_curso,
+    acceso_a_clase,
 )
 
 load_dotenv()
@@ -327,6 +330,50 @@ def administrar_cursos():
     return render_template("admin/cursos.html", cursos=cursos)
 
 
+@app.route("/admin/packs")
+@admin_required
+def administrar_packs():
+    packs = db.session.execute(db.select(Pack).order_by(Pack.orden, Pack.id)).scalars().all()
+    return render_template("admin/packs.html", packs=packs)
+
+
+@app.route("/admin/packs/nuevo", methods=["GET", "POST"])
+@app.route("/admin/packs/<int:pack_id>/editar", methods=["GET", "POST"])
+@admin_required
+def editar_pack(pack_id=None):
+    pack = db.session.get(Pack, pack_id) if pack_id else Pack()
+    if pack_id and pack is None:
+        abort(404)
+    cursos = db.session.execute(db.select(Curso).where(Curso.modalidad == "vivo").order_by(Curso.numero, Curso.id)).scalars().all()
+    if request.method == "POST":
+        try:
+            nombre = request.form.get("nombre", "").strip()
+            precio = Decimal(request.form.get("precio", ""))
+            parse_fecha = lambda valor: datetime.fromisoformat(valor) if valor else None
+            if not nombre or precio <= 0:
+                raise ValueError
+            repetido = db.session.execute(db.select(Pack).where(Pack.nombre == nombre)).scalar_one_or_none()
+            if repetido is not None and repetido.id != pack.id:
+                raise ValueError
+            pack.nombre = nombre
+            pack.descripcion = request.form.get("descripcion", "").strip() or None
+            pack.precio = precio
+            pack.orden = int(request.form.get("orden") or 1)
+            pack.publicada = request.form.get("publicada") == "on"
+            pack.vendible_hasta = parse_fecha(request.form.get("vendible_hasta"))
+            pack.acceso_hasta = parse_fecha(request.form.get("acceso_hasta"))
+            elegidos = {int(v) for v in request.form.getlist("cursos")}
+            pack.cursos = [c for c in cursos if c.id in elegidos]
+            db.session.add(pack)
+            db.session.commit()
+            flash("Pack guardado.", "success")
+            return redirect(url_for("administrar_packs"))
+        except (ValueError, InvalidOperation):
+            db.session.rollback()
+            flash("Revisá nombre, precio, orden y fechas del pack.", "warning")
+    return render_template("admin/pack_form.html", pack=pack, cursos=cursos)
+
+
 @app.route("/admin")
 @admin_required
 def panel_admin():
@@ -353,7 +400,8 @@ def administrar_inscripciones():
 def _usuarios_con_cursos():
     return db.session.execute(
         db.select(Usuario)
-        .options(selectinload(Usuario.inscripciones).selectinload(Inscripcion.curso))
+        .options(selectinload(Usuario.inscripciones).selectinload(Inscripcion.curso),
+                 selectinload(Usuario.inscripciones).selectinload(Inscripcion.pack))
         .order_by(db.func.lower(Usuario.nombre))
     ).scalars().all()
 
@@ -429,7 +477,7 @@ def exportar_usuarios_csv():
             escritor.writerow(base + ["", "", "", "", "", "", ""])
         for i in u.inscripciones:
             escritor.writerow(base + [
-                _celda_segura(i.curso.nombre),
+                _celda_segura(i.producto_nombre),
                 i.estado,
                 i.origen,
                 _celda_segura(i.medio_legible),
@@ -828,10 +876,9 @@ def cerrar_sesion():
 @login_required
 def mis_inscripciones():
     consulta = db.select(Inscripcion).where(Inscripcion.usuario_id == current_user.id)
-    if not current_user.es_admin:
-        consulta = consulta.where(Curso.publicada.is_(True) | Curso.profesores.any(Usuario.id == current_user.id))
-        consulta = consulta.join(Curso, Inscripcion.curso_id == Curso.id)
     inscripciones = db.session.execute(consulta.order_by(Inscripcion.id.desc())).scalars().all()
+    if not current_user.es_admin:
+        inscripciones = [i for i in inscripciones if (i.curso is None or i.curso.publicada) and (i.pack is None or i.pack.publicada)]
     return render_template("mis_inscripciones.html", inscripciones=inscripciones)
 
 
@@ -853,18 +900,25 @@ def ver_curso(curso_id):
     ahora = ahora_argentina()
     # Los alumnos solo ven las clases publicadas; el admin también ve los borradores
     clases = [c for c in curso.clases if c.publicada or editor]
+    empieza_pronto = bool(curso.modalidad == "vivo" and curso.fecha and ahora < curso.fecha and not editor)
+    if empieza_pronto:
+        clases = []
     proxima = min(
-        (c for c in clases if c.fecha and c.estado(ahora) in ("proxima", "en_curso")),
+        (c for c in clases if c.fecha and c.estado(ahora) in ("proxima", "en_curso")
+         and acceso_a_clase(current_user, c, ahora)[0]),
         key=lambda c: c.fecha,
         default=None,
     )
     hechos = vistos(current_user, curso)
     grupos, por_clase, total = armar_aula(curso, clases, hechos)
     # "Seguir viendo": la primera clase que no está completa
-    continuar = next((c for g in grupos for c in g.clases if not por_clase[c.id].completo), None)
+    continuar = next((c for g in grupos for c in g.clases
+                      if not por_clase[c.id].completo and acceso_a_clase(current_user, c, ahora)[0]), None)
     return render_template(
         "curso_detalle.html", curso=curso, clases=clases, proxima=proxima, ahora=ahora,
         grupos=grupos, por_clase=por_clase, total=total, continuar=continuar, editor=editor,
+        empieza_pronto=empieza_pronto,
+        acceso_clase=acceso_a_clase,
     )
 
 
@@ -882,6 +936,9 @@ def inicio():
         key=lambda curso: (curso.numero is None, curso.numero or 0, curso.fecha is None, curso.fecha, curso.id),
     )
     cursos_capsulas = [curso for curso in cursos if curso.modalidad == "capsula"]
+    packs = [p for p in db.session.execute(db.select(Pack).where(Pack.publicada.is_(True)).order_by(Pack.orden, Pack.id)).scalars()
+             if p.cursos and (p.vendible_hasta is None or ahora_argentina() <= p.vendible_hasta)]
+    pack_destacado = max(packs, key=lambda p: float(sum((c.precio for c in p.cursos), Decimal("0")) - p.precio), default=None)
 
     # Para que cada tarjeta muestre "Inscribirme", "Completar pago" o "Entrar al curso"
     estados = {}
@@ -889,14 +946,14 @@ def inicio():
         estados = {c.id: "acceso" for c in cursos}
     elif current_user.is_authenticated:
         for inscripcion in current_user.inscripciones:
-            if inscripcion.tiene_acceso():
+            if inscripcion.tiene_acceso() and inscripcion.curso_id:
                 estados[inscripcion.curso_id] = "acceso"
-            elif inscripcion.estado == "pendiente":
+            elif inscripcion.estado == "pendiente" and inscripcion.curso_id:
                 estados.setdefault(inscripcion.curso_id, "pendiente")
 
     return render_template("index.html", cursos=cursos_vivos, cursos_vivos=cursos_vivos,
                            cursos_capsulas=cursos_capsulas, libros_entrenador=recursos.libros_entrenador_visibles(),
-                           estados=estados, ultimas_noticias=noticias.ultimas(),
+                           estados=estados, packs=packs, pack_destacado=pack_destacado, ultimas_noticias=noticias.ultimas(),
                            recursos_gratis=recursos.cantidades(), ultimo_episodio=recursos.ultimo_episodio(),
                            textos=sitio.textos_portada(),
                            **sitio.contenido_portada())
@@ -905,64 +962,80 @@ def inicio():
 @app.route("/comprar/<int:curso_id>", methods=["GET", "POST"])
 @login_required
 def comprar_curso(curso_id):
-    # Si el login nos devuelve acá por GET, volvemos a la grilla de cursos
     if request.method == "GET":
         return redirect(url_for("inicio") + "#precio")
-
     curso = db.session.get(Curso, curso_id)
     if curso is None or not curso.activo:
         flash("Ese curso ya no está disponible.", "warning")
         return redirect(url_for("inicio"))
-
-    if not os.getenv("MP_ACCESS_TOKEN"):
-        flash("Los pagos todavía no están configurados (falta MP_ACCESS_TOKEN).", "warning")
-        return redirect(url_for("inicio"))
-
     if inscripcion_con_acceso(current_user, curso):
         flash("Ya tenés acceso a este curso.", "info")
         return redirect(url_for("ver_curso", curso_id=curso.id))
+    return _crear_preferencia(producto=curso, curso=curso)
 
-    # Reutiliza una inscripción pendiente (pago abandonado) en vez de duplicar filas
+
+@app.get("/pack/<int:pack_id>")
+def ver_pack(pack_id):
+    pack = db.session.get(Pack, pack_id)
+    if pack is None or not pack.publicada or not pack.cursos:
+        abort(404)
+    cursos = sorted(pack.cursos, key=lambda c: (c.numero is None, c.numero or 0, c.id))
+    ahorro = sum((c.precio for c in cursos), Decimal("0")) - pack.precio
+    return render_template("pack_detalle.html", pack=pack, cursos=cursos, ahorro=max(ahorro, Decimal("0")), vendible=pack.vendible_hasta is None or ahora_argentina() <= pack.vendible_hasta)
+
+
+@app.route("/comprar-pack/<int:pack_id>", methods=["GET", "POST"])
+@login_required
+def comprar_pack(pack_id):
+    if request.method == "GET":
+        return redirect(url_for("ver_pack", pack_id=pack_id))
+    pack = db.session.get(Pack, pack_id)
+    if pack is None or not pack.publicada or not pack.cursos or (pack.vendible_hasta and ahora_argentina() > pack.vendible_hasta):
+        flash("Ese pack ya no está disponible para la venta.", "warning")
+        return redirect(url_for("inicio"))
+    ya_compro = db.session.execute(db.select(Inscripcion).where(
+        Inscripcion.usuario_id == current_user.id, Inscripcion.pack_id == pack.id,
+        Inscripcion.estado == "pagada",
+    )).scalars().first()
+    if ya_compro:
+        flash("Ya tenés este pack.", "info")
+        return redirect(url_for("mis_inscripciones"))
+    return _crear_preferencia(producto=pack, pack=pack)
+
+
+def _crear_preferencia(producto, curso=None, pack=None):
+    if not os.getenv("MP_ACCESS_TOKEN"):
+        flash("Los pagos todavía no están configurados (falta MP_ACCESS_TOKEN).", "warning")
+        return redirect(url_for("inicio"))
+    filtro_producto = Inscripcion.curso_id == curso.id if curso else Inscripcion.pack_id == pack.id
     inscripcion = db.session.execute(
-        db.select(Inscripcion)
-        .where(
-            Inscripcion.usuario_id == current_user.id,
-            Inscripcion.curso_id == curso.id,
-            Inscripcion.estado == "pendiente",
-            Inscripcion.origen == "web",
-        )
-        .order_by(Inscripcion.id.desc())
+        db.select(Inscripcion).where(
+            Inscripcion.usuario_id == current_user.id, filtro_producto,
+            Inscripcion.estado == "pendiente", Inscripcion.origen == "web",
+        ).order_by(Inscripcion.id.desc())
     ).scalars().first()
-
     if inscripcion is None:
-        inscripcion = Inscripcion(
-            curso=curso,
-            usuario=current_user,
-            alumno_nombre=current_user.nombre,
-            monto=curso.precio,
-            estado="pendiente",
-            origen="web",
-        )
+        inscripcion = Inscripcion(curso=curso, pack=pack, usuario=current_user,
+                                  alumno_nombre=current_user.nombre, monto=producto.precio,
+                                  estado="pendiente", origen="web")
         db.session.add(inscripcion)
-    inscripcion.monto = curso.precio
-
+    inscripcion.monto = producto.precio
     pago = inscripcion.pagos[0] if inscripcion.pagos else Pago(inscripcion=inscripcion)
-    pago.monto = curso.precio
+    pago.monto = producto.precio
     pago.moneda = "ARS"
     pago.estado = "pendiente"
     db.session.add(pago)
-    # Se confirma antes de llamar a Mercado Pago para no dejar la base bloqueada durante la llamada
     db.session.commit()
 
     base = url_publica()
     preference_data = {
         "items": [
             {
-                "id": str(curso.id),
-                "title": curso.nombre,
+                "id": str(producto.id),
+                "title": producto.nombre,
                 "quantity": 1,
                 "currency_id": "ARS",
-                "unit_price": float(curso.precio),
+                "unit_price": float(producto.precio),
             }
         ],
         "external_reference": str(inscripcion.id),
@@ -1045,10 +1118,12 @@ def aplicar_datos_pago(datos_pago):
         app.logger.warning("La inscripción %s no tiene Pago local", inscripcion_id)
         return None
 
-    if monto_mp != pago.monto or datos_pago.get("currency_id") != pago.moneda:
+    # Inscripcion/Pago guardan el precio que el alumno aceptó al crear la preferencia.
+    # Se usa ese snapshot (que fue pack.precio o curso.precio) aunque luego el admin edite el precio.
+    if monto_mp != pago.monto or monto_mp != inscripcion.monto or datos_pago.get("currency_id") != pago.moneda:
         app.logger.error(
             "Monto/moneda no coinciden en inscripción %s. MP: %s %s, local: %s %s",
-            inscripcion_id, monto_mp, datos_pago.get("currency_id"), pago.monto, pago.moneda,
+            inscripcion_id, monto_mp, datos_pago.get("currency_id"), inscripcion.monto, pago.moneda,
         )
         return None
 
@@ -1304,6 +1379,36 @@ def seed_cursos():
 
     for curso in db.session.execute(db.select(Curso).order_by(Curso.id)).scalars():
         click.echo(f"  {curso.id}: {curso.nombre} - ${curso.precio} ({len(curso.clases)} clases)")
+
+
+@app.cli.command("crear-packs-iniciales")
+def crear_packs_iniciales():
+    """Crea como borrador los tres packs base del programa en vivo."""
+    cursos = db.session.execute(db.select(Curso).where(Curso.modalidad == "vivo")).scalars().all()
+    por_numero = {c.numero: c for c in cursos if c.numero is not None}
+
+    def sumar_meses(fecha, meses=3):
+        indice = fecha.month - 1 + meses
+        anio, mes = fecha.year + indice // 12, indice % 12 + 1
+        return fecha.replace(year=anio, month=mes, day=min(fecha.day, calendar.monthrange(anio, mes)[1]))
+
+    definiciones = [
+        ("Programa completo", "Módulos 1 al 8 del programa en vivo.", Decimal("400000"), list(range(1, 9)), 2),
+        ("Primer semestre", "Módulos 1 al 4 del programa en vivo.", Decimal("260000"), list(range(1, 5)), None),
+        ("Segundo semestre", "Módulos 5 al 8 del programa en vivo.", Decimal("260000"), list(range(5, 9)), None),
+    ]
+    for orden, (nombre, descripcion, precio, numeros, tope_venta) in enumerate(definiciones, 1):
+        if db.session.execute(db.select(Pack).where(Pack.nombre == nombre)).scalar_one_or_none():
+            continue
+        pack = Pack(nombre=nombre, descripcion=descripcion, precio=precio, publicada=False, orden=orden,
+                    cursos=[por_numero[n] for n in numeros if n in por_numero])
+        pack.vendible_hasta = por_numero[tope_venta].fecha if tope_venta in por_numero else None
+        existentes = [n for n in numeros if n in por_numero]
+        ultimo = por_numero[existentes[-1]] if existentes else None
+        pack.acceso_hasta = sumar_meses(ultimo.fecha) if ultimo and ultimo.fecha else None
+        db.session.add(pack)
+    db.session.commit()
+    click.echo("Packs iniciales listos (sin publicar).")
 
 
 if __name__ == "__main__":

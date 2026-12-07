@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from db import db
 from emailer import armar_aviso_clase, armar_recordatorio, enviar_varios
 from models import Clase, EnvioAviso, Inscripcion, Suscripcion, Usuario, ahora_argentina
+from utils import acceso_a_clase
 
 log = logging.getLogger(__name__)
 
@@ -22,18 +23,18 @@ VENTANAS = (
 )
 
 
-def alumnos_con_acceso(curso, solo_con_avisos=True):
+def alumnos_con_acceso(curso, solo_con_avisos=True, clase=None):
     """Usuarios con acceso al curso (y, por defecto, que no se dieron de baja de los avisos)."""
     inscripciones = db.session.execute(
-        db.select(Inscripcion).where(
-            Inscripcion.curso_id == curso.id,
-            Inscripcion.usuario_id.is_not(None),
-        )
+        db.select(Inscripcion).where(Inscripcion.usuario_id.is_not(None))
     ).scalars().all()
     alumnos = {}
     for inscripcion in inscripciones:
         usuario = inscripcion.usuario
-        if not inscripcion.tiene_acceso() or not usuario or not usuario.email:
+        incluye_curso = inscripcion.curso_id == curso.id or (inscripcion.pack and curso in inscripcion.pack.cursos)
+        if not incluye_curso or not inscripcion.tiene_acceso() or not usuario or not usuario.email:
+            continue
+        if clase is not None and not acceso_a_clase(usuario, clase)[0]:
             continue
         if solo_con_avisos and not usuario.avisos_email:
             continue
@@ -44,6 +45,8 @@ def alumnos_con_acceso(curso, solo_con_avisos=True):
     ).scalars().unique().all()
     for usuario in miembros:
         if usuario.id in alumnos or not usuario.email or usuario.membresia_activa is None:
+            continue
+        if clase is not None and not acceso_a_clase(usuario, clase)[0]:
             continue
         if solo_con_avisos and not usuario.avisos_email:
             continue
@@ -62,7 +65,7 @@ def avisar(clase, tipo, dry_run=False):
             EnvioAviso.clase_id == clase.id, EnvioAviso.tipo == tipo
         )
     ).scalars())
-    destinatarios = alumnos_con_acceso(clase.curso)
+    destinatarios = alumnos_con_acceso(clase.curso, clase=clase)
     pendientes = [u for u in destinatarios if u.id not in ya_enviados]
     resumen = {"enviados": 0, "pendientes": len(pendientes), "ya_avisados": len(destinatarios) - len(pendientes)}
     if dry_run or not pendientes:

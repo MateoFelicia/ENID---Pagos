@@ -44,6 +44,12 @@ curso_profesores = db.Table(
     db.Column("usuario_id", db.Integer, db.ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True),
 )
 
+pack_cursos = db.Table(
+    "pack_cursos",
+    db.Column("pack_id", db.Integer, db.ForeignKey("packs.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("curso_id", db.Integer, db.ForeignKey("cursos.id", ondelete="CASCADE"), primary_key=True),
+)
+
 
 class Usuario(UserMixin, db.Model):
     __tablename__ = "usuarios"
@@ -128,6 +134,7 @@ class Curso(db.Model):
     grabacion = db.Column(db.String(300))
 
     inscripciones = db.relationship("Inscripcion", back_populates="curso")
+    packs = db.relationship("Pack", secondary=pack_cursos, back_populates="cursos")
     profesores = db.relationship(
         "Usuario",
         secondary=curso_profesores,
@@ -296,11 +303,27 @@ class Progreso(db.Model):
     completado_en = db.Column(db.DateTime, default=ahora_argentina)
 
 
+class Pack(db.Model):
+    __tablename__ = "packs"
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=False, unique=True)
+    descripcion = db.Column(db.String(500))
+    precio = db.Column(db.Numeric(10, 2), nullable=False)
+    publicada = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
+    vendible_hasta = db.Column(db.DateTime)
+    acceso_hasta = db.Column(db.DateTime)
+    cursos = db.relationship("Curso", secondary=pack_cursos, back_populates="packs", order_by="Curso.numero")
+    inscripciones = db.relationship("Inscripcion", back_populates="pack")
+
+
 class Inscripcion(db.Model):
     __tablename__ = "inscripciones"
+    __table_args__ = (db.CheckConstraint("(curso_id IS NOT NULL AND pack_id IS NULL) OR (curso_id IS NULL AND pack_id IS NOT NULL)", name="ck_inscripcion_curso_o_pack"),)
 
     id = db.Column(db.Integer, primary_key=True)
-    curso_id = db.Column(db.Integer, db.ForeignKey("cursos.id"), nullable=False)
+    curso_id = db.Column(db.Integer, db.ForeignKey("cursos.id"), nullable=True)
+    pack_id = db.Column(db.Integer, db.ForeignKey("packs.id"), nullable=True)
     alumno_nombre = db.Column(db.String(120), nullable=False)
     monto = db.Column(db.Numeric(10, 2), nullable=False)
     estado = db.Column(db.String(20), default="pendiente", nullable=False)
@@ -317,6 +340,7 @@ class Inscripcion(db.Model):
     nota = db.Column(db.String(200))
 
     curso = db.relationship("Curso", back_populates="inscripciones")
+    pack = db.relationship("Pack", back_populates="inscripciones")
     usuario = db.relationship("Usuario", back_populates="inscripciones")
     
     pagos = db.relationship(
@@ -337,6 +361,10 @@ class Inscripcion(db.Model):
         if self.origen == "manual":
             return True
         return False
+
+    @property
+    def producto_nombre(self):
+        return self.pack.nombre if self.pack is not None else (self.curso.nombre if self.curso is not None else "Producto eliminado")
 
     @property
     def medio_legible(self):

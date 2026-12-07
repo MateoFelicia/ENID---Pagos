@@ -1,11 +1,12 @@
 """Utilidades de rutas compartidas por app.py y los blueprints."""
 from functools import wraps
+from datetime import timedelta
 
 from flask import abort, request, url_for
 from flask_login import current_user, login_required
 
 from db import db
-from models import Inscripcion
+from models import Curso, Inscripcion, Pack, ahora_argentina
 
 
 def admin_required(view):
@@ -68,4 +69,58 @@ def tiene_acceso_curso(usuario, curso):
         return True
     if usuario.membresia_activa is not None:
         return True
-    return inscripcion_con_acceso(usuario, curso) is not None
+    if curso.modalidad == "capsula":
+        return inscripcion_con_acceso(usuario, curso) is not None
+    if inscripcion_con_acceso(usuario, curso) is not None:
+        return True
+    return db.session.execute(db.select(Inscripcion).where(
+        Inscripcion.usuario_id == usuario.id, Inscripcion.estado == "pagada",
+        Inscripcion.pack.has(Pack.cursos.any(Curso.id == curso.id)),
+    )).scalars().first() is not None
+
+
+def acceso_a_curso(usuario, curso, ahora=None):
+    """Acceso base a un curso vivo; devuelve (permitido, vence_el)."""
+    if usuario.es_admin or usuario.dicta(curso) or usuario.membresia_activa is not None:
+        return True, None
+    ahora = ahora or ahora_argentina()
+    vence = []
+    for ins in db.session.execute(db.select(Inscripcion).where(Inscripcion.usuario_id == usuario.id)).scalars():
+        if ins.estado != "pagada" and ins.origen != "manual":
+            continue
+        if ins.curso_id == curso.id:
+            vence.append(None if curso.fecha is None else curso.fecha + timedelta(days=30))
+        elif ins.pack and curso in ins.pack.cursos:
+            vence.append(ins.pack.acceso_hasta)
+    permitidos = [f for f in vence if f is None or ahora <= f]
+    return bool(permitidos), (None if None in permitidos else max(permitidos, default=None))
+
+
+def acceso_a_clase(usuario, clase, ahora=None):
+    """Devuelve permitido, motivo y vencimiento para una clase concreta."""
+    curso = clase.curso
+    if usuario.es_admin or usuario.dicta(curso):
+        return True, "staff", None
+    if usuario.membresia_activa is not None:
+        return True, "membresia", None
+    if curso.modalidad == "capsula":
+        ok = inscripcion_con_acceso(usuario, curso) is not None
+        return ok, "capsula" if ok else "sin_acceso", None
+    ahora = ahora or ahora_argentina()
+    if curso.fecha and ahora < curso.fecha:
+        ok, _ = acceso_a_curso(usuario, curso, ahora)
+        return False, "antes_del_inicio" if ok else "sin_acceso", None
+    vencimientos = []
+    for ins in db.session.execute(db.select(Inscripcion).where(Inscripcion.usuario_id == usuario.id)).scalars():
+        if ins.estado != "pagada" and ins.origen != "manual":
+            continue
+        if ins.curso_id == curso.id:
+            limite = (clase.fecha or curso.fecha)
+            limite = limite + timedelta(days=30) if limite else None
+            vencimientos.append(limite)
+        elif ins.pack and curso in ins.pack.cursos:
+            vencimientos.append(ins.pack.acceso_hasta)
+    activos = [v for v in vencimientos if v is None or ahora <= v]
+    if activos:
+        return True, "compra", None if None in activos else max(activos)
+    return False, "vencida" if vencimientos else "sin_acceso", min((v for v in vencimientos if v), default=None)

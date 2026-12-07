@@ -236,6 +236,25 @@
             <h2 class="titulo-seccion text-white">{{ textos.cursos.titulo }}</h2>
             {% endif %}
 
+            {% if packs %}
+            <div class="row g-3 mt-3" aria-label="Packs disponibles">
+                {% for pack in packs %}
+                {% set pack_ahorro = (pack.cursos | sum(attribute='precio')) - pack.precio %}
+                <div class="col-12 col-lg-4">
+                    <article class="tarjeta-pago h-100">
+                        {% if pack == pack_destacado and pack_ahorro > 0 %}<p class="badge text-bg-warning">MÁS CONVENIENTE</p>{% endif %}
+                        <h3>{{ pack.nombre }}</h3>
+                        {% if pack.descripcion %}<p>{{ pack.descripcion }}</p>{% endif %}
+                        <p class="precio-curso">ARS {{ pack.precio | ars }}</p>
+                        {% if pack.cursos %}<p>Equivale a ${{ (pack.precio / (pack.cursos | length)) | ars }} por módulo.</p>{% endif %}
+                        {% if pack_ahorro > 0 %}<p>Ahorrás ${{ pack_ahorro | ars }} frente a comprarlos sueltos.</p>{% endif %}
+                        <a class="btn btn-outline-light w-100" href="{{ url_for('ver_pack', pack_id=pack.id) }}">VER PACK</a>
+                    </article>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
             {% if cursos_vivos %}
             <nav class="indice-modulos mt-4 mb-5" aria-label="&#205;ndice de m&#243;dulos en vivo">
                 <h3 class="h5 text-white mb-3">M&#243;dulos en vivo</h3>

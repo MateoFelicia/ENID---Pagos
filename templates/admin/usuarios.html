@@ -61,7 +61,7 @@
                 </thead>
                 <tbody id="tabla-alumnos">
                     {% for u in usuarios %}
-                    <tr data-buscar="{{ (u.nombre ~ ' ' ~ u.email ~ ' ' ~ (u.inscripciones | map(attribute='curso.nombre') | join(' '))) | lower }}">
+                    <tr data-buscar="{{ (u.nombre ~ ' ' ~ u.email ~ ' ' ~ (u.inscripciones | map(attribute='producto_nombre') | join(' '))) | lower }}">
                         <td>
                             <strong>{{ u.nombre }}</strong>
                             {% if u.es_admin %}<span class="badge text-bg-dark ms-1">Admin</span>{% endif %}
@@ -79,7 +79,7 @@
                                     {% else %}text-bg-secondary{% endif %}">
                                     {{ i.estado }}
                                 </span>
-                                {{ i.curso.nombre }}
+                                {{ i.producto_nombre }}
                                 <span class="small text-secondary">
                                     · {{ i.medio_legible }}{% if i.pagado_en %} · {{ i.pagado_en | dia }}{% endif %}{% if i.nota %} · “{{ i.nota }}”{% endif %}
                                 </span>
