@@ -40,6 +40,7 @@ from models import (
     Libro,
     Noticia,
     PreguntaFrecuente,
+    Recurso,
     Testimonio,
     Usuario,
     ahora_argentina,
@@ -137,6 +138,8 @@ def textos_portada():
 def media(imagen_id):
     imagen = db.session.get(Imagen, imagen_id)
     if imagen is None:
+        abort(404)
+    if db.session.query(Recurso.id).filter_by(imagen_id=imagen_id).first() is not None:
         abort(404)
     return send_file(
         BytesIO(imagen.datos),

@@ -1,7 +1,7 @@
-"""Vista de recursos protegidos y capítulos para alumnos con acceso."""
+﻿"""Vista de recursos protegidos y capÃ­tulos para alumnos con acceso."""
 from conftest import ctx
 from db import db
-from models import CapituloVideo, Clase, Curso, Inscripcion, Recurso, Usuario
+from models import CapituloVideo, Clase, Curso, Imagen, Inscripcion, Recurso, Usuario
 
 
 def dar_acceso(email, curso_id):
@@ -18,14 +18,14 @@ def dar_acceso(email, curso_id):
 def test_alumno_ve_recursos_y_los_capitulos_saltan_al_minuto(app, cliente_alumno, curso):
     with ctx():
         clase = db.session.execute(db.select(Clase).where(Clase.curso_id == curso)).scalars().first()
-        video = Recurso(clase=clase, tipo="video", titulo="Táctica", orden=1,
+        video = Recurso(clase=clase, tipo="video", titulo="TÃ¡ctica", orden=1,
                         url="https://youtu.be/dQw4w9WgXcQ")
         video.capitulos = [
-            CapituloVideo(titulo="Presión", segundos=85, orden=1),
+            CapituloVideo(titulo="PresiÃ³n", segundos=85, orden=1),
             CapituloVideo(titulo="Salida", segundos=220, orden=2),
         ]
         db.session.add(video)
-        db.session.add(Recurso(clase=clase, tipo="texto", titulo="Apunte", texto="Leé la consigna.", orden=2))
+        db.session.add(Recurso(clase=clase, tipo="texto", titulo="Apunte", texto="LeÃ© la consigna.", orden=2))
         db.session.commit()
         clase_id, video_id, capitulo_id = clase.id, video.id, video.capitulos[0].id
     dar_acceso("ana@correo.com", curso)
@@ -35,7 +35,7 @@ def test_alumno_ve_recursos_y_los_capitulos_saltan_al_minuto(app, cliente_alumno
     )
     html = respuesta.get_data(as_text=True)
     assert respuesta.status_code == 200
-    assert "Presión" in html and "Apunte" in html
+    assert "PresiÃ³n" in html and "Apunte" in html
     assert "youtube-nocookie.com/embed/dQw4w9WgXcQ?start=85" in html, [line.strip() for line in html.splitlines() if "iframe" in line]
     assert "01:25" in html
 
@@ -43,7 +43,7 @@ def test_alumno_ve_recursos_y_los_capitulos_saltan_al_minuto(app, cliente_alumno
 def test_alumno_descarga_archivo_solo_con_acceso(app, cliente_alumno, curso):
     with ctx():
         clase = db.session.execute(db.select(Clase).where(Clase.curso_id == curso)).scalars().first()
-        archivo = Recurso(clase=clase, tipo="archivo", titulo="Guía", orden=1,
+        archivo = Recurso(clase=clase, tipo="archivo", titulo="GuÃ­a", orden=1,
                           archivo_nombre="guia.pdf", archivo_mimetype="application/pdf",
                           archivo_datos=b"contenido de prueba")
         db.session.add(archivo)
@@ -57,6 +57,36 @@ def test_alumno_descarga_archivo_solo_con_acceso(app, cliente_alumno, curso):
     assert respuesta.data == b"contenido de prueba"
     assert "attachment" in respuesta.headers["Content-Disposition"]
     assert cliente_alumno.get(f"/curso/{curso}/recurso/{recurso_id + 1}/archivo").status_code == 404
+
+
+def test_foto_de_recurso_solo_se_sirve_por_ruta_protegida(app, cliente_alumno, curso):
+    with ctx():
+        clase = db.session.execute(db.select(Clase).where(Clase.curso_id == curso)).scalars().first()
+        imagen = Imagen(nombre="recurso.png", mimetype="image/png", datos=b"foto")
+        recurso = Recurso(clase=clase, tipo="foto", titulo="Foto", orden=1, imagen=imagen)
+        db.session.add(recurso)
+        db.session.commit()
+        imagen_id, recurso_id = imagen.id, recurso.id
+
+    assert cliente_alumno.get(f"/media/{imagen_id}").status_code == 404
+    assert cliente_alumno.get(f"/curso/{curso}/recurso/{recurso_id}/imagen").status_code == 403
+
+    dar_acceso("ana@correo.com", curso)
+    respuesta = cliente_alumno.get(f"/curso/{curso}/recurso/{recurso_id}/imagen")
+    assert respuesta.status_code == 200
+    assert respuesta.data == b"foto"
+
+
+def test_media_sigue_sirviendo_imagenes_no_asociadas_a_recursos(cliente_alumno):
+    with ctx():
+        imagen = Imagen(nombre="sitio.png", mimetype="image/png", datos=b"foto del sitio")
+        db.session.add(imagen)
+        db.session.commit()
+        imagen_id = imagen.id
+
+    respuesta = cliente_alumno.get(f"/media/{imagen_id}")
+    assert respuesta.status_code == 200
+    assert respuesta.data == b"foto del sitio"
 
 
 def test_borrador_no_aparece_en_portada_ni_se_abre_por_url(app, cliente_alumno, curso):

@@ -48,7 +48,7 @@
                     <label class="form-label small mt-2" for="capitulos-{{ recurso.id }}">Partes del video <span class="text-secondary">(una por línea: título | mm:ss)</span></label>
                     <textarea id="capitulos-{{ recurso.id }}" class="form-control font-monospace" name="capitulos" rows="3" placeholder="Presión | 01:25&#10;Definición | 03:40">{% for capitulo in recurso.capitulos %}{{ capitulo.titulo }} | {{ '%02d' | format(capitulo.segundos // 60) }}:{{ '%02d' | format(capitulo.segundos % 60) }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
                 </div>
-                {% elif recurso.tipo == 'foto' and recurso.imagen_id %}<img class="img-fluid rounded mt-2" style="max-height:180px" src="{{ url_for('sitio.media', imagen_id=recurso.imagen_id) }}" alt="Vista previa de {{ recurso.titulo }}">
+                {% elif recurso.tipo == 'foto' and recurso.imagen_id %}<img class="img-fluid rounded mt-2" style="max-height:180px" src="{{ url_for('aula.recurso_imagen', curso_id=curso.id, recurso_id=recurso.id) }}" alt="Vista previa de {{ recurso.titulo }}">
                 {% elif recurso.tipo == 'archivo' and recurso.archivo_nombre %}<p class="small text-secondary mt-2 mb-0">Archivo actual: {{ recurso.archivo_nombre }}</p>
                 {% endif %}
             </form>
