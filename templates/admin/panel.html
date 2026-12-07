@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Administración | ENID{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <header class="mb-4">
+        <p class="text-danger fw-bold text-uppercase mb-2">ENID</p>
+        <h1 class="display-6 fw-bold mb-2">Panel de administración</h1>
+        <p class="text-secondary mb-0">Gestioná los cursos, los usuarios y el contenido de la web.</p>
+    </header>
+
+    <div class="row g-3 mb-4">
+        {% for etiqueta, cantidad in [('Cursos', resumen.cursos), ('Alumnos', resumen.alumnos), ('Profes', resumen.profes)] %}
+        <div class="col-12 col-sm-4"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><p class="small text-secondary text-uppercase fw-semibold mb-1">{{ etiqueta }}</p><p class="display-6 fw-bold mb-0">{{ cantidad }}</p></div></div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-3">
+        {% for titulo, descripcion, destino, boton in [
+            ('Cursos', 'Crear cursos, asignar profes y ordenar sus clases.', 'administrar_cursos', 'Ver cursos'),
+            ('Usuarios', 'Buscar alumnos y administrar los roles y accesos.', 'administrar_usuarios', 'Ver usuarios'),
+            ('Profesores', 'Asignar cada profe a sus cursos.', 'profes.administrar', 'Asignar profes'),
+            ('Contenido del sitio', 'Editar fotos, testimonios y textos de la portada.', 'sitio.admin_sitio', 'Editar portada')
+        ] %}
+        <div class="col-12 col-md-6"><article class="bg-white rounded-4 shadow-sm p-4 h-100 d-flex flex-column"><h2 class="h5 fw-bold">{{ titulo }}</h2><p class="text-secondary flex-grow-1">{{ descripcion }}</p><a class="btn btn-outline-dark align-self-start" href="{{ url_for(destino) }}">{{ boton }}</a></article></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

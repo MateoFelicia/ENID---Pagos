@@ -36,6 +36,11 @@
                     </td>
                     <td>${{ curso.precio | ars }} ARS</td>
                     <td>
+                        {% if curso.publicada %}
+                        <span class="badge text-bg-success">Publicado</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">Borrador</span>
+                        {% endif %}<br>
                         {% if curso.activo %}
                         <span class="badge text-bg-success">Activo</span>
                         {% else %}

@@ -113,6 +113,7 @@ class Curso(db.Model):
     descripcion = db.Column(db.String(300))
     precio = db.Column(db.Numeric(10, 2), nullable=False)
     activo = db.Column(db.Boolean, default=True, nullable=False)
+    publicada = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     # Legado: antes un curso tenía una sola clase. Ahora van en la tabla "clases"
     # (la migración copió estos datos). Ya no se usan; se conservan para no perder nada.
     meet_link = db.Column(db.String(300))

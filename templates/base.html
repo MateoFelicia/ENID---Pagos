@@ -78,6 +78,8 @@
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                             aria-expanded="false">Administración</a>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('panel_admin') }}">Panel de administración</a></li>
+                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ url_for('administrar_usuarios') }}">Alumnos</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('administrar_inscripciones') }}">Inscripciones</a></li>
                             <li><a class="dropdown-item" href="{{ url_for('administrar_cursos') }}">Cursos y clases</a></li>

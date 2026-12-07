@@ -42,6 +42,12 @@
                         {{ form.activo.label(class="form-check-label") }}
                     </div>
 
+                    <div class="form-check mb-4">
+                        {{ form.publicada(class="form-check-input") }}
+                        {{ form.publicada.label(class="form-check-label") }}
+                        <div class="form-text">Si queda como borrador, los alumnos no lo van a ver cuando abramos el catálogo.</div>
+                    </div>
+
                     <div class="d-flex gap-2">
                         {{ form.enviar(class="btn btn-danger") }}
                         <a href="{{ url_for('administrar_cursos') }}" class="btn btn-outline-secondary">

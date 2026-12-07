@@ -326,6 +326,20 @@ def administrar_cursos():
     return render_template("admin/cursos.html", cursos=cursos)
 
 
+@app.route("/admin")
+@admin_required
+def panel_admin():
+    """Inicio del panel de administración."""
+    usuarios = db.session.execute(db.select(Usuario)).scalars().all()
+    cursos = db.session.execute(db.select(Curso)).scalars().all()
+    resumen = {
+        "cursos": len(cursos),
+        "alumnos": sum(1 for u in usuarios if not u.es_admin and not u.es_profesor),
+        "profes": sum(1 for u in usuarios if u.es_profesor and not u.es_admin),
+    }
+    return render_template("admin/panel.html", resumen=resumen)
+
+
 @app.route("/admin/inscripciones")
 @admin_required
 def administrar_inscripciones():
@@ -351,7 +365,7 @@ def administrar_usuarios():
     inscripciones = db.session.execute(db.select(Inscripcion)).scalars().all()
 
     stats = {
-        "alumnos": sum(1 for u in usuarios if not u.es_admin),
+        "alumnos": sum(1 for u in usuarios if not u.es_admin and not u.es_profesor),
         "pagadas": sum(1 for i in inscripciones if i.estado == "pagada"),
         "pendientes": sum(1 for i in inscripciones if i.estado == "pendiente"),
         "manuales": sum(1 for i in inscripciones if i.origen == "manual"),
@@ -361,6 +375,36 @@ def administrar_usuarios():
         ),
     }
     return render_template("admin/usuarios.html", usuarios=usuarios, stats=stats)
+
+
+@app.route("/admin/usuarios/<int:usuario_id>/rol", methods=["POST"])
+@admin_required
+def cambiar_rol_usuario(usuario_id):
+    usuario = db.session.get(Usuario, usuario_id)
+    if usuario is None:
+        abort(404)
+    if usuario.id == current_user.id:
+        flash("No podés cambiar tu propio rol desde esta pantalla.", "warning")
+        return redirect(url_for("administrar_usuarios"))
+
+    rol = request.form.get("rol")
+    if rol not in {"admin", "profe", "alumno"}:
+        abort(400)
+    if usuario.es_admin and rol != "admin":
+        cantidad_admins = db.session.execute(
+            db.select(db.func.count(Usuario.id)).where(Usuario.es_admin.is_(True))
+        ).scalar_one()
+        if cantidad_admins <= 1:
+            flash("No se puede quitar el único rol de administrador.", "danger")
+            return redirect(url_for("administrar_usuarios"))
+
+    usuario.es_admin = rol == "admin"
+    usuario.es_profesor = rol == "profe"
+    if not usuario.es_profesor:
+        usuario.cursos_dictados = []
+    db.session.commit()
+    flash(f"Rol actualizado para {usuario.nombre}.", "success")
+    return redirect(url_for("administrar_usuarios"))
 
 
 def _celda_segura(valor):
@@ -531,6 +575,8 @@ def nueva_inscripcion_manual():
 @admin_required
 def nuevo_curso():
     form = CursoForm()
+    if request.method == "GET":
+        form.publicada.data = False  # un curso nuevo empieza como borrador
 
     if form.validate_on_submit():
         curso = Curso(
@@ -538,6 +584,7 @@ def nuevo_curso():
             descripcion=(form.descripcion.data or "").strip() or None,
             precio=form.precio.data,
             activo=form.activo.data,
+            publicada=form.publicada.data,
         )
         db.session.add(curso)
         db.session.commit()
@@ -561,6 +608,7 @@ def editar_curso(curso_id):
         curso.descripcion = (form.descripcion.data or "").strip() or None
         curso.precio = form.precio.data
         curso.activo = form.activo.data
+        curso.publicada = form.publicada.data
 
         db.session.commit()
         flash("Curso actualizado.", "success")
