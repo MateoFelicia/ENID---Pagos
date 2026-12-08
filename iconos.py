@@ -67,10 +67,10 @@ def icono(nombre, tam=28, clase=""):
 # ---------------------------------------------------------------- temas de la portada
 
 TEMAS_POR_DEFECTO = """\
-pizarra | Táctica y estrategia | Sistemas de juego, fases del partido y cómo plantear cada rival.
-fisico | Preparación física | Planificación de cargas, prevención de lesiones y puesta a punto.
+pizarra | Conocimiento del juego | Momentos del juego, estructuras en cada momento y sus respectivos principios.
+fisico | Metodología | Planificación semanal, elaboración de una sesión y creación de los diferentes estímulos.
 equipo | Conducción de grupos | Liderazgo, comunicación y manejo del plantel.
-mente | Psicología del deporte | Motivación, presión y toma de decisiones dentro de la cancha.
+estrategia | Estrategia | Armado de planes de partido y estudio de diferentes identidades.
 video | Análisis de video | Mirar partidos con ojo de entrenador y corregir con imágenes.
 juveniles | Formación de juveniles | Qué y cómo entrenar en cada etapa de crecimiento."""
 

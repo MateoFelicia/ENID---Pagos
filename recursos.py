@@ -75,6 +75,13 @@ def libros_visibles():
     ).scalars().all()
 
 
+def libros_entrenador_visibles():
+    return db.session.execute(
+        db.select(Libro).where(Libro.visible.is_(True), Libro.del_entrenador.is_(True))
+        .order_by(Libro.orden, Libro.id)
+    ).scalars().all()
+
+
 def ultimo_episodio():
     """El episodio visible más reciente, para destacarlo en la portada (o None)."""
     return db.session.execute(
@@ -178,6 +185,7 @@ def _guardar_libro(libro, form):
     libro.url = form.url.data.strip()
     libro.descripcion = (form.descripcion.data or "").strip() or None
     libro.visible = form.visible.data
+    libro.del_entrenador = form.del_entrenador.data
     libro.orden = form.orden.data if form.orden.data is not None else (libro.orden or _siguiente_orden(Libro))
     anterior = libro.imagen_id
     if _hay_archivo(form.foto):

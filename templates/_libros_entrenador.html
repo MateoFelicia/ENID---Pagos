@@ -1,0 +1,23 @@
+<section class="py-5 seccion-gris" id="libros-entrenador">
+    <div class="container py-lg-4">
+        <p class="seccion-etiqueta">{{ textos.libros_entrenador.etiqueta }}</p>
+        <h2 class="titulo-seccion">{{ textos.libros_entrenador.titulo }}</h2>
+        <div class="row g-4 mt-3">
+            {% for libro in libros_entrenador %}
+            <div class="col-12 col-sm-6 col-lg-4">
+                <article class="bg-white rounded-4 shadow-sm p-3 h-100 d-flex gap-3 align-items-start">
+                    {% if libro.imagen_id %}
+                    <img src="{{ url_for('sitio.media', imagen_id=libro.imagen_id) }}" alt="Tapa de {{ libro.titulo }}" width="96" height="136" loading="lazy" class="rounded flex-shrink-0" style="object-fit:cover">
+                    {% endif %}
+                    <div style="min-width:0; overflow-wrap:anywhere">
+                        <h3 class="h5 fw-bold">{{ libro.titulo }}</h3>
+                        {% if libro.autor %}<p class="small text-secondary mb-2">{{ libro.autor }}</p>{% endif %}
+                        {% if libro.descripcion %}<p class="small">{{ libro.descripcion }}</p>{% endif %}
+                        <a class="btn btn-outline-dark btn-sm" href="{{ libro.url }}" target="_blank" rel="noopener">Conseguilo</a>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

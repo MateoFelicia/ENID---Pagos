@@ -37,6 +37,27 @@
                         {% endfor %}
                     </div>
 
+                    <div class="mb-3">
+                        {{ form.fecha.label(class="form-label") }}
+                        {{ form.fecha(class="form-control", type="date") }}
+                        {% for error in form.fecha.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.modalidad.label(class="form-label") }}
+                        {{ form.modalidad(class="form-select") }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.numero.label(class="form-label") }}
+                        {{ form.numero(class="form-control", min="1", step="1") }}
+                        {% for error in form.numero.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
                     <div class="form-check mb-4">
                         {{ form.activo(class="form-check-input") }}
                         {{ form.activo.label(class="form-check-label") }}

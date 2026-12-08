@@ -373,3 +373,8 @@ def test_aviso_claro_cuando_faltan_migraciones(app, cliente, monkeypatch):
         stamp(revision="head")  # la base queda al día
     assert cliente.get("/").status_code == 200
     assert modulo_app._migraciones_ok is True
+
+
+def test_whatsapp_por_defecto_si_el_admin_no_cargo_numero(cliente):
+    html = cliente.get("/").get_data(as_text=True)
+    assert "https://wa.me/5493515523929" in html and "boton-whatsapp" in html

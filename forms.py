@@ -66,8 +66,14 @@ class CursoForm(FlaskForm):
         places=2,
         validators=[DataRequired(), NumberRange(min=0.01)]
     )
+    fecha = DateField("Fecha de inicio (solo en vivo)", validators=[Optional()])
     activo = BooleanField("Curso disponible", default=True)
     publicada = BooleanField("Publicado para los alumnos", default=True)
+    modalidad = SelectField(
+        "Modalidad", choices=[("vivo", "En vivo"), ("capsula", "Cápsula pregrabada")],
+        default="vivo", validators=[DataRequired()]
+    )
+    numero = IntegerField("Número de módulo (solo en vivo)", validators=[Optional(), NumberRange(min=1, max=999)])
     enviar = SubmitField("Guardar curso")
 
 
@@ -304,4 +310,5 @@ class LibroForm(FlaskForm):
     quitar_foto = BooleanField("Quitar la tapa actual")
     orden = IntegerField("Orden", validators=[Optional(), NumberRange(min=0, max=9999)])
     visible = BooleanField("Visible en la web", default=True)
+    del_entrenador = BooleanField("Libro escrito por el entrenador")
     enviar = SubmitField("Guardar libro")

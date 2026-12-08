@@ -24,6 +24,7 @@
                     <div class="col-sm-4">{{ campo(form.orden) }}</div>
                 </div>
                 {{ campo(form.visible) }}
+                {{ campo(form.del_entrenador) }}
                 <div class="d-flex gap-2">
                     {{ form.enviar(class="btn btn-danger") }}
                     <a class="btn btn-outline-secondary" href="{{ url_for('recursos.admin_biblioteca') }}">Cancelar</a>

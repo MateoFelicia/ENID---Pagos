@@ -10,9 +10,11 @@ from io import BytesIO
 
 from flask import (
     Blueprint,
+    current_app,
     Response,
     abort,
     flash,
+    has_request_context,
     jsonify,
     redirect,
     render_template,
@@ -88,11 +90,13 @@ def _usuario_instagram(valor):
 @bp.app_context_processor
 def inyectar_sitio():
     sitio = ajustes_sitio()
-    wa = whatsapp_digitos(sitio.get("whatsapp"))
+    wa = whatsapp_digitos(sitio.get("whatsapp") or current_app.config.get("WHATSAPP_NUMERO"))
     ig = _usuario_instagram(sitio.get("instagram"))
+    ruta_interna = has_request_context() and request.path.startswith(("/admin", "/editor", "/aula"))
     return {
         "sitio": sitio,
         "whatsapp_url": f"https://wa.me/{wa}" if wa else "",
+        "mostrar_whatsapp": not ruta_interna,
         "instagram_url": f"https://instagram.com/{ig}" if ig else "",
         "instagram_usuario": ig,
         "contacto_email": contacto_email(),
