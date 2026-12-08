@@ -3,10 +3,12 @@ administración de módulos y partes."""
 from io import BytesIO
 from urllib.parse import urlsplit, urlunsplit
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, abort, flash, make_response, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 
+import pdf_protegido
 from db import db
+from extensions import limiter
 from forms import ModuloForm, ParteForm
 from models import Clase, Curso, Imagen, Modulo, Parte, Recurso, ahora_argentina
 from progreso import armar_aula, avance_clase, marcar, video_embed, vistos
@@ -127,8 +129,12 @@ def ver_clase(curso_id, clase_id):
         else:
             video = recurso.url
             embed = _embed_con_inicio(video_embed(video), capitulo.segundos if capitulo else 0)
+    paginas_pdf = []
+    if recurso and recurso.tipo == "pdf":
+        paginas_pdf = pdf_protegido.tamanos_paginas(recurso.id)
     return render_template(
         "clase.html",
+        paginas_pdf=paginas_pdf,
         curso=curso, clase=clase, parte=parte, hechos=hechos,
         grupos=grupos, por_clase=por_clase, total=total,
         avance=avance_clase(clase, hechos),
@@ -154,6 +160,31 @@ def recurso_archivo(curso_id, recurso_id):
         download_name=recurso.archivo_nombre or "recurso",
         max_age=0,
     )
+
+
+@bp.get("/curso/<int:curso_id>/recurso/<int:recurso_id>/pagina/<int:numero>")
+@login_required
+@limiter.limit("900 per hour", key_func=lambda: f"usuario-{current_user.get_id()}")
+def pagina_pdf(curso_id, recurso_id, numero):
+    """Una página del PDF de la clase como imagen con marca de agua.
+
+    Solo la pide el visor del aula (manda un encabezado propio): abrir esta dirección
+    en otra pestaña da 404, y el PDF original no tiene ninguna dirección propia.
+    """
+    if request.headers.get("X-ENID-Visor") != "1":
+        abort(404)
+    _, recurso = _recurso_visible(curso_id, recurso_id)
+    if recurso.tipo != "pdf":
+        abort(404)
+    jpeg = pdf_protegido.pagina_jpeg(recurso.id, numero)
+    if jpeg is None:
+        abort(404)
+    respuesta = make_response(jpeg)
+    respuesta.headers["Content-Type"] = "image/jpeg"
+    respuesta.headers["Cache-Control"] = "no-store, private"
+    respuesta.headers["X-Robots-Tag"] = "noindex, nofollow"
+    respuesta.headers["Content-Disposition"] = "inline"
+    return respuesta
 
 
 @bp.get("/curso/<int:curso_id>/recurso/<int:recurso_id>/imagen")
