@@ -12,17 +12,17 @@ class PdfInvalido(Exception):
     pass
 
 
-def leer_pdf(archivo, paginas=None):
+def leer_pdf(archivo, paginas=None, max_bytes=MAX_BYTES):
     """Recibe un FileStorage y devuelve (bytes, cantidad_de_paginas).
 
     Con `paginas`, se queda solo con las primeras N: así el PDF completo de una clase
     nunca queda guardado ni se puede descargar entero desde la muestra gratis.
     """
-    datos = archivo.read(MAX_BYTES + 1)
+    datos = archivo.read(max_bytes + 1)
     if not datos:
         raise PdfInvalido("Elegí un PDF para subir.")
-    if len(datos) > MAX_BYTES:
-        raise PdfInvalido("El PDF pesa más de 20 MB. Probá con uno más liviano.")
+    if len(datos) > max_bytes:
+        raise PdfInvalido(f"El PDF pesa más de {max_bytes // (1024 * 1024)} MB. Probá con uno más liviano.")
     if not datos.startswith(b"%PDF"):
         raise PdfInvalido("El archivo no es un PDF.")
     try:
