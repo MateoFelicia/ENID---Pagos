@@ -10,7 +10,7 @@ from db import db
 from forms import ModuloForm, ParteForm
 from models import Clase, Curso, Imagen, Modulo, Parte, Recurso, ahora_argentina
 from progreso import armar_aula, avance_clase, marcar, video_embed, vistos
-from utils import exigir_editor, puede_editar_curso, staff_required, tiene_acceso_curso
+from utils import acceso_a_clase, exigir_editor, puede_editar_curso, staff_required
 
 bp = Blueprint("aula", __name__)
 
@@ -50,7 +50,8 @@ def _recurso_visible(curso_id, recurso_id):
     editor = puede_editar_curso(current_user, curso)
     if (not curso.publicada or not recurso.clase.publicada) and not editor:
         abort(404)
-    if not tiene_acceso_curso(current_user, curso):
+    permitido, _, _ = acceso_a_clase(current_user, recurso.clase)
+    if not permitido:
         abort(403)
     return curso, recurso
 
@@ -75,7 +76,8 @@ def _embed_con_inicio(embed, segundos):
 @login_required
 def ver_clase(curso_id, clase_id):
     curso, clase = _clase_visible(curso_id, clase_id)
-    if not tiene_acceso_curso(current_user, curso):
+    permitido, motivo, vence_el = acceso_a_clase(current_user, clase)
+    if not permitido:
         flash("No tenés acceso a este curso.", "warning")
         return redirect(url_for("mis_inscripciones"))
 
@@ -134,6 +136,8 @@ def ver_clase(curso_id, clase_id):
         recurso=recurso, capitulo=capitulo, video_archivo=video_archivo,
         anterior=anterior, siguiente=siguiente,
         ahora=ahora_argentina(),
+        acceso_actual=(permitido, motivo, vence_el),
+        acceso_clase=acceso_a_clase,
     )
 
 
@@ -168,7 +172,7 @@ def recurso_imagen(curso_id, recurso_id):
 @login_required
 def marcar_visto(curso_id, clase_id):
     curso, clase = _clase_visible(curso_id, clase_id)
-    if not tiene_acceso_curso(current_user, curso):
+    if not acceso_a_clase(current_user, clase)[0]:
         abort(403)
     parte = None
     parte_id = request.form.get("parte_id", type=int)

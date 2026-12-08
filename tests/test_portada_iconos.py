@@ -29,7 +29,7 @@ def test_icono_desconocido_no_rompe_y_no_inyecta_html():
 
 def test_portada_muestra_modalidades_y_temas_por_defecto(cliente):
     html = cliente.get("/").get_data(as_text=True)
-    for texto in ("CÓMO SE CURSA", "Clases en vivo", "Clases grabadas", "A tu ritmo", "Acceso permanente",
+    for texto in ("CÓMO SE CURSA", "Clases en vivo", "Clases grabadas", "A tu ritmo", "Acceso seg\u00fan tu plan",
                   "QUÉ VAS A APRENDER", "CONOCIMIENTO DEL JUEGO", "METODOLOGÍA"):
         assert texto in html, texto
     assert html.count('class="icono') >= 12

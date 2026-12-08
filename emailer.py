@@ -201,12 +201,15 @@ def armar_acceso(usuario, cursos, invitacion_url=None):
 
 def armar_comprobante(inscripcion):
     usuario = inscripcion.usuario
+    producto = inscripcion.pack or inscripcion.curso
+    url_producto = (url_externa("ver_pack", pack_id=inscripcion.pack_id) if inscripcion.pack_id
+                    else url_externa("ver_curso", curso_id=inscripcion.curso_id))
     html = _renderizar(
-        "comprobante", usuario=usuario, inscripcion=inscripcion, curso=inscripcion.curso,
-        url_curso=url_externa("ver_curso", curso_id=inscripcion.curso_id),
+        "comprobante", usuario=usuario, inscripcion=inscripcion, curso=producto,
+        url_curso=url_producto,
         url_arrepentimiento=url_externa("sitio.arrepentimiento"),
     )
-    return (usuario.email, f"Pago confirmado: {inscripcion.curso.nombre}", html)
+    return (usuario.email, f"Pago confirmado: {inscripcion.producto_nombre}", html)
 
 
 def armar_recordatorio(usuario, clase, tipo):

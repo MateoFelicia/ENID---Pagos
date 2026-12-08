@@ -56,6 +56,9 @@
                 {% endif %}
             </div>
 
+            {% if empieza_pronto %}
+            <div class="alert alert-info rounded-4">Empieza el {{ curso.fecha | dia }}. Las clases se habilitan desde esa fecha.</div>
+            {% endif %}
             {% if proxima %}
             <div class="rounded-4 shadow p-4 mb-4 text-white" style="background:#b71c1c;">
                 <p class="text-uppercase fw-bold small mb-1">
@@ -85,6 +88,7 @@
 
                 {% for clase in grupo.clases %}
                 {% set estado = clase.estado(ahora) %}
+                {% set permiso_clase = acceso_clase(current_user, clase) %}
                 {% set av = por_clase[clase.id] %}
                 <div class="d-flex gap-3 py-3 {% if not loop.last %}border-bottom{% endif %}">
                     <div class="fw-bold fs-4 {{ 'text-success' if av.completo else 'text-danger' }}" style="min-width:2rem;">
@@ -92,7 +96,8 @@
                     </div>
                     <div class="flex-grow-1">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <a class="fw-bold text-dark" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id) }}">{{ clase.titulo }}</a>
+                            {% if permiso_clase[0] %}<a class="fw-bold text-dark" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id) }}">{{ clase.titulo }}</a>{% else %}<span class="fw-bold text-secondary">{{ clase.titulo }}</span>{% endif %}
+                            {% if permiso_clase[1] == 'vencida' %}<span class="badge text-bg-secondary">Vencida</span>{% endif %}
                             {% if clase.partes %}<span class="badge text-bg-light border text-dark">{{ clase.partes | length }} partes</span>{% endif %}
                             {% if clase.recursos %}<span class="badge text-bg-light border text-dark">{{ clase.recursos | length }} recursos</span>{% endif %}
                             {% if estado == 'grabada' %}<span class="badge text-bg-secondary">Grabada</span>{% endif %}
@@ -109,12 +114,12 @@
                         </div>
                         {% endif %}
 
-                        {% if estado == 'en_curso' or estado == 'proxima' %}
+                        {% if permiso_clase[0] and (estado == 'en_curso' or estado == 'proxima') %}
                         <a href="{{ clase.meet_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">Entrar a la clase en vivo</a>
                         {% endif %}
-                        <a href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id) }}" class="btn btn-outline-dark btn-sm">
+                        {% if permiso_clase[0] %}<a href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id) }}" class="btn btn-outline-dark btn-sm">
                             {% if av.completo %}Volver a ver{% elif av.hechas %}Continuar{% elif estado == 'grabada' %}Ver grabación{% else %}Ver clase{% endif %}
-                        </a>
+                        </a>{% endif %}
                         {% if estado == 'esperando_grabacion' and not clase.partes %}
                         <span class="text-secondary small ms-1">La grabación se publicará pronto.</span>
                         {% endif %}

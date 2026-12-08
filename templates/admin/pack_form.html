@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}{{ 'Editar' if pack.id else 'Nuevo' }} pack | ENID{% endblock %}
+{% block content %}<section class="container py-5"><div class="col-lg-8 mx-auto bg-white rounded-4 shadow-sm p-4">
+<h1 class="h2 mb-4">{{ 'Editar' if pack.id else 'Nuevo' }} pack</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="form-label" for="nombre">Nombre</label><input class="form-control mb-3" id="nombre" name="nombre" maxlength="120" required value="{{ pack.nombre or '' }}">
+<label class="form-label" for="descripcion">Descripción</label><textarea class="form-control mb-3" id="descripcion" name="descripcion" maxlength="500">{{ pack.descripcion or '' }}</textarea>
+<label class="form-label" for="precio">Precio ARS</label><input class="form-control mb-3" id="precio" name="precio" type="number" min="0.01" step="0.01" required value="{{ pack.precio or '' }}">
+<label class="form-label" for="orden">Orden</label><input class="form-control mb-3" id="orden" name="orden" type="number" value="{{ pack.orden or 1 }}">
+<label class="form-label">Módulos en vivo</label><div class="row mb-3">{% for curso in cursos %}<div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="cursos" value="{{ curso.id }}" {% if curso in pack.cursos %}checked{% endif %}><span class="form-check-label">{{ curso.numero or loop.index }} · {{ curso.nombre }}</span></label></div>{% endfor %}</div>
+<label class="form-label" for="vendible_hasta">Vendible hasta</label><input class="form-control mb-3" id="vendible_hasta" name="vendible_hasta" type="datetime-local" value="{{ pack.vendible_hasta.strftime('%Y-%m-%dT%H:%M') if pack.vendible_hasta else '' }}">
+<label class="form-label" for="acceso_hasta">Acceso hasta</label><input class="form-control mb-3" id="acceso_hasta" name="acceso_hasta" type="datetime-local" value="{{ pack.acceso_hasta.strftime('%Y-%m-%dT%H:%M') if pack.acceso_hasta else '' }}">
+<div class="form-check mb-4"><input class="form-check-input" id="publicada" name="publicada" type="checkbox" {% if pack.publicada %}checked{% endif %}><label class="form-check-label" for="publicada">Publicada</label></div>
+<button class="btn btn-danger">Guardar pack</button> <a class="btn btn-outline-secondary" href="{{ url_for('administrar_packs') }}">Cancelar</a></form>
+</div></section>{% endblock %}

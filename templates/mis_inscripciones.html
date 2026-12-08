@@ -46,7 +46,7 @@
                                 Inscripción #{{ inscripcion.id }}
                             </p>
                             <h2 class="h4 fw-bold mb-3">
-                                {{ inscripcion.curso.nombre }}
+                                {{ inscripcion.producto_nombre }}
                             </h2>
                         </div>
 
@@ -70,7 +70,7 @@
 
                     {% if inscripcion.estado == "pendiente" and inscripcion.origen == "web" %}
                     <div class="mt-3">
-                        <form method="POST" action="{{ url_for('comprar_curso', curso_id=inscripcion.curso.id) }}">
+                        <form method="POST" action="{{ url_for('comprar_curso', curso_id=inscripcion.curso.id) if inscripcion.curso else url_for('comprar_pack', pack_id=inscripcion.pack.id) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-danger w-100">Completar pago</button>
                         </form>
@@ -80,12 +80,14 @@
                     </div>
                     {% endif %}
 
-                    {% if inscripcion.tiene_acceso() %}
+                    {% if inscripcion.tiene_acceso() and inscripcion.curso %}
                     <div class="mt-3">
                         <a href="{{ url_for('ver_curso', curso_id=inscripcion.curso.id) }}" class="btn btn-danger w-100">
                             Entrar al curso
                         </a>
                     </div>
+                    {% elif inscripcion.tiene_acceso() and inscripcion.pack %}
+                    <div class="mt-3"><a href="{{ url_for('ver_pack', pack_id=inscripcion.pack.id) }}" class="btn btn-danger w-100">Ver módulos del pack</a></div>
                     {% endif %}
                 </div>
             </article>

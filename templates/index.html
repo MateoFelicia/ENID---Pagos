@@ -238,7 +238,8 @@
 
             {% if cursos_vivos %}
             <nav class="indice-modulos mt-4 mb-5" aria-label="&#205;ndice de m&#243;dulos en vivo">
-                <h3 class="h5 text-white mb-3">M&#243;dulos en vivo</h3>
+                <h3 class="h5 text-white mb-1">M&#243;dulos en vivo</h3>
+                <p class="small text-white-50 mb-3">Pod&#233;s inscribirte al programa completo, por packs de 4 m&#243;dulos o a cada m&#243;dulo suelto.</p>
                 <ol class="list-unstyled mb-0">
                     {% set meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] %}
                     {% for curso in cursos_vivos %}
@@ -254,8 +255,30 @@
             </nav>
             {% endif %}
 
-            {% if cursos_vivos %}
+            {% if cursos_vivos or packs %}
             <div class="row g-4 mt-3">
+                {% for pack in packs %}
+                {% set pack_ahorro = (pack.cursos | sum(attribute='precio')) - pack.precio %}
+                {% set destacado = pack == pack_destacado and pack_ahorro > 0 %}
+                <div class="col-md-6 col-lg-4">
+                    <article class="tarjeta-pago tarjeta-pack h-100 d-flex flex-column{{ ' tarjeta-pack-destacada' if destacado else '' }}">
+                        {% if destacado %}<p class="etiqueta-destacada">M&#193;S CONVENIENTE</p>{% endif %}
+                        <p class="seccion-etiqueta">PACK &middot; {{ pack.cursos | length }} M&#211;DULO{{ '' if pack.cursos | length == 1 else 'S' }}</p>
+                        <h3>{{ pack.nombre }}</h3>
+                        {% if pack.descripcion %}<p>{{ pack.descripcion }}</p>{% endif %}
+                        <ul class="ficha-curso">
+                            <li>{{ icono("modulos", 18) }} Equivale a ${{ (pack.precio / (pack.cursos | length)) | ars }} por m&#243;dulo</li>
+                            {% if pack_ahorro > 0 %}<li>{{ icono("estrella", 18) }} Ahorr&#225;s ${{ pack_ahorro | ars }}</li>{% endif %}
+                        </ul>
+                        <div class="mt-auto"><hr>
+                            <p class="etiqueta-prueba">IMPORTE</p>
+                            <p class="precio-curso">ARS {{ pack.precio | ars }}</p>
+                            <a class="btn btn-danger btn-lg w-100 btn-inscripcion" href="{{ url_for('ver_pack', pack_id=pack.id) }}">INSCRIBIRME</a>
+                            <p class="nota-pago">Un solo pago con Mercado Pago, en cuotas si quer&#233;s.</p>
+                        </div>
+                    </article>
+                </div>
+                {% endfor %}
                 {% for curso in cursos_vivos %}
                 {{ tarjeta_curso(curso) }}
                 {% endfor %}
