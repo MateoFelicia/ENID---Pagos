@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Opiniones | ENID{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <p class="text-danger fw-bold text-uppercase mb-1">Administración</p>
+  <h1 class="h2 fw-bold mb-4">Opiniones de la versión de prueba ({{ opiniones | length }})</h1>
+  {% for o in opiniones %}
+  <article class="bg-white rounded-4 shadow-sm p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 small text-secondary mb-2">
+      <span>{{ o.nombre or 'Anónimo' }}{% if o.contacto %} · {{ o.contacto }}{% endif %}{% if o.pagina %} · desde {{ o.pagina }}{% endif %}</span>
+      <span>{% if o.puntaje %}<strong class="text-danger">{{ o.puntaje }}/5</strong> · {% endif %}{{ o.creado_en | fecha_ar if o.creado_en else '' }}</span>
+    </div>
+    <p class="mb-0" style="white-space: pre-line">{{ o.texto }}</p>
+  </article>
+  {% else %}
+  <p class="text-secondary">Todavía no llegaron opiniones.</p>
+  {% endfor %}
+</section>
+{% endblock %}

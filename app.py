@@ -45,6 +45,7 @@ import recursos
 import profes
 import gestion
 import catalogo
+import demo
 import iconos
 import sitio
 from avisos import avisar
@@ -96,6 +97,8 @@ log = logging.getLogger("enid")
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+# Versión de prueba para mostrar a colegas: cartel arriba, sin indexar y formulario de opiniones
+app.config["DEMO"] = os.getenv("DEMO") == "1"
 app.config["WHATSAPP_NUMERO"] = os.getenv("WHATSAPP_NUMERO", "5493515523929")
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("Falta SECRET_KEY en el archivo .env")
@@ -169,6 +172,7 @@ app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
 app.register_blueprint(recursos.bp)
 app.register_blueprint(catalogo.bp)
+app.register_blueprint(demo.bp, cli_group="demo")
 
 # Íconos SVG en línea y la ficha corta de cada curso (módulos, clases, minutos), para las plantillas
 app.jinja_env.globals.update(icono=iconos.icono, iconos_temas=iconos.ICONOS_TEMAS, resumen_curso=resumen_curso)

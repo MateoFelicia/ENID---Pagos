@@ -1,0 +1,41 @@
+# Versión de prueba de ENID en Render (plan gratis). En Render: New > Blueprint > elegí este repo.
+# Al crearla te pide ADMIN_EMAIL y ADMIN_PASSWORD (tu usuario de administrador) y, si querés probar
+# pagos, las credenciales DE PRUEBA de Mercado Pago. Nada de esto va en el código.
+# Ojo: la base gratis de Render vence a los 30 días; el servicio se duerme tras 15 min sin visitas.
+databases:
+  - name: enid-demo-db
+    plan: free
+    databaseName: enid
+    user: enid
+
+services:
+  - type: web
+    name: enid-demo
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask db upgrade && flask demo cargar && gunicorn app:app --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 8 --timeout 60
+    healthCheckPath: /salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: FLASK_APP
+        value: app.py
+      - key: DEMO
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: enid-demo-db
+          property: connectionString
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false

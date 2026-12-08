@@ -591,6 +591,8 @@ def salud():
 
 @bp.route("/robots.txt")
 def robots():
+    if current_app.config.get("DEMO"):
+        return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
     texto = (
         "User-agent: *\n"
         "Disallow: /admin/\n"
