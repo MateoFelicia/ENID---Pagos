@@ -1013,3 +1013,25 @@ body {
 .episodio-video {
     background: #0a0a0a;
 }
+
+.tarjeta-pack {
+    position: relative;
+}
+
+.tarjeta-pack-destacada {
+    border-top-color: #ffc107;
+    box-shadow: 0 0 0 3px #ffc107;
+}
+
+.etiqueta-destacada {
+    display: inline-block;
+    align-self: flex-start;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    background: #ffc107;
+    color: #0a0a0a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-radius: 0.25rem;
+}
