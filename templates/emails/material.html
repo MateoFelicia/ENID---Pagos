@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+{% from "emails/_macros.html" import boton, titulo %}
+{% block titulo %}Tu material de ENID{% endblock %}
+{% block contenido %}
+{{ titulo("TU MATERIAL GRATIS") }}
+<p>Hola {{ nombre }}, gracias por tu interés en <strong>{{ producto.nombre }}</strong>.</p>
+<p>Acá tenés el dossier{% if ficha.muestra %} y {{ ficha.muestra_titulo or 'la muestra gratis' }}{% endif %}:</p>
+{{ boton(url_material, "DESCARGAR MATERIAL") }}
+<p style="color:#777777;font-size:14px;">El enlace sirve durante {{ dias }} días. Si tenés dudas, respondé este mail{% if whatsapp %} o escribinos por WhatsApp{% endif %}.</p>
+<p style="color:#777777;font-size:13px;word-break:break-all;">Si el botón no funciona, copiá este enlace en el navegador:<br>{{ url_material }}</p>
+{% endblock %}

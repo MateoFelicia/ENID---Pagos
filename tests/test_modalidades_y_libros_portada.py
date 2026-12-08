@@ -24,12 +24,12 @@ def test_portada_separa_modalidades_y_ordena_indice(cliente):
     html = cliente.get("/").get_data(as_text=True)
     assert html.index("Módulo uno") < html.index("Módulo dos") < html.index("Sin número")
     assert html.index("&#205;ndice de m&#243;dulos en vivo") < html.index("CÁPSULAS PREGRABADAS.")
-    assert "ACCESO PERMANENTE" in html
+    assert "CÁPSULA · 4 MESES DE ACCESO" in html
     assert "Borrador" not in html
     assert "Inactivo" not in html
     assert 'href="#precio"' in html
     assert "Marzo 2027" in html
-    assert 'href="/curso/3"' in html
+    assert 'href="/cursos/3"' in html
 
 
 def test_portada_muestra_libros_visibles_del_entrenador_y_oculta_los_otros(cliente):

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dossier · {{ producto.nombre }} | ENID</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon-32.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fuentes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dossier.css') }}">
+</head>
+<body>
+{% set es_curso = tipo == 'curso' %}
+{% set objetivos = ficha.lista_objetivos %}
+<div class="barra-imprimir">
+  <button type="button" onclick="window.print()">Guardar como PDF</button>
+  <span>Elegí «Guardar como PDF» como impresora.</span>
+</div>
+
+<section class="hoja portada">
+  <img class="logo" src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="ENID">
+  <p class="sup">DOSSIER · CAPACITACIÓN PARA ENTRENADORES</p>
+  <h1>{{ producto.nombre }}</h1>
+  <p class="bajada">{{ producto.descripcion or 'Del modelo de juego a la tarea de campo.' }}</p>
+  <div class="franja"><strong>{{ etiqueta }}</strong> · ARS {{ producto.precio | ars }}</div>
+</section>
+
+<section class="hoja">
+  <h2>Sobre {{ 'el curso' if es_curso else 'el programa' }}</h2>
+  <ul class="datos">
+    {% for d in datos %}<li><span class="ic">{{ icono(d.icono, 24) }}</span><span><small>{{ d.etiqueta }}</small><strong>{{ d.valor }}</strong></span></li>{% endfor %}
+  </ul>
+  <h3>Descripción</h3>
+  {% set texto = ficha.presentacion or producto.descripcion %}
+  {% if texto %}{% for p in texto.split('\n') if p.strip() %}<p>{{ p }}</p>{% endfor %}
+  {% else %}<p>Una capacitación de ENID pensada para entrenadores: teoría aplicada, ejemplos de partido y tareas para llevar a la cancha.</p>{% endif %}
+  {% if objetivos %}
+  <h3>Objetivos</h3>
+  <p>Al terminar, vas a poder:</p>
+  <ol class="objetivos">{% for o in objetivos %}<li><span>{{ '%02d' % loop.index }}</span>{{ o }}</li>{% endfor %}</ol>
+  {% endif %}
+  {% if ficha.dirigido_a %}
+  <h3>¿A quién va dirigido?</h3>
+  {% for p in ficha.dirigido_a.split('\n') if p.strip() %}<p>{{ p }}</p>{% endfor %}
+  {% endif %}
+</section>
+
+<section class="hoja">
+  <h2>Temario</h2>
+  {% if temario %}
+  {% for b in temario %}
+  <div class="bloque">
+    <h3><span>{{ '%02d' % loop.index }}</span> {{ b.titulo or 'Clases' }}</h3>
+    {% if b.detalle %}<p class="detalle">{{ b.detalle }}</p>{% endif %}
+    {% if b.items %}<ol>{% for i in b.items %}<li>{{ i }}</li>{% endfor %}</ol>{% endif %}
+  </div>
+  {% endfor %}
+  {% else %}<p>El temario clase por clase se publica antes del inicio.</p>{% endif %}
+</section>
+
+<section class="hoja">
+  {% if profes or sitio.entrenador_nombre %}
+  <h2>Profesorado</h2>
+  {% for profe in profes %}
+  <p><strong>{{ profe.nombre }}</strong>{% if profe.titulo_profesional %} · {{ profe.titulo_profesional }}{% endif %}{% if profe.bio %}. {{ profe.bio }}{% endif %}</p>
+  {% else %}
+  <p><strong>{{ sitio.entrenador_nombre }}</strong>{% if sitio.entrenador_titulo %} · {{ sitio.entrenador_titulo }}{% endif %}{% if sitio.entrenador_bio %}. {{ sitio.entrenador_bio }}{% endif %}</p>
+  {% endfor %}
+  {% endif %}
+
+  <h2>Metodología</h2>
+  <ul class="metodo">
+    <li><strong>Clases en vivo</strong> por Google Meet, con el profe: preguntás en el momento.</li>
+    <li><strong>Clases grabadas</strong>, divididas en partes cortas, para ver a tu ritmo.</li>
+    <li><strong>Tu progreso a la vista</strong>: cuánto completaste de cada clase y módulo.</li>
+    <li><strong>Desde donde estés</strong>: compu, tablet o celular.</li>
+  </ul>
+
+  {% if ficha.certificado %}
+  <h2>Certificado</h2>
+  <p>{{ ficha.certificado_texto or 'Al completar la capacitación recibís el certificado de ENID, que acredita la formación realizada.' }}</p>
+  {% endif %}
+
+  <h2>Inversión</h2>
+  <p class="precio">ARS {{ producto.precio | ars }} <small>pago único con Mercado Pago</small></p>
+  {% if not es_curso and ahorro > 0 %}<p>Ahorrás ARS {{ ahorro | ars }} frente a comprar los módulos sueltos.</p>{% endif %}
+  {% for pack in packs %}<p>También disponible en el pack <strong>{{ pack.nombre }}</strong> (ARS {{ pack.precio | ars }}).</p>{% endfor %}
+
+  <h2>Contacto</h2>
+  <ul class="contacto">
+    {% if whatsapp_url %}<li>WhatsApp: <a href="{{ whatsapp_url }}">{{ whatsapp_url | replace('https://', '') }}</a></li>{% endif %}
+    {% if contacto_email %}<li>Email: <a href="mailto:{{ contacto_email }}">{{ contacto_email }}</a></li>{% endif %}
+    {% if instagram_url %}<li>Instagram: <a href="{{ instagram_url }}">@{{ instagram_usuario }}</a></li>{% endif %}
+    <li>Web: <a href="{{ url_for('inicio', _external=True) }}">{{ url_for('inicio', _external=True) | replace('https://', '') | replace('http://', '') }}</a></li>
+  </ul>
+</section>
+</body>
+</html>
