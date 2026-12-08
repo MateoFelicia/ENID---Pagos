@@ -65,6 +65,9 @@ PREGUNTAS_BASE = [
     ("¿Las clases son en vivo o grabadas?",
      "Los cursos combinan las dos cosas: clases en vivo por Google Meet, con su horario en hora de Argentina, "
      "y clases grabadas que podés ver cuando quieras."),
+    ("¿Por cuánto tiempo tengo acceso?",
+     "Las cápsulas pregrabadas, 4 meses desde que se acredita el pago. En el programa en vivo, si comprás "
+     "un módulo suelto cada clase queda disponible un mes; con un pack, hasta la fecha que indica el pack."),
     ("¿Qué pasa si no puedo asistir a una clase en vivo?",
      "Cuando una clase en vivo tiene grabación, la vas a ver en el mismo curso, junto al resto de las clases."),
     ("¿Puedo ver el curso desde el celular?",

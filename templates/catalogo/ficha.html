@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}{{ producto.nombre }} | Capacitación para entrenadores | ENID{% endblock %}
+{% block descripcion %}{{ (ficha.presentacion or producto.descripcion or 'Capacitación para entrenadores de fútbol de ENID.') | truncate(155) }}{% endblock %}
+
+{% set es_curso = tipo == 'curso' %}
+{% set url_esta = url_for('catalogo.ver_curso_info', curso_id=producto.id) if es_curso else url_for('ver_pack', pack_id=producto.id) %}
+{% set objetivos = ficha.lista_objetivos %}
+{% if not objetivos %}
+{% set objetivos = temario | map(attribute='titulo') | reject('equalto', '') | reject('equalto', 'Clases') | list %}
+{% endif %}
+
+{# Botón de compra: el mismo en el recuadro de precio y en la banda final #}
+{% macro boton_compra(grande=True) -%}
+{% set clase_btn = 'btn btn-danger w-100 fw-bold' ~ (' btn-lg' if grande else '') %}
+{% if estado == 'acceso' %}
+  {% if es_curso %}<a class="btn btn-light w-100 fw-bold{{ ' btn-lg' if grande }}" href="{{ url_for('ver_curso', curso_id=producto.id) }}">ENTRAR AL CURSO</a>
+  {% else %}<a class="btn btn-light w-100 fw-bold{{ ' btn-lg' if grande }}" href="{{ url_for('mis_inscripciones') }}">VER MIS MÓDULOS</a>{% endif %}
+{% elif not vendible %}
+  <p class="ficha-agotado mb-0">Las inscripciones están cerradas.</p>
+{% elif current_user.is_authenticated %}
+  <form method="POST" action="{{ url_for('comprar_curso', curso_id=producto.id) if es_curso else url_for('comprar_pack', pack_id=producto.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="{{ clase_btn }}">{% if estado == 'pendiente' %}COMPLETAR PAGO{% else %}INSCRIBIRME AHORA{% endif %}</button>
+  </form>
+{% else %}
+  <a class="{{ clase_btn }}" href="{{ url_for('registro', next=url_esta ~ '#inscripcion') }}">INSCRIBIRME AHORA</a>
+{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<main class="ficha">
+
+  {# ---------------------------------------------------------- cabecera #}
+  <section class="ficha-hero">
+    <div class="container">
+      <nav class="ficha-migas" aria-label="Ruta">
+        <a href="{{ url_for('inicio') }}">ENID</a> <span aria-hidden="true">/</span>
+        <a href="{{ url_for('inicio') }}#{{ 'capsulas' if es_curso and producto.modalidad == 'capsula' else 'precio' }}">Capacitaciones</a>
+        <span aria-hidden="true">/</span> <span>{{ producto.nombre }}</span>
+      </nav>
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-7">
+          <p class="ficha-etiqueta">{{ etiqueta }}</p>
+          <h1 class="ficha-titulo">{{ producto.nombre }}</h1>
+          <p class="ficha-bajada">{{ producto.descripcion or 'Capacitación para entrenadores de fútbol: del modelo de juego a la tarea de campo.' }}</p>
+          <ul class="ficha-chips" aria-label="Lo principal">
+            {% for d in datos[:4] %}<li>{{ icono(d.icono, 18) }} {{ d.valor }}</li>{% endfor %}
+          </ul>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <a class="btn btn-danger btn-lg fw-bold" href="#inscripcion">INSCRIBIRME</a>
+            <a class="btn btn-outline-light btn-lg fw-bold" href="#dossier">{{ icono('descarga', 20) }} DESCARGAR DOSSIER</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <aside class="ficha-precio" id="inscripcion" aria-label="Precio e inscripción">
+            <p class="ficha-precio-etiqueta">PRECIO DE INSCRIPCIÓN</p>
+            {% if not es_curso and ahorro > 0 %}<p class="ficha-precio-antes">ARS {{ (producto.precio + ahorro) | ars }}</p>{% endif %}
+            <p class="ficha-precio-valor">ARS {{ producto.precio | ars }}</p>
+            {% if not es_curso and ahorro > 0 %}<p class="ficha-precio-ahorro">Ahorrás ARS {{ ahorro | ars }} frente a los módulos sueltos</p>{% endif %}
+            <p class="ficha-precio-nota">Pago único con Mercado Pago. {% if es_curso and producto.modalidad == 'capsula' %}Acceso por 4 meses.{% elif es_curso %}Cada clase queda disponible un mes.{% elif producto.acceso_hasta %}Acceso hasta el {{ producto.acceso_hasta.strftime('%d/%m/%Y') }}.{% endif %}</p>
+            {{ boton_compra() }}
+            {% if not current_user.is_authenticated and vendible %}
+            <p class="ficha-precio-nota mt-2 mb-0">Creás tu cuenta en un minuto. ¿Ya tenés? <a href="{{ url_for('iniciar_sesion', next=url_esta ~ '#inscripcion') }}">Iniciá sesión</a></p>
+            {% endif %}
+            <hr>
+            <ul class="ficha-incluye">
+              <li>{{ icono('envivo' if not (es_curso and producto.modalidad == 'capsula') else 'grabada', 18) }} {{ 'Clases en vivo y grabadas' if not (es_curso and producto.modalidad == 'capsula') else 'Videos para ver a tu ritmo' }}</li>
+              <li>{{ icono('celular', 18) }} Desde la compu o el celular</li>
+              <li>{{ icono('progreso', 18) }} Tu progreso clase a clase</li>
+              {% if ficha.certificado %}<li>{{ icono('certificado', 18) }} Certificado incluido</li>{% endif %}
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- índice #}
+  <nav class="ficha-indice" aria-label="Secciones de la página">
+    <div class="container">
+      <a href="#informacion">Información</a>
+      {% if objetivos %}<a href="#aprender">Qué vas a aprender</a>{% endif %}
+      <a href="#temario">Temario</a>
+      {% if profes or sitio.entrenador_nombre %}<a href="#docentes">Docentes</a>{% endif %}
+      {% if ficha.certificado %}<a href="#certificado">Certificado</a>{% endif %}
+      <a href="#dossier">Dossier gratis</a>
+      <a href="#preguntas">Preguntas</a>
+    </div>
+  </nav>
+
+  {# ---------------------------------------------------------- datos clave #}
+  <section class="py-5" id="informacion">
+    <div class="container">
+      <p class="seccion-etiqueta">INFORMACIÓN {{ 'DEL CURSO' if es_curso else 'DEL PROGRAMA' }}</p>
+      <h2 class="titulo-seccion">{{ 'LO QUE TENÉS QUE SABER.' }}</h2>
+      <ul class="ficha-datos mt-4">
+        {% for d in datos %}
+        <li><span class="ficha-dato-icono">{{ icono(d.icono, 26) }}</span><span><small>{{ d.etiqueta }}</small><strong>{{ d.valor }}</strong></span></li>
+        {% endfor %}
+      </ul>
+
+      <div class="row g-4 g-lg-5 mt-2">
+        <div class="col-lg-{{ '7' if ficha.dirigido_a else '12' }}">
+          <h3 class="ficha-subtitulo">De qué se trata</h3>
+          {% set texto = ficha.presentacion or producto.descripcion %}
+          {% if texto %}
+          {% for parrafo in texto.split('\n') if parrafo.strip() %}<p class="ficha-texto">{{ parrafo }}</p>{% endfor %}
+          {% else %}
+          <p class="ficha-texto">Una capacitación de ENID pensada para entrenadores: teoría aplicada, ejemplos de partido y tareas para llevar a la cancha.</p>
+          {% endif %}
+        </div>
+        {% if ficha.dirigido_a %}
+        <div class="col-lg-5">
+          <div class="ficha-dirigido">
+            <h3 class="ficha-subtitulo">¿A quién va dirigido?</h3>
+            {% for parrafo in ficha.dirigido_a.split('\n') if parrafo.strip() %}<p>{{ parrafo }}</p>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- qué vas a aprender #}
+  {% if objetivos %}
+  <section class="ficha-aprender py-5" id="aprender">
+    <div class="container py-lg-3">
+      <p class="seccion-etiqueta">OBJETIVOS</p>
+      <h2 class="titulo-seccion text-white">¿QUÉ VAS A APRENDER?</h2>
+      <ol class="ficha-objetivos mt-4">
+        {% for o in objetivos %}<li><span class="ficha-num">{{ '%02d' % loop.index }}</span><p>{{ o }}</p></li>{% endfor %}
+      </ol>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------------------------------------------------------- temario #}
+  <section class="py-5 seccion-gris" id="temario">
+    <div class="container py-lg-3">
+      <p class="seccion-etiqueta">PLAN DE ESTUDIOS</p>
+      <h2 class="titulo-seccion">TEMARIO.</h2>
+      {% if temario %}
+      <div class="ficha-temario mt-4">
+        {% for b in temario %}
+        <details {% if loop.first %}open{% endif %}>
+          <summary><span class="ficha-num">{{ '%02d' % loop.index }}</span><span><strong>{{ b.titulo or 'Clases' }}</strong>{% if b.detalle %}<small>{{ b.detalle }}</small>{% endif %}</span></summary>
+          {% if b.items %}
+          <ol>{% for item in b.items %}<li>{{ item }}</li>{% endfor %}</ol>
+          {% else %}
+          <p class="text-secondary small mb-0">Las clases de este módulo se publican antes de que empiece.</p>
+          {% endif %}
+        </details>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="ficha-texto mt-3">El temario clase por clase se publica antes del inicio. Descargá el dossier y te avisamos.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- docentes #}
+  {% if profes or sitio.entrenador_nombre %}
+  <section class="py-5" id="docentes">
+    <div class="container py-lg-3">
+      <p class="seccion-etiqueta">PROFESORADO</p>
+      <h2 class="titulo-seccion">¿CON QUIÉN VAS A APRENDER?</h2>
+      <div class="row g-4 mt-2">
+        {% if profes %}
+        {% for profe in profes %}
+        <div class="col-md-6 col-lg-4">
+          <article class="ficha-docente">
+            {% if profe.foto_id %}<img src="{{ url_for('sitio.media', imagen_id=profe.foto_id) }}" alt="Foto de {{ profe.nombre }}" loading="lazy">
+            {% else %}<div class="ficha-docente-vacia" aria-hidden="true">{{ icono('profe', 56) }}</div>{% endif %}
+            <div class="p-3">
+              <h3>{{ profe.nombre }}</h3>
+              {% if profe.titulo_profesional %}<p class="ficha-docente-titulo">{{ profe.titulo_profesional }}</p>{% endif %}
+              {% if profe.bio %}<p class="small text-secondary mb-0">{{ profe.bio | truncate(260) }}</p>{% endif %}
+            </div>
+          </article>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-md-6 col-lg-4">
+          <article class="ficha-docente">
+            {% if sitio.entrenador_imagen_id %}<img src="{{ url_for('sitio.media', imagen_id=sitio.entrenador_imagen_id) }}" alt="Foto de {{ sitio.entrenador_nombre }}" loading="lazy">
+            {% else %}<div class="ficha-docente-vacia" aria-hidden="true">{{ icono('profe', 56) }}</div>{% endif %}
+            <div class="p-3">
+              <h3>{{ sitio.entrenador_nombre }}</h3>
+              {% if sitio.entrenador_titulo %}<p class="ficha-docente-titulo">{{ sitio.entrenador_titulo }}</p>{% endif %}
+              {% if sitio.entrenador_bio %}<p class="small text-secondary mb-0">{{ sitio.entrenador_bio | truncate(260) }}</p>{% endif %}
+            </div>
+          </article>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------------------------------------------------------- por qué ENID #}
+  <section class="py-5 borde-superior">
+    <div class="container">
+      <div class="row g-4 ficha-pilares">
+        <div class="col-md-4"><span class="ficha-dato-icono">{{ icono('cancha', 26) }}</span><h3>Contenido aplicable</h3><p>Cada clase termina en algo que podés llevar al entrenamiento de esta semana.</p></div>
+        <div class="col-md-4"><span class="ficha-dato-icono">{{ icono('envivo', 26) }}</span><h3>Con el profe en vivo</h3><p>Preguntás en el momento y, si no llegás, la clase queda grabada.</p></div>
+        <div class="col-md-4"><span class="ficha-dato-icono">{{ icono('equipo', 26) }}</span><h3>Entre entrenadores</h3><p>Una comunidad de DTs y aspirantes que comparten tareas y experiencias.</p></div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- certificado #}
+  {% if ficha.certificado %}
+  <section class="py-5 seccion-gris" id="certificado">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <div class="ficha-certificado" aria-hidden="true">
+            <img src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="">
+            <p class="ficha-certificado-sup">CERTIFICADO</p>
+            <p class="ficha-certificado-nombre">Nombre y apellido</p>
+            <p class="ficha-certificado-curso">{{ producto.nombre }}</p>
+            <span class="ficha-certificado-sello">{{ icono('certificado', 30) }}</span>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <p class="seccion-etiqueta">CERTIFICACIÓN</p>
+          <h2 class="titulo-seccion">CERTIFICADO INCLUIDO.</h2>
+          <p class="ficha-texto mt-3">{{ ficha.certificado_texto or 'Al completar la capacitación recibís el certificado de ENID, que acredita la formación realizada.' }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------------------------------------------------------- packs que lo incluyen #}
+  {% if packs %}
+  <section class="py-5">
+    <div class="container">
+      <p class="seccion-etiqueta">CONVIENE MÁS</p>
+      <h2 class="titulo-seccion">ESTE MÓDULO TAMBIÉN VIENE EN PACK.</h2>
+      <div class="row g-3 mt-2">
+        {% for pack in packs %}
+        {% set ahorro_pack = (pack.cursos | sum(attribute='precio')) - pack.precio %}
+        <div class="col-md-6 col-lg-4">
+          <a class="ficha-pack" href="{{ url_for('ver_pack', pack_id=pack.id) }}">
+            <strong>{{ pack.nombre }}</strong>
+            <span>{{ pack.cursos | length }} módulos · ARS {{ pack.precio | ars }}</span>
+            {% if ahorro_pack > 0 %}<span class="text-success fw-semibold">Ahorrás ARS {{ ahorro_pack | ars }}</span>{% endif %}
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ---------------------------------------------------------- dossier #}
+  <section class="ficha-dossier py-5" id="dossier">
+    <div class="container py-lg-3">
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+          <p class="ficha-etiqueta">GRATIS</p>
+          <h2 class="titulo-seccion text-white">DESCARGÁ EL DOSSIER{% if ficha.muestra %} Y UNA MUESTRA{% endif %}.</h2>
+          <p class="ficha-bajada mt-3">Dejanos tus datos y te llevás el programa completo en PDF: objetivos, temario, modalidad, docentes y precio.{% if ficha.muestra %} Además, {{ ficha.muestra_titulo or 'material de una clase' }}: {{ ficha.muestra.paginas }} página{{ 's' if ficha.muestra.paginas != 1 }} gratis.{% endif %}</p>
+          <ul class="ficha-incluye ficha-incluye-claro">
+            <li>{{ icono('descarga', 18) }} Dossier del {{ 'curso' if es_curso else 'programa' }}</li>
+            {% if ficha.muestra %}<li>{{ icono('libro', 18) }} {{ ficha.muestra_titulo or 'Muestra gratis' }} ({{ ficha.muestra.paginas }} págs.)</li>{% endif %}
+            <li>{{ icono('noticias', 18) }} También te lo mandamos por mail</li>
+          </ul>
+        </div>
+        <div class="col-lg-6">
+          <form class="ficha-form" method="POST" action="{{ url_for('catalogo.pedir_material', tipo=tipo, producto_id=producto.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="form-label" for="lead-nombre">Nombre y apellido</label>
+            <input class="form-control mb-3" id="lead-nombre" name="nombre" required minlength="2" maxlength="120" autocomplete="name" value="{{ current_user.nombre if current_user.is_authenticated else '' }}">
+            <label class="form-label" for="lead-email">Correo electrónico</label>
+            <input class="form-control mb-3" id="lead-email" name="email" type="email" required maxlength="120" autocomplete="email" value="{{ current_user.email if current_user.is_authenticated else '' }}">
+            <label class="form-label" for="lead-telefono">Teléfono (WhatsApp)</label>
+            <input class="form-control mb-3" id="lead-telefono" name="telefono" type="tel" required maxlength="40" autocomplete="tel" placeholder="+54 9 351 123 4567">
+            <button class="btn btn-danger btn-lg w-100 fw-bold" type="submit">{{ icono('descarga', 20) }} QUIERO EL DOSSIER{% if ficha.muestra %} Y LA MUESTRA{% endif %}</button>
+            <p class="small text-secondary mt-2 mb-0">Usamos tus datos solo para mandarte el material y responder tus dudas. Ver <a href="{{ url_for('sitio.privacidad') }}">privacidad</a>.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- preguntas #}
+  <section class="py-5 preguntas" id="preguntas">
+    <div class="container" style="max-width: 900px;">
+      <p class="seccion-etiqueta">DUDAS FRECUENTES</p>
+      <h2 class="titulo-seccion">PREGUNTAS FRECUENTES.</h2>
+      <div class="ficha-temario mt-4">
+        {% for pregunta, respuesta in preguntas %}
+        <details><summary><span><strong>{{ pregunta }}</strong></span></summary><p class="mb-0">{{ respuesta }}</p></details>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------------------------------------------------------- cierre #}
+  <section class="ficha-cierre py-5">
+    <div class="container d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+      <div>
+        <p class="ficha-etiqueta mb-1">{{ 'INSCRIPCIONES ABIERTAS' if vendible else 'INSCRIPCIONES CERRADAS' }}</p>
+        <h2 class="h1 mb-0">{{ producto.nombre }} · ARS {{ producto.precio | ars }}</h2>
+      </div>
+      <div class="ficha-cierre-boton">{{ boton_compra() }}</div>
+    </div>
+  </section>
+</main>
+{% endblock %}

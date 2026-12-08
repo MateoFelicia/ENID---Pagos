@@ -22,7 +22,7 @@
                 <p class="text-secondary mb-3">{{ curso.descripcion }}</p>
                 {% endif %}
                 <p class="small text-secondary mb-3">
-                    <strong>Modalidad:</strong> {% if curso.modalidad == 'capsula' %}Cápsula pregrabada · Acceso permanente{% else %}En vivo{% endif %}
+                    <strong>Modalidad:</strong> {% if curso.modalidad == 'capsula' %}Cápsula pregrabada · Acceso por 4 meses{% else %}En vivo{% endif %}
                     {% if curso.modalidad == 'vivo' and curso.numero %} · <strong>Módulo {{ curso.numero }}</strong>{% endif %}
                     {% if curso.modalidad == 'vivo' and curso.fecha %} · Inicio: {{ curso.fecha | dia }}{% endif %}
                 </p>

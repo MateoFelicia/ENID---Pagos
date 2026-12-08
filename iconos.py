@@ -45,6 +45,11 @@ TRAZOS = {
     "modulos": '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/>',
     "clases": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/>',
     "duracion": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9.5 2.5h5"/>',
+    "certificado": '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 8h10M7 11.5h6"/>'
+                   '<circle cx="16.5" cy="16.5" r="2.5"/><path d="M15 18.6V22l1.5-1 1.5 1v-3.4"/>',
+    "descarga": '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+    "calendario": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    "precio": '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
 }
 
 # Los que tiene sentido elegir para un tema de la portada (en el orden en que se muestran en el panel)

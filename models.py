@@ -15,6 +15,19 @@ ZONA_ARGENTINA = timezone(timedelta(hours=-3))
 # Cuánto se considera que dura una clase en vivo (para mostrar "en vivo ahora")
 DURACION_CLASE = timedelta(hours=2)
 
+# Las cápsulas pregrabadas se ven durante 4 meses desde que se acredita el pago
+MESES_CAPSULA = 4
+
+
+def sumar_meses(fecha, meses):
+    """Misma fecha N meses después (si el día no existe, el último del mes: 31/10 + 4 = 28/2)."""
+    mes = fecha.month - 1 + meses
+    anio, mes = fecha.year + mes // 12, mes % 12 + 1
+    siguiente = datetime(anio + (mes == 12), mes % 12 + 1, 1)
+    ultimo_dia = (siguiente - timedelta(days=1)).day
+    return fecha.replace(year=anio, month=mes, day=min(fecha.day, ultimo_dia))
+
+
 MODALIDADES = {
     "vivo": "En vivo",
     "capsula": "Cápsula pregrabada",
@@ -135,6 +148,7 @@ class Curso(db.Model):
 
     inscripciones = db.relationship("Inscripcion", back_populates="curso")
     packs = db.relationship("Pack", secondary=pack_cursos, back_populates="cursos")
+    ficha = db.relationship("FichaVenta", back_populates="curso", uselist=False, cascade="all, delete-orphan")
     profesores = db.relationship(
         "Usuario",
         secondary=curso_profesores,
@@ -315,6 +329,67 @@ class Pack(db.Model):
     acceso_hasta = db.Column(db.DateTime)
     cursos = db.relationship("Curso", secondary=pack_cursos, back_populates="packs", order_by="Curso.numero")
     inscripciones = db.relationship("Inscripcion", back_populates="pack")
+    ficha = db.relationship("FichaVenta", back_populates="pack", uselist=False, cascade="all, delete-orphan")
+
+
+class Archivo(db.Model):
+    """PDF subido desde el panel (dossier o muestra gratis). Va en la base, como las fotos."""
+    __tablename__ = "archivos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(160))
+    mimetype = db.Column(db.String(60), nullable=False, default="application/pdf")
+    datos = db.Column(db.LargeBinary, nullable=False)
+    paginas = db.Column(db.Integer)
+    creado_en = db.Column(db.DateTime, default=ahora_argentina)
+
+
+class FichaVenta(db.Model):
+    """Lo que se muestra antes de pagar: de qué trata, objetivos, a quién va dirigido,
+    certificado, dossier y material gratis. Una por curso o por pack."""
+    __tablename__ = "fichas_venta"
+    __table_args__ = (db.CheckConstraint("(curso_id IS NOT NULL AND pack_id IS NULL) OR (curso_id IS NULL AND pack_id IS NOT NULL)", name="ck_ficha_curso_o_pack"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    curso_id = db.Column(db.Integer, db.ForeignKey("cursos.id", ondelete="CASCADE"), unique=True)
+    pack_id = db.Column(db.Integer, db.ForeignKey("packs.id", ondelete="CASCADE"), unique=True)
+    presentacion = db.Column(db.Text)
+    objetivos = db.Column(db.Text)       # una línea por objetivo
+    dirigido_a = db.Column(db.Text)
+    certificado = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    certificado_texto = db.Column(db.String(300))
+    dossier_id = db.Column(db.Integer, db.ForeignKey("archivos.id", ondelete="SET NULL"))
+    muestra_id = db.Column(db.Integer, db.ForeignKey("archivos.id", ondelete="SET NULL"))
+    muestra_titulo = db.Column(db.String(160))
+
+    curso = db.relationship("Curso", back_populates="ficha")
+    pack = db.relationship("Pack", back_populates="ficha")
+    dossier = db.relationship("Archivo", foreign_keys=[dossier_id])
+    muestra = db.relationship("Archivo", foreign_keys=[muestra_id])
+
+    @property
+    def lista_objetivos(self):
+        return [linea.strip(" -•\t") for linea in (self.objetivos or "").splitlines() if linea.strip(" -•\t")]
+
+
+class Interesado(db.Model):
+    """Quien dejó nombre, email y teléfono para bajar el dossier o la muestra gratis."""
+    __tablename__ = "interesados"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), nullable=False, index=True)
+    telefono = db.Column(db.String(40), nullable=False)
+    curso_id = db.Column(db.Integer, db.ForeignKey("cursos.id", ondelete="SET NULL"))
+    pack_id = db.Column(db.Integer, db.ForeignKey("packs.id", ondelete="SET NULL"))
+    creado_en = db.Column(db.DateTime, default=ahora_argentina)
+
+    curso = db.relationship("Curso")
+    pack = db.relationship("Pack")
+
+    @property
+    def producto_nombre(self):
+        return self.pack.nombre if self.pack is not None else (self.curso.nombre if self.curso is not None else "General")
 
 
 class Inscripcion(db.Model):
@@ -355,12 +430,19 @@ class Inscripcion(db.Model):
     nullable=True
     )
 
-    def tiene_acceso(self):
-        if self.estado == "pagada":
-            return True
-        if self.origen == "manual":
-            return True
-        return False
+    @property
+    def vence_el(self):
+        """Las cápsulas se ven MESES_CAPSULA meses desde el pago (o desde el alta manual)."""
+        if self.curso is None or self.curso.modalidad != "capsula":
+            return None
+        inicio = self.pagado_en or self.creado_en
+        return sumar_meses(inicio, MESES_CAPSULA) if inicio else None
+
+    def tiene_acceso(self, ahora=None):
+        if self.estado != "pagada" and self.origen != "manual":
+            return False
+        vence = self.vence_el
+        return vence is None or (ahora or ahora_argentina()) <= vence
 
     @property
     def producto_nombre(self):

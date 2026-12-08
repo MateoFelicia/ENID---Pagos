@@ -44,6 +44,7 @@ import noticias
 import recursos
 import profes
 import gestion
+import catalogo
 import iconos
 import sitio
 from avisos import avisar
@@ -167,6 +168,7 @@ app.register_blueprint(profes.bp)
 app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
 app.register_blueprint(recursos.bp)
+app.register_blueprint(catalogo.bp)
 
 # Íconos SVG en línea y la ficha corta de cada curso (módulos, clases, minutos), para las plantillas
 app.jinja_env.globals.update(icono=iconos.icono, iconos_temas=iconos.ICONOS_TEMAS, resumen_curso=resumen_curso)
@@ -981,9 +983,7 @@ def ver_pack(pack_id):
     pack = db.session.get(Pack, pack_id)
     if pack is None or not pack.publicada or not pack.cursos:
         abort(404)
-    cursos = sorted(pack.cursos, key=lambda c: (c.numero is None, c.numero or 0, c.id))
-    ahorro = sum((c.precio for c in cursos), Decimal("0")) - pack.precio
-    return render_template("pack_detalle.html", pack=pack, cursos=cursos, ahorro=max(ahorro, Decimal("0")), vendible=pack.vendible_hasta is None or ahora_argentina() <= pack.vendible_hasta)
+    return render_template("catalogo/ficha.html", **catalogo.contexto_ficha("pack", pack))
 
 
 @app.route("/comprar-pack/<int:pack_id>", methods=["GET", "POST"])

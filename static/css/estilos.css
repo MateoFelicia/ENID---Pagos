@@ -67,7 +67,11 @@ body {
 .navbar-brand img {
     display: block;
     width: auto;
-    height: 40px;
+    height: 72px;
+}
+
+@media (max-width: 575.98px) {
+    .navbar-brand img { height: 52px; }
 }
 
 .navbar-brand span {
@@ -536,11 +540,12 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 3.75rem;
+    height: 3.75rem;
     border-radius: 50%;
     color: white;
     background: #25d366;
+    border: 3px solid white;
     box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.3);
     transition: transform 150ms ease;
 }
@@ -1013,3 +1018,232 @@ body {
 .episodio-video {
     background: #0a0a0a;
 }
+
+
+/* ---------- Portada: escudo grande y franja de datos ---------- */
+
+.portada-escudo {
+    width: min(340px, 70vw);
+    height: auto;
+    filter: drop-shadow(0 1.5rem 3rem rgba(217, 4, 41, 0.35));
+}
+
+@media (max-width: 991.98px) {
+    .portada-escudo { width: min(190px, 48vw); }
+}
+
+.portada-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1px;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.portada-datos li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: 1.1rem 1.2rem;
+    background: rgba(10, 10, 10, 0.82);
+}
+
+.portada-datos .icono { flex-shrink: 0; color: var(--rojo); }
+.portada-datos strong { display: block; color: white; }
+.portada-datos span { color: rgba(255, 255, 255, 0.65); font-size: 0.9rem; line-height: 1.4; }
+
+/* ---------- Cómo se cursa: fondo negro ---------- */
+
+.seccion-negra {
+    color: white;
+    background: var(--negro);
+}
+
+.seccion-negra .modalidad-icono { color: white; background: var(--rojo); border-color: var(--rojo); }
+.seccion-negra .modalidad p { color: rgba(255, 255, 255, 0.68); }
+
+/* ---------- Ficha de venta (página del curso antes de pagar) ---------- */
+
+.ficha-hero {
+    padding: 2rem 0 4rem;
+    color: white;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(217, 4, 41, 0.35), transparent 45%),
+        var(--negro);
+}
+
+.ficha-migas { margin-bottom: 2rem; color: rgba(255, 255, 255, 0.5); font-size: 0.85rem; }
+.ficha-migas a { color: rgba(255, 255, 255, 0.75); text-decoration: none; }
+.ficha-migas a:hover { color: white; }
+
+.ficha-etiqueta {
+    margin-bottom: 0.75rem;
+    color: var(--rojo);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+
+.ficha-titulo {
+    font-family: "Anton", sans-serif;
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.ficha-bajada { max-width: 640px; color: rgba(255, 255, 255, 0.75); font-size: 1.15rem; line-height: 1.65; }
+
+.ficha-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.ficha-chips li {
+    display: inline-flex; gap: 0.4rem; align-items: center;
+    padding: 0.4rem 0.8rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 2rem;
+    font-size: 0.88rem;
+}
+.ficha-chips .icono { color: var(--rojo); }
+
+.ficha-precio {
+    padding: 2rem;
+    border-top: 6px solid var(--rojo);
+    border-radius: 0.75rem;
+    color: var(--negro);
+    background: white;
+    box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.35);
+    scroll-margin-top: 2rem;
+}
+
+.ficha-precio-etiqueta { margin-bottom: 0.25rem; color: #777; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; }
+.ficha-precio-antes { margin: 0; color: #999; text-decoration: line-through; }
+.ficha-precio-valor { margin: 0; font-family: "Anton", sans-serif; font-size: 2.8rem; line-height: 1.1; }
+.ficha-precio-ahorro { margin: 0.25rem 0 0; color: #198754; font-weight: 600; }
+.ficha-precio-nota { margin: 0.75rem 0 1rem; color: #666; font-size: 0.88rem; }
+.ficha-precio-nota a { color: var(--rojo); }
+.ficha-agotado { padding: 0.75rem; border-radius: 0.5rem; background: var(--gris-claro); text-align: center; }
+
+.ficha-incluye { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
+.ficha-incluye li { display: flex; gap: 0.5rem; align-items: center; }
+.ficha-incluye .icono { color: var(--rojo); }
+.ficha-incluye-claro { margin-top: 1.25rem; color: rgba(255, 255, 255, 0.85); }
+.ficha-incluye-claro .icono { color: white; }
+
+.ficha-indice {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid #e5e5e5;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+}
+.ficha-indice .container { display: flex; gap: 1.5rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.ficha-indice a {
+    padding: 1rem 0; border-bottom: 3px solid transparent;
+    color: var(--negro); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; text-transform: uppercase;
+}
+.ficha-indice a:hover { border-bottom-color: var(--rojo); color: var(--rojo); }
+.ficha section[id] { scroll-margin-top: 4rem; }
+
+.ficha-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.ficha-datos li { display: flex; gap: 0.85rem; align-items: center; padding: 1.1rem; border-radius: 0.75rem; background: var(--gris-claro); }
+.ficha-datos small { display: block; color: #777; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ficha-datos strong { font-size: 0.98rem; }
+
+.ficha-dato-icono {
+    display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+    width: 3rem; height: 3rem; border-radius: 0.6rem; color: white; background: var(--rojo);
+}
+
+.ficha-subtitulo { margin-bottom: 0.75rem; font-size: 1.2rem; font-weight: 700; }
+.ficha-texto { color: #444; font-size: 1.05rem; line-height: 1.75; }
+.ficha-dirigido { height: 100%; padding: 1.75rem; border-left: 5px solid var(--rojo); background: var(--gris-claro); }
+.ficha-dirigido p { margin-bottom: 0.5rem; color: #444; line-height: 1.65; }
+
+.ficha-aprender { color: white; background: var(--negro); }
+.ficha-objetivos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: rgba(255, 255, 255, 0.12);
+}
+.ficha-objetivos li { padding: 1.75rem; background: var(--negro); }
+.ficha-objetivos p { margin: 0.5rem 0 0; color: rgba(255, 255, 255, 0.85); font-size: 1.05rem; line-height: 1.5; }
+
+.ficha-num { color: var(--rojo); font-family: "Anton", sans-serif; font-size: 2.2rem; line-height: 1; }
+
+.ficha-temario details { margin-bottom: 0.75rem; border-radius: 0.75rem; background: white; box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.05); }
+.ficha-temario summary {
+    display: flex; gap: 1rem; align-items: center;
+    padding: 1.1rem 1.35rem; cursor: pointer; list-style: none;
+}
+.ficha-temario summary::-webkit-details-marker { display: none; }
+.ficha-temario summary::after { content: "+"; margin-left: auto; color: var(--rojo); font-size: 1.6rem; font-weight: 300; }
+.ficha-temario details[open] summary::after { content: "−"; }
+.ficha-temario summary small { display: block; color: #777; }
+.ficha-temario summary .ficha-num { font-size: 1.6rem; }
+.ficha-temario details > ol, .ficha-temario details > p { margin: 0; padding: 0 1.35rem 1.2rem 4.3rem; color: #444; }
+.ficha-temario details > ol li { padding: 0.2rem 0; }
+.preguntas .ficha-temario details { background: var(--gris-claro); box-shadow: none; }
+
+.ficha-docente { height: 100%; overflow: hidden; border-radius: 0.75rem; background: var(--gris-claro); }
+.ficha-docente img, .ficha-docente-vacia { display: flex; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ficha-docente-vacia { align-items: center; justify-content: center; color: #bbb; background: #e8e8e8; }
+.ficha-docente h3 { margin-bottom: 0.15rem; font-size: 1.15rem; font-weight: 700; }
+.ficha-docente-titulo { margin-bottom: 0.5rem; color: var(--rojo); font-size: 0.9rem; font-weight: 600; }
+
+.ficha-pilares h3 { margin: 0.9rem 0 0.35rem; font-size: 1.1rem; font-weight: 700; }
+.ficha-pilares p { margin: 0; color: #555; }
+
+.ficha-certificado {
+    position: relative; max-width: 420px; margin: 0 auto; padding: 2rem 1.5rem 2.25rem;
+    border: 10px double #d4d4d4; background: white; text-align: center; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.12);
+    transform: rotate(-2deg);
+}
+.ficha-certificado img { width: 70px; margin-bottom: 0.75rem; }
+.ficha-certificado-sup { margin: 0; color: var(--rojo); font-weight: 700; letter-spacing: 0.3em; }
+.ficha-certificado-nombre { margin: 1rem 0 0.25rem; padding-bottom: 0.35rem; border-bottom: 1px solid #ccc; font-family: Georgia, serif; font-size: 1.4rem; font-style: italic; color: #555; }
+.ficha-certificado-curso { margin: 0; color: #555; font-size: 0.9rem; }
+.ficha-certificado-sello { position: absolute; right: 1rem; bottom: 0.75rem; color: var(--rojo); }
+
+.ficha-pack {
+    display: grid; gap: 0.25rem; height: 100%; padding: 1.35rem;
+    border: 2px solid #e5e5e5; border-radius: 0.75rem; color: var(--negro); text-decoration: none;
+}
+.ficha-pack:hover { border-color: var(--rojo); color: var(--negro); }
+
+.ficha-dossier { color: white; background: linear-gradient(135deg, var(--rojo), #8f0019); scroll-margin-top: 4rem; }
+.ficha-dossier .ficha-etiqueta { color: rgba(255, 255, 255, 0.85); }
+.ficha-dossier .ficha-bajada { color: rgba(255, 255, 255, 0.9); }
+.ficha-form { padding: 2rem; border-radius: 0.75rem; color: var(--negro); background: white; box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.25); }
+.ficha-form .form-label { font-weight: 600; }
+
+.ficha-cierre { color: white; background: var(--negro); border-top: 4px solid var(--rojo); }
+.ficha-cierre h2 { font-family: "Anton", sans-serif; letter-spacing: 0.02em; }
+.ficha-cierre-boton { min-width: min(100%, 320px); }
+
+.ficha-material { padding: 2.5rem; border-radius: 1rem; background: white; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.08); }
+.ficha-descarga {
+    display: flex; gap: 1rem; align-items: center; padding: 1.1rem 1.25rem;
+    border: 2px solid #e5e5e5; border-radius: 0.75rem; color: var(--negro); text-decoration: none;
+}
+.ficha-descarga:hover { border-color: var(--rojo); color: var(--negro); }
+.ficha-descarga small { display: block; color: #777; }
+
+/* ---------- Libros del entrenador: imagen promocional ---------- */
+.libros-promo { width: 100%; max-width: 420px; border-radius: 0.75rem; box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.25); }
+
+/* Con el escudo al costado, el título ocupa menos y la franja de datos entra en la primera pantalla */
+.portada { padding-top: 7.5rem; padding-bottom: 3rem; }
+.portada h1 { font-size: clamp(2.8rem, 6vw, 5.6rem); margin: 1rem 0; }
+.portada-etiqueta { font-size: 0.95rem; }

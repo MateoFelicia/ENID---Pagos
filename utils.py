@@ -104,8 +104,15 @@ def acceso_a_clase(usuario, clase, ahora=None):
     if usuario.membresia_activa is not None:
         return True, "membresia", None
     if curso.modalidad == "capsula":
-        ok = inscripcion_con_acceso(usuario, curso) is not None
-        return ok, "capsula" if ok else "sin_acceso", None
+        ahora = ahora or ahora_argentina()
+        propias = db.session.execute(db.select(Inscripcion).where(
+            Inscripcion.usuario_id == usuario.id, Inscripcion.curso_id == curso.id,
+        )).scalars().all()
+        activas = [i for i in propias if i.tiene_acceso(ahora)]
+        if activas:
+            return True, "capsula", max(i.vence_el for i in activas)
+        vencidas = [i.vence_el for i in propias if i.vence_el and (i.estado == "pagada" or i.origen == "manual")]
+        return False, ("vencida" if vencidas else "sin_acceso"), max(vencidas, default=None)
     ahora = ahora or ahora_argentina()
     if curso.fecha and ahora < curso.fecha:
         ok, _ = acceso_a_curso(usuario, curso, ahora)

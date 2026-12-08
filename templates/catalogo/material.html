@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Tu material | {{ producto.nombre }} | ENID{% endblock %}
+{% set url_producto = url_for('catalogo.ver_curso_info', curso_id=producto.id) if tipo == 'curso' else url_for('ver_pack', pack_id=producto.id) %}
+{% block content %}
+<section class="container py-5">
+  <div class="col-lg-8 mx-auto">
+    <div class="ficha-material">
+      <p class="seccion-etiqueta">¡LISTO!</p>
+      <h1 class="titulo-seccion">TU MATERIAL ESTÁ ACÁ.</h1>
+      <p class="ficha-texto mt-3">{{ producto.nombre }}. También te mandamos este enlace por mail: sirve durante {{ dias }} días.</p>
+      <div class="d-grid gap-3 mt-4">
+        <a class="ficha-descarga" href="{{ url_for('catalogo.bajar_pdf', token=token, cual='dossier') if ficha.dossier else url_for('catalogo.ver_dossier', token=token) }}" target="_blank" rel="noopener">
+          <span class="ficha-dato-icono">{{ icono('descarga', 26) }}</span>
+          <span><strong>Dossier del {{ 'curso' if tipo == 'curso' else 'programa' }}</strong><small>Objetivos, temario, modalidad, docentes y precio{% if not ficha.dossier %} · se abre listo para guardar en PDF{% endif %}</small></span>
+        </a>
+        {% if ficha.muestra %}
+        <a class="ficha-descarga" href="{{ url_for('catalogo.bajar_pdf', token=token, cual='muestra') }}" target="_blank" rel="noopener">
+          <span class="ficha-dato-icono">{{ icono('libro', 26) }}</span>
+          <span><strong>{{ ficha.muestra_titulo or 'Muestra gratis' }}</strong><small>PDF · {{ ficha.muestra.paginas }} página{{ 's' if ficha.muestra.paginas != 1 }}</small></span>
+        </a>
+        {% endif %}
+      </div>
+      <hr class="my-4">
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-danger btn-lg fw-bold" href="{{ url_producto }}#inscripcion">QUIERO INSCRIBIRME</a>
+        {% if whatsapp_url %}<a class="btn btn-outline-dark btn-lg" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Consultar por WhatsApp</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+/* Dossier imprimible (se guarda como PDF desde el navegador). Estilo: hojas A4 blancas,
+   títulos en rojo con línea, portada negra con el escudo. */
+:root { --rojo: #d90429; --negro: #0a0a0a; --gris: #f4f4f4; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Inter", sans-serif; color: #222; background: #d9d9d9; line-height: 1.55; font-size: 14px; }
+a { color: var(--rojo); }
+
+.barra-imprimir { position: sticky; top: 0; z-index: 2; display: flex; gap: 1rem; align-items: center; justify-content: center;
+  padding: .75rem; background: var(--negro); color: #bbb; font-size: 13px; }
+.barra-imprimir button { padding: .6rem 1.4rem; border: 0; border-radius: .4rem; color: white; background: var(--rojo);
+  font-weight: 700; cursor: pointer; }
+
+.hoja { width: 210mm; min-height: 297mm; margin: 1.5rem auto; padding: 22mm 20mm; background: white;
+  box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.15); position: relative; }
+.hoja::after { content: "ENID · Capacitación para entrenadores"; position: absolute; left: 20mm; right: 20mm; bottom: 10mm;
+  padding-top: 4mm; border-top: 2px solid var(--rojo); color: #999; font-size: 11px; text-align: center; }
+
+.portada { display: flex; flex-direction: column; justify-content: center; color: white; background: var(--negro);
+  background-image: linear-gradient(160deg, rgba(217,4,41,.35), transparent 55%); }
+.portada::after { border-top-color: rgba(255,255,255,.2); color: #888; }
+.portada .logo { width: 150px; margin-bottom: 2.5rem; }
+.portada .sup { margin: 0; color: var(--rojo); font-weight: 700; letter-spacing: .12em; font-size: 13px; }
+.portada h1 { margin: .5rem 0 1rem; font-family: "Anton", sans-serif; font-weight: 400; font-size: 54px; line-height: 1.02; text-transform: uppercase; }
+.portada .bajada { max-width: 34rem; color: #ccc; font-size: 17px; }
+.portada .franja { margin-top: 3rem; padding: 1rem 1.25rem; background: var(--rojo); font-size: 16px; letter-spacing: .04em; }
+
+h2 { margin: 0 0 1rem; padding-bottom: .4rem; border-bottom: 2px solid var(--rojo); color: var(--rojo);
+  font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+h2:not(:first-child) { margin-top: 2rem; }
+h3 { margin: 1.4rem 0 .5rem; font-size: 15px; }
+
+.datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.datos li { display: flex; gap: .6rem; align-items: flex-start; padding: .75rem; background: var(--gris); border-radius: .5rem; }
+.datos .ic { color: var(--rojo); }
+.datos small { display: block; color: #777; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+.datos strong { font-size: 13px; }
+
+.objetivos { margin: 0; padding: 0; list-style: none; }
+.objetivos li { display: flex; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid #eee; }
+.objetivos span, .bloque h3 span { color: var(--rojo); font-family: "Anton", sans-serif; font-size: 18px; line-height: 1.2; }
+
+.bloque { margin-bottom: 1rem; break-inside: avoid; }
+.bloque h3 { display: flex; gap: .6rem; align-items: baseline; margin-bottom: .2rem; text-transform: uppercase; }
+.bloque .detalle { margin: 0 0 .3rem; color: #666; }
+.bloque ol { margin: 0; padding-left: 2.6rem; }
+
+.metodo, .contacto { padding-left: 1.1rem; }
+.precio { font-family: "Anton", sans-serif; font-size: 34px; margin: 0; }
+.precio small { font-family: "Inter", sans-serif; font-size: 13px; color: #777; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: white; }
+  .barra-imprimir { display: none; }
+  .hoja { margin: 0; box-shadow: none; break-after: page; }
+  .portada { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .datos li, .portada .franja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (max-width: 820px) {
+  .hoja { width: auto; min-height: 0; margin: 1rem; padding: 2rem 1.25rem 4rem; }
+  .datos { grid-template-columns: 1fr 1fr; }
+  .portada h1 { font-size: 38px; }
+}

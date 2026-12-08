@@ -105,7 +105,7 @@ def test_portada_muestra_cta_y_enlaces_solo_para_secciones_con_contenido(cliente
     html = cliente.get("/").get_data(as_text=True)
     assert "CAPACITACIÓN PARA ENTRENADORES" in html
     assert "SUBÍ AL SIGUIENTE NIVEL." in html
-    assert "Un espacio para capacitarse, aprender y potenciar tus virtudes." in html
+    assert "Cursos y capacitaciones para entrenadores de fútbol" in html
     assert "QUIERO INSCRIBIRME A ENID" in html
     assert 'class="btn btn-danger btn-lg btn-inscripcion portada-cta"' in html
     assert 'href="#propuesta">Conocer la propuesta</a>' in html

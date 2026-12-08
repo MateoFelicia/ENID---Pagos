@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Ficha de venta · {{ producto.nombre }} | ENID{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="col-lg-9 mx-auto bg-white rounded-4 shadow-sm p-4 p-md-5">
+    <p class="text-danger fw-bold text-uppercase mb-2">Administración · {{ 'Curso' if tipo == 'curso' else 'Pack' }}</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+      <h1 class="h2 fw-bold mb-0">Ficha de venta: {{ producto.nombre }}</h1>
+      <a class="btn btn-outline-dark" href="{{ url_ver }}" target="_blank" rel="noopener">Ver la página</a>
+    </div>
+    <p class="text-secondary">Es lo que ve quien todavía no pagó: de qué trata, qué va a aprender, a quién va dirigido y el material gratis. Todo es opcional: lo que dejes vacío no se muestra.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="form-label fw-semibold" for="presentacion">De qué se trata</label>
+      <textarea class="form-control mb-1" id="presentacion" name="presentacion" rows="5">{{ ficha.presentacion or '' }}</textarea>
+      <div class="form-text mb-3">Si lo dejás vacío se usa la descripción corta del {{ 'curso' if tipo == 'curso' else 'pack' }}.</div>
+
+      <label class="form-label fw-semibold" for="objetivos">¿Qué vas a aprender? (una línea por objetivo)</label>
+      <textarea class="form-control mb-1" id="objetivos" name="objetivos" rows="6" placeholder="Diseñar tareas a partir del modelo de juego&#10;Construir superioridades en salida&#10;...">{{ ficha.objetivos or '' }}</textarea>
+      <div class="form-text mb-3">Se muestran numerados (01, 02, 03...). Vacío: se usan los títulos de los módulos.</div>
+
+      <label class="form-label fw-semibold" for="dirigido_a">¿A quién va dirigido?</label>
+      <textarea class="form-control mb-3" id="dirigido_a" name="dirigido_a" rows="3">{{ ficha.dirigido_a or '' }}</textarea>
+
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="certificado" name="certificado" {% if ficha.certificado %}checked{% endif %}>
+        <label class="form-check-label fw-semibold" for="certificado">Incluye certificado</label>
+      </div>
+      <input class="form-control mb-4" name="certificado_texto" maxlength="300" placeholder="Texto del certificado (opcional)" value="{{ ficha.certificado_texto or '' }}" aria-label="Texto del certificado">
+
+      <hr>
+      <h2 class="h5 fw-bold mt-4">Dossier en PDF</h2>
+      <p class="small text-secondary">Si no subís uno, ENID arma el dossier solo con los datos de esta ficha, el temario y los docentes.</p>
+      {% if ficha.dossier %}
+      <p class="small">Cargado: <strong>{{ ficha.dossier.nombre }}</strong> ({{ ficha.dossier.paginas }} págs.)
+        <label class="ms-2"><input type="checkbox" name="quitar_dossier"> Quitar</label></p>
+      {% endif %}
+      <input class="form-control mb-4" type="file" name="dossier" accept="application/pdf" aria-label="Dossier en PDF">
+
+      <h2 class="h5 fw-bold">Muestra gratis en PDF</h2>
+      <p class="small text-secondary">Subí el PDF de una clase y elegí cuántas páginas regalar: se guardan solo esas, el resto nunca queda en la web.</p>
+      {% if ficha.muestra %}
+      <p class="small">Cargada: <strong>{{ ficha.muestra.nombre }}</strong> ({{ ficha.muestra.paginas }} págs.)
+        <label class="ms-2"><input type="checkbox" name="quitar_muestra"> Quitar</label></p>
+      {% endif %}
+      <div class="row g-2 mb-4">
+        <div class="col-md-6"><input class="form-control" type="file" name="muestra" accept="application/pdf" aria-label="Muestra en PDF"></div>
+        <div class="col-md-2"><input class="form-control" type="number" name="muestra_paginas" min="1" max="200" value="15" aria-label="Páginas gratis"></div>
+        <div class="col-md-4"><input class="form-control" name="muestra_titulo" maxlength="160" placeholder="Título (ej.: Clase 1 en PDF)" value="{{ ficha.muestra_titulo or '' }}" aria-label="Título de la muestra"></div>
+      </div>
+
+      <button class="btn btn-danger">Guardar ficha</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('administrar_cursos') if tipo == 'curso' else url_for('administrar_packs') }}">Volver</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

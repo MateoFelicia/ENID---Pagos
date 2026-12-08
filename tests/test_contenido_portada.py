@@ -33,4 +33,4 @@ def test_texto_excesivo_no_se_guarda(cliente_admin, cliente):
     datos["descripcion"] = "x" * 301
     respuesta = cliente_admin.post("/admin/sitio/textos", data={"seccion": "inicio", **datos}, follow_redirects=True)
     assert "usá hasta 300 caracteres" in respuesta.get_data(as_text=True)
-    assert "Un espacio para capacitarse" in cliente.get("/").get_data(as_text=True)
+    assert "Cursos y capacitaciones para entrenadores" in cliente.get("/").get_data(as_text=True)

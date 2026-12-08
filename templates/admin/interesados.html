@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Interesados | ENID{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <p class="text-danger fw-bold text-uppercase mb-1">Administración</p>
+      <h1 class="h2 fw-bold mb-0">Interesados ({{ interesados | length }})</h1>
+      <p class="text-secondary mb-0">Dejaron sus datos para bajar un dossier o una muestra. Escribiles para cerrar la inscripción.</p>
+    </div>
+    <a class="btn btn-dark" href="{{ url_for('catalogo.interesados_csv') }}">Descargar CSV</a>
+  </div>
+  <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Fecha</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Material de</th></tr></thead>
+      <tbody>
+        {% for i in interesados %}
+        {% set wa = i.telefono | replace(' ', '') | replace('-', '') | replace('+', '') | replace('(', '') | replace(')', '') %}
+        <tr>
+          <td class="small text-nowrap">{{ i.creado_en | fecha_ar if i.creado_en else '' }}</td>
+          <td>{{ i.nombre }}</td>
+          <td><a href="mailto:{{ i.email }}">{{ i.email }}</a></td>
+          <td class="text-nowrap">{{ i.telefono }} <a class="btn btn-sm btn-outline-success ms-1" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">WhatsApp</a></td>
+          <td>{{ i.producto_nombre }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-secondary">Todavía nadie pidió material.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

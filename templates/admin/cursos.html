@@ -59,6 +59,8 @@
                                 class="btn btn-sm btn-outline-dark">
                                 Editar
                             </a>
+                            <a href="{{ url_for('catalogo.editar_ficha', tipo='curso', producto_id=curso.id) }}"
+                                class="btn btn-sm btn-outline-dark">Ficha y dossier</a>
 
                             {% if curso.activo %}
                             <form method="POST" action="{{ url_for('desactivar_curso', curso_id=curso.id) }}">
