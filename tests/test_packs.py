@@ -181,3 +181,18 @@ def test_no_se_cobra_un_modulo_que_ya_viene_en_un_pack_pagado(cliente_alumno, cu
     total = len(mp.preferencias)
     r = cliente_alumno.post(f"/comprar/{curso}")
     assert r.status_code == 302 and len(mp.preferencias) == total
+
+
+def test_packs_publicados_aparecen_en_la_grilla_de_precios(cliente, curso):
+    with ctx():
+        c = db.session.get(Curso, curso)
+        c.precio = 100000
+        pack = Pack(nombre="Pack grilla", precio=50000, publicada=True, cursos=[c])
+        db.session.add(pack)
+        db.session.commit()
+        pid = pack.id
+    html = cliente.get("/").get_data(as_text=True)
+    seccion = html[html.index('id="precio"'):]
+    seccion = seccion[:seccion.index("</section>")]
+    assert "Pack grilla" in seccion and f"/pack/{pid}" in seccion
+    assert "INSCRIBIRME" in seccion and "50.000" in seccion and "S CONVENIENTE" in seccion
