@@ -701,3 +701,16 @@ class Libro(db.Model):
     del_entrenador = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     imagen = db.relationship("Imagen")
+
+
+class Opinion(db.Model):
+    """Comentario que deja un colega en la versión de prueba."""
+    __tablename__ = "opiniones"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120))
+    contacto = db.Column(db.String(120))
+    puntaje = db.Column(db.Integer)
+    texto = db.Column(db.Text, nullable=False)
+    pagina = db.Column(db.String(200))
+    creado_en = db.Column(db.DateTime, default=ahora_argentina)

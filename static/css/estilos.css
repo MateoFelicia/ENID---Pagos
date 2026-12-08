@@ -1268,3 +1268,11 @@ body {
     letter-spacing: 0.08em;
     border-radius: 0.25rem;
 }
+
+/* ---------- Versión de prueba ---------- */
+.cartel-demo { position: relative; z-index: 30; padding: 0.45rem 0; color: #1a1400; background: #ffd400; font-size: 0.85rem; }
+.cartel-demo .container { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; align-items: center; }
+.cartel-demo code { color: #1a1400; background: rgba(0, 0, 0, 0.08); padding: 0 0.25rem; border-radius: 0.2rem; }
+.cartel-demo a { color: #1a1400; font-weight: 700; }
+.con-portada .cartel-demo ~ .navbar-escuela { position: relative; background: var(--negro); border-bottom: 3px solid var(--rojo); }
+.con-portada .cartel-demo ~ .contenido-principal .portada { padding-top: 3.5rem; min-height: 0; }
