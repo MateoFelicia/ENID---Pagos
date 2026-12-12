@@ -16,6 +16,7 @@
     {% if sitio.portada_imagen_id %}
     <meta property="og:image" content="{{ url_for('sitio.media', imagen_id=sitio.portada_imagen_id | int, _external=True) }}">
     {% endif %}
+    {% if modo_demo %}<meta name="robots" content="noindex, nofollow">{% endif %}
     {% block meta_extra %}{% endblock %}
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32.png') }}">
@@ -27,6 +28,16 @@
 
 <body class="{% block body_class %}{% endblock %}">
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+    {% if modo_demo %}
+    <div class="cartel-demo" role="note">
+        <div class="container">
+            <strong>VERSIÓN DE PRUEBA</strong>
+            <span>Contenido de ejemplo y pagos simulados (no se cobra nada).</span>
+            <span>Probá el aula como alumno: <code>{{ demo_alumno[0] }}</code> / <code>{{ demo_alumno[1] }}</code></span>
+            <a href="{{ url_for('demo.opinion', desde=request.path) }}">Dejanos tu opinión</a>
+        </div>
+    </div>
+    {% endif %}
 
     <nav class="navbar navbar-expand-xl navbar-dark navbar-escuela" aria-label="Navegación principal">
         <div class="container">
