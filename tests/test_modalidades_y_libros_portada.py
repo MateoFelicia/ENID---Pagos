@@ -2,7 +2,7 @@ from datetime import datetime
 
 from conftest import ctx
 from db import db
-from models import Curso, Inscripcion, Libro, Usuario
+from models import Clase, Curso, Inscripcion, Libro, Modulo, Usuario
 
 
 def test_portada_separa_modalidades_y_ordena_indice(cliente):
@@ -30,6 +30,29 @@ def test_portada_separa_modalidades_y_ordena_indice(cliente):
     assert 'href="#precio"' in html
     assert "Marzo 2027" in html
     assert 'href="/cursos/3"' in html
+
+
+def test_portada_muestra_identidad_sin_escudo_en_hero_y_duracion_de_clases(cliente):
+    with ctx():
+        curso = Curso(nombre="Módulo duración", precio=1000, modalidad="vivo", minutos_por_clase=90)
+        db.session.add(curso)
+        db.session.flush()
+        modulo = Modulo(curso_id=curso.id, titulo="Módulo de prueba", orden=1)
+        db.session.add(modulo)
+        db.session.flush()
+        db.session.add_all(Clase(curso_id=curso.id, modulo_id=modulo.id, titulo=f"Clase {i}", orden=i) for i in range(1, 5))
+        curso_id = curso.id
+        db.session.commit()
+
+    html = cliente.get("/").get_data(as_text=True)
+    assert "ENID · ENTRENADORES CON IDENTIDAD" in html
+    assert "ENTRENADORES CON IDENTIDAD." in html
+    assert "4 clases en vivo de 90 min" in html
+    portada = html.split("id=\"identidad\"", 1)[0]
+    assert "portada-escudo" not in portada
+    assert html.index('id="modalidades"') < html.index('id="identidad"')
+    ficha = cliente.get(f"/cursos/{curso_id}").get_data(as_text=True)
+    assert "4 clases en vivo de 90 min" in ficha
 
 
 def test_portada_muestra_libros_visibles_del_entrenador_y_oculta_los_otros(cliente):
@@ -62,6 +85,7 @@ def test_admin_guarda_modalidad_y_numero_de_modulo(cliente_admin):
         curso = db.session.execute(db.select(Curso).where(Curso.nombre == "Módulo nocturno")).scalar_one()
         assert curso.modalidad == "vivo"
         assert curso.numero == 4
+        assert curso.minutos_por_clase == 90
         assert curso.fecha == datetime(2027, 3, 1)
 
     respuesta = cliente_admin.post("/admin/cursos/nuevo", data={

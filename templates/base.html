@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a0a0a">
-    <title>{% block title %}ENID | Capacitación para entrenadores{% endblock %}</title>
+    <title>{% block title %}ENID | Entrenadores con Identidad{% endblock %}</title>
     <meta name="description" content="{% block descripcion %}Capacitación para entrenadores de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.{% endblock %}">
 
     <meta property="og:type" content="website">
@@ -16,6 +16,7 @@
     {% if sitio.portada_imagen_id %}
     <meta property="og:image" content="{{ url_for('sitio.media', imagen_id=sitio.portada_imagen_id | int, _external=True) }}">
     {% endif %}
+    {% if modo_demo %}<meta name="robots" content="noindex, nofollow">{% endif %}
     {% block meta_extra %}{% endblock %}
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32.png') }}">
@@ -27,10 +28,20 @@
 
 <body class="{% block body_class %}{% endblock %}">
     <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+    {% if modo_demo %}
+    <div class="cartel-demo" role="note">
+        <div class="container">
+            <strong>VERSIÓN DE PRUEBA</strong>
+            <span>Contenido de ejemplo y pagos simulados (no se cobra nada).</span>
+            <span>Probá el aula como alumno: <code>{{ demo_alumno[0] }}</code> / <code>{{ demo_alumno[1] }}</code></span>
+            <a href="{{ url_for('demo.opinion', desde=request.path) }}">Dejanos tu opinión</a>
+        </div>
+    </div>
+    {% endif %}
 
     <nav class="navbar navbar-expand-xl navbar-dark navbar-escuela" aria-label="Navegación principal">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('inicio') }}"><img src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="ENID"></a>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('inicio') }}"><img src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="ENID"><span class="d-none d-sm-inline fs-6">Entrenadores con Identidad</span></a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
                 aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir navegación">
@@ -152,7 +163,7 @@
         <div class="container">
             <div class="row g-4 py-5">
                 <div class="col-lg-4">
-                    <p class="pie-marca">ENID</p>
+                    <p class="pie-marca">ENID · Entrenadores con Identidad</p>
                     <p class="pie-texto">Capacitación para entrenadores con clases en vivo y grabadas.
                         Aprendé, entrená y compartí la pasión por el fútbol.</p>
                 </div>

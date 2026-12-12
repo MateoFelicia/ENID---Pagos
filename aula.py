@@ -72,6 +72,28 @@ def _embed_con_inicio(embed, segundos):
     return embed
 
 
+def _clase_gratis_reciente():
+    return db.session.execute(
+        db.select(Clase).join(Curso).where(
+            Clase.gratis.is_(True), Clase.publicada.is_(True), Curso.publicada.is_(True)
+        ).order_by(Clase.id.desc())
+    ).scalars().first()
+
+
+@bp.get("/clase-gratis")
+@bp.get("/clase-gratis/<int:clase_id>")
+def clase_gratis(clase_id=None):
+    clase = db.session.get(Clase, clase_id) if clase_id else _clase_gratis_reciente()
+    if (clase is None or not clase.gratis or not clase.publicada
+            or not clase.curso.publicada):
+        abort(404)
+    partes = [
+        (parte, video_embed(parte.video_url))
+        for parte in clase.partes if video_embed(parte.video_url)
+    ]
+    return render_template("clase_gratis.html", clase=clase, partes=partes)
+
+
 # ---------------------------------------------------------------- alumno
 
 @bp.route("/curso/<int:curso_id>/clase/<int:clase_id>")

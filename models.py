@@ -139,6 +139,7 @@ class Curso(db.Model):
     activo = db.Column(db.Boolean, default=True, nullable=False)
     publicada = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     modalidad = db.Column(db.String(20), nullable=False, default="vivo", server_default="vivo")
+    minutos_por_clase = db.Column(db.Integer)
     numero = db.Column(db.Integer)
     # Legado: antes un curso tenía una sola clase. Ahora van en la tabla "clases"
     # (la migración copió estos datos). Ya no se usan; se conservan para no perder nada.
@@ -189,6 +190,7 @@ class Clase(db.Model):
         default=True,
         server_default=db.true()
     )
+    gratis = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     curso = db.relationship("Curso", back_populates="clases")
     modulo = db.relationship("Modulo", back_populates="clases")
@@ -701,3 +703,16 @@ class Libro(db.Model):
     del_entrenador = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     imagen = db.relationship("Imagen")
+
+
+class Opinion(db.Model):
+    """Comentario que deja un colega en la versión de prueba."""
+    __tablename__ = "opiniones"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120))
+    contacto = db.Column(db.String(120))
+    puntaje = db.Column(db.Integer)
+    texto = db.Column(db.Text, nullable=False)
+    pagina = db.Column(db.String(200))
+    creado_en = db.Column(db.DateTime, default=ahora_argentina)

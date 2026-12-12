@@ -45,6 +45,7 @@ import recursos
 import profes
 import gestion
 import catalogo
+import demo
 import iconos
 import sitio
 from avisos import avisar
@@ -96,6 +97,8 @@ log = logging.getLogger("enid")
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+# Versión de prueba para mostrar a colegas: cartel arriba, sin indexar y formulario de opiniones
+app.config["DEMO"] = os.getenv("DEMO") == "1"
 app.config["WHATSAPP_NUMERO"] = os.getenv("WHATSAPP_NUMERO", "5493515523929")
 if not app.config["SECRET_KEY"]:
     raise RuntimeError("Falta SECRET_KEY en el archivo .env")
@@ -169,6 +172,7 @@ app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
 app.register_blueprint(recursos.bp)
 app.register_blueprint(catalogo.bp)
+app.register_blueprint(demo.bp, cli_group="demo")
 
 # Íconos SVG en línea y la ficha corta de cada curso (módulos, clases, minutos), para las plantillas
 app.jinja_env.globals.update(icono=iconos.icono, iconos_temas=iconos.ICONOS_TEMAS, resumen_curso=resumen_curso)
@@ -629,6 +633,7 @@ def nuevo_curso():
     form = CursoForm()
     if request.method == "GET":
         form.publicada.data = False  # un curso nuevo empieza como borrador
+        form.minutos_por_clase.data = 90
 
     if form.validate_on_submit():
         curso = Curso(
@@ -640,6 +645,7 @@ def nuevo_curso():
             publicada=form.publicada.data,
             modalidad=form.modalidad.data,
             numero=form.numero.data if form.modalidad.data == "vivo" else None,
+            minutos_por_clase=(form.minutos_por_clase.data or 90) if form.modalidad.data == "vivo" else None,
         )
         db.session.add(curso)
         db.session.commit()
@@ -667,6 +673,7 @@ def editar_curso(curso_id):
         curso.publicada = form.publicada.data
         curso.modalidad = form.modalidad.data
         curso.numero = form.numero.data if form.modalidad.data == "vivo" else None
+        curso.minutos_por_clase = form.minutos_por_clase.data if form.modalidad.data == "vivo" else None
 
         db.session.commit()
         flash("Curso actualizado.", "success")
@@ -702,6 +709,7 @@ def _guardar_clase(clase, form):
     clase.meet_link = (form.meet_link.data or "").strip() or None
     clase.grabacion = (form.grabacion.data or "").strip() or None
     clase.publicada = form.publicada.data
+    clase.gratis = form.gratis.data
     ids_modulos = {m.id for m in clase.curso.modulos}
     clase.modulo_id = form.modulo_id.data if form.modulo_id.data in ids_modulos else None
     if form.orden.data is not None:
@@ -958,6 +966,7 @@ def inicio():
                            cursos_capsulas=cursos_capsulas, libros_entrenador=recursos.libros_entrenador_visibles(),
                            estados=estados, packs=packs, pack_destacado=pack_destacado, ultimas_noticias=noticias.ultimas(),
                            recursos_gratis=recursos.cantidades(), ultimo_episodio=recursos.ultimo_episodio(),
+                           clase_gratis=aula._clase_gratis_reciente(),
                            textos=sitio.textos_portada(),
                            **sitio.contenido_portada())
 

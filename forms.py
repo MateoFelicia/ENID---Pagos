@@ -74,6 +74,7 @@ class CursoForm(FlaskForm):
         default="vivo", validators=[DataRequired()]
     )
     numero = IntegerField("Número de módulo (solo en vivo)", validators=[Optional(), NumberRange(min=1, max=999)])
+    minutos_por_clase = IntegerField("Duración de cada clase (minutos)", validators=[Optional(), NumberRange(min=1, max=600)])
     enviar = SubmitField("Guardar curso")
 
 
@@ -113,6 +114,7 @@ class ClaseForm(FlaskForm):
     )
     publicada = BooleanField("Visible para los alumnos", default=True)
     avisar = BooleanField("Avisar por mail a los alumnos del curso al guardar")
+    gratis = BooleanField("Clase gratis (se puede ver sin pagar ni crear cuenta)")
     enviar = SubmitField("Guardar clase")
 
 

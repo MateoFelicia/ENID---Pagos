@@ -99,6 +99,8 @@ def acceso_a_curso(usuario, curso, ahora=None):
 def acceso_a_clase(usuario, clase, ahora=None):
     """Devuelve permitido, motivo y vencimiento para una clase concreta."""
     curso = clase.curso
+    if clase.gratis and clase.publicada and curso.publicada:
+        return True, "gratis", None
     if usuario.es_admin or usuario.dicta(curso):
         return True, "staff", None
     if usuario.membresia_activa is not None:
