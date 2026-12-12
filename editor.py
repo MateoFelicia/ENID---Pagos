@@ -8,6 +8,8 @@ from werkzeug.utils import secure_filename
 
 from db import db
 from imagenes import ImagenInvalida
+import pdf_protegido
+from pdfs import PdfInvalido, leer_pdf
 from models import CapituloVideo, Clase, Curso, Modulo, Recurso
 from progreso import video_embed
 from sitio import _guardar_imagen
@@ -84,7 +86,7 @@ def _sincronizar_capitulos(recurso, texto):
 
 
 def _guardar_recurso(recurso, clase, tipo):
-    if tipo not in {"video", "link", "foto", "archivo", "texto"}:
+    if tipo not in {"video", "link", "foto", "archivo", "pdf", "texto"}:
         abort(400)
     titulo = (request.form.get("titulo") or "").strip()
     if not titulo or len(titulo) > 160:
@@ -118,13 +120,22 @@ def _guardar_recurso(recurso, clase, tipo):
             if archivo_guardado is None and not recurso.archivo_datos:
                 flash("Elegí un archivo para subir.", "danger")
                 return False
+        elif tipo == "pdf":
+            # PDF completo de la clase: se lee solo en el aula, nunca se descarga
+            if archivo and archivo.filename:
+                datos, _ = leer_pdf(archivo, max_bytes=pdf_protegido.MAX_BYTES)
+                nombre = secure_filename(archivo.filename)[:255] or "clase.pdf"
+                archivo_guardado = (nombre, "application/pdf", datos)
+            elif not recurso.archivo_datos:
+                flash("Elegí el PDF de la clase para subir.", "danger")
+                return False
         elif tipo == "texto" and not texto:
             flash("Escribí el texto que querés guardar.", "danger")
             return False
     except ImagenInvalida as error:
         flash(str(error), "danger")
         return False
-    except ValueError as error:
+    except (ValueError, PdfInvalido) as error:
         flash(str(error), "danger")
         return False
 
@@ -135,6 +146,8 @@ def _guardar_recurso(recurso, clase, tipo):
     recurso.texto = texto if tipo == "texto" else None
     if archivo_guardado:
         recurso.archivo_nombre, recurso.archivo_mimetype, recurso.archivo_datos = archivo_guardado
+        if tipo == "pdf":
+            pdf_protegido.limpiar_cache()
 
     if tipo == "video" and not archivo_guardado:
         errores = _sincronizar_capitulos(recurso, request.form.get("capitulos", ""))

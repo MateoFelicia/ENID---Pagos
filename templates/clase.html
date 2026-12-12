@@ -42,6 +42,26 @@
                 </div>
                 {% elif recurso and recurso.tipo == 'foto' and recurso.imagen_id %}
                 <img class="img-fluid w-100" src="{{ url_for('aula.recurso_imagen', curso_id=curso.id, recurso_id=recurso.id) }}" alt="{{ recurso.titulo }}">
+                {% elif recurso and recurso.tipo == 'pdf' %}
+                <div class="visor-pdf" data-visor-pdf
+                    data-url="{{ url_for('aula.pagina_pdf', curso_id=curso.id, recurso_id=recurso.id, numero=0) }}">
+                    <div class="visor-pdf-barra d-flex align-items-center gap-2 px-3 py-2">
+                        <span class="small fw-semibold text-truncate">{{ recurso.titulo }}</span>
+                        <span class="small text-white-50 ms-auto text-nowrap" data-visor-contador>{{ paginas_pdf | length }} páginas</span>
+                        <button type="button" class="btn btn-sm btn-outline-light" data-visor-pantalla>Pantalla completa</button>
+                    </div>
+                    <div class="visor-pdf-hojas" data-visor-hojas tabindex="0" aria-label="Páginas de {{ recurso.titulo }}">
+                        {% for ancho, alto in paginas_pdf %}
+                        <div class="visor-pdf-hoja" style="aspect-ratio: {{ ancho }} / {{ alto }};">
+                            <canvas data-pagina="{{ loop.index }}" aria-label="Página {{ loop.index }}" role="img"></canvas>
+                        </div>
+                        {% else %}
+                        <p class="text-white-50 text-center p-4 mb-0">No se pudo abrir este PDF.</p>
+                        {% endfor %}
+                    </div>
+                    <p class="visor-pdf-aviso small mb-0 px-3 py-2">Material exclusivo para alumnos de ENID. Se lee acá, en el aula: no se puede descargar ni imprimir.</p>
+                </div>
+                <div class="visor-pdf-impresion">El material de esta clase solo se puede leer dentro del aula de ENID.</div>
                 {% elif recurso and recurso.tipo == 'texto' %}
                 <div class="p-4 bg-light" style="white-space:pre-line">{{ recurso.texto }}</div>
                 {% elif recurso and recurso.tipo == 'archivo' %}
@@ -130,6 +150,8 @@
                         <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark" href="{{ r.url }}" target="_blank" rel="noopener noreferrer"><span class="numero">↗</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
                         {% elif r.tipo == 'archivo' %}
                         <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark" href="{{ url_for('aula.recurso_archivo', curso_id=curso.id, recurso_id=r.id) }}"><span class="numero">↓</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
+                        {% elif r.tipo == 'pdf' %}
+                        <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark {{ 'activa' if recurso and r.id == recurso.id }}" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=r.id) }}"><span class="numero">▤</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
                         {% elif r.tipo == 'foto' %}
                         <a class="d-flex gap-2 align-items-center rounded-3 p-2 text-decoration-none text-dark {{ 'activa' if recurso and r.id == recurso.id }}" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=r.id) }}"><span class="numero">▧</span><span class="small fw-semibold">{{ r.titulo }}</span></a>
                         {% elif r.tipo == 'texto' %}
@@ -179,4 +201,10 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+{% if recurso and recurso.tipo == 'pdf' %}
+<script src="{{ url_for('static', filename='js/visor_pdf.js') }}"></script>
+{% endif %}
 {% endblock %}

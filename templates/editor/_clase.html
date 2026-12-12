@@ -30,6 +30,8 @@
                     <div class="col-12 col-md-6"><label class="form-label small" for="texto-{{ recurso.id }}">Texto</label><textarea id="texto-{{ recurso.id }}" class="form-control" name="texto" rows="2" required>{{ recurso.texto or '' }}</textarea></div>
                     {% elif recurso.tipo == 'foto' %}
                     <div class="col-12 col-md-6"><label class="form-label small" for="foto-{{ recurso.id }}">Cambiar foto (opcional)</label><input id="foto-{{ recurso.id }}" class="form-control" type="file" name="foto" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"></div>
+                    {% elif recurso.tipo == 'pdf' %}
+                    <div class="col-12 col-md-6"><label class="form-label small" for="archivo-{{ recurso.id }}">Reemplazar PDF (opcional)</label><input id="archivo-{{ recurso.id }}" class="form-control" type="file" name="archivo" accept=".pdf,application/pdf"></div>
                     {% else %}
                     <div class="col-12 col-md-6"><label class="form-label small" for="archivo-{{ recurso.id }}">Reemplazar archivo (opcional)</label><input id="archivo-{{ recurso.id }}" class="form-control" type="file" name="archivo"></div>
                     {% endif %}
@@ -49,6 +51,7 @@
                     <textarea id="capitulos-{{ recurso.id }}" class="form-control font-monospace" name="capitulos" rows="3" placeholder="Presión | 01:25&#10;Definición | 03:40">{% for capitulo in recurso.capitulos %}{{ capitulo.titulo }} | {{ '%02d' | format(capitulo.segundos // 60) }}:{{ '%02d' | format(capitulo.segundos % 60) }}{% if not loop.last %}&#10;{% endif %}{% endfor %}</textarea>
                 </div>
                 {% elif recurso.tipo == 'foto' and recurso.imagen_id %}<img class="img-fluid rounded mt-2" style="max-height:180px" src="{{ url_for('aula.recurso_imagen', curso_id=curso.id, recurso_id=recurso.id) }}" alt="Vista previa de {{ recurso.titulo }}">
+                {% elif recurso.tipo == 'pdf' and recurso.archivo_nombre %}<p class="small text-secondary mt-2 mb-0">🔒 PDF actual: {{ recurso.archivo_nombre }} · se lee solo dentro del aula, sin descarga y con el escudo de ENID de marca de agua.</p>
                 {% elif recurso.tipo == 'archivo' and recurso.archivo_nombre %}<p class="small text-secondary mt-2 mb-0">Archivo actual: {{ recurso.archivo_nombre }}</p>
                 {% endif %}
             </form>
@@ -79,13 +82,14 @@
                 </div>
                 <div class="col-12 col-md-4"><label class="form-label" for="nuevo-texto-{{ clase.id }}">Texto o material</label><textarea id="nuevo-texto-{{ clase.id }}" class="form-control" name="texto" rows="2" placeholder="Para un recurso de texto"></textarea></div>
                 <div class="col-12 col-md-6"><label class="form-label" for="nuevo-foto-{{ clase.id }}">Foto (JPG, PNG, WEBP o GIF; hasta 10 MB)</label><input id="nuevo-foto-{{ clase.id }}" class="form-control" name="foto" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif"></div>
-                <div class="col-12 col-md-6"><label class="form-label" for="nuevo-archivo-{{ clase.id }}">Archivo (hasta 30 MB)</label><input id="nuevo-archivo-{{ clase.id }}" class="form-control" name="archivo" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.mp4,.webm,.mov"></div>
+                <div class="col-12 col-md-6"><label class="form-label" for="nuevo-archivo-{{ clase.id }}">Archivo o PDF de la clase (hasta 30 MB)</label><input id="nuevo-archivo-{{ clase.id }}" class="form-control" name="archivo" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.mp4,.webm,.mov"></div>
                 <div class="col-12"><label class="form-label" for="nuevo-capitulos-{{ clase.id }}">Partes del video <span class="text-secondary">(título | mm:ss, una por línea)</span></label><textarea id="nuevo-capitulos-{{ clase.id }}" class="form-control font-monospace" name="capitulos" rows="2" placeholder="Presión | 01:25&#10;Definición | 03:40"></textarea></div>
                 <div class="col-12 d-flex flex-wrap gap-2 mt-3">
-                    {% for tipo, texto_boton in [('video','+ Video'),('link','+ Link'),('foto','+ Foto'),('archivo','+ Archivo'),('texto','+ Texto')] %}
+                    {% for tipo, texto_boton in [('video','+ Video'),('link','+ Link'),('foto','+ Foto'),('pdf','+ PDF protegido'),('archivo','+ Archivo descargable'),('texto','+ Texto')] %}
                     <button class="btn {{ 'btn-danger' if tipo == 'video' else 'btn-outline-dark' }}" name="tipo" value="{{ tipo }}">{{ texto_boton }}</button>
                     {% endfor %}
                 </div>
+                <p class="col-12 small text-secondary mb-0">«PDF protegido»: el alumno lo lee en el aula, sin poder descargarlo ni imprimirlo, con el escudo de ENID de marca de agua. «Archivo descargable»: se baja tal cual.</p>
             </div>
         </form>
     </details>
