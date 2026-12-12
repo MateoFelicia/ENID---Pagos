@@ -84,9 +84,15 @@ def _temario_curso(curso):
     clases = [c for c in curso.clases if c.publicada]
     bloques = []
     for modulo in curso.modulos:
-        items = [c.titulo for c in clases if c.modulo_id == modulo.id]
+        clases_modulo = [c for c in clases if c.modulo_id == modulo.id]
+        items = [c.titulo for c in clases_modulo]
+        detalle = modulo.descripcion
+        if curso.modalidad == "vivo" and curso.minutos_por_clase and clases_modulo:
+            cantidad = len(clases_modulo)
+            duracion = f"{cantidad} clase{'s' if cantidad != 1 else ''} en vivo de {curso.minutos_por_clase} min"
+            detalle = " · ".join(texto for texto in (detalle, duracion) if texto)
         if items or modulo.descripcion:
-            bloques.append(BloqueTemario(modulo.titulo, modulo.descripcion, items))
+            bloques.append(BloqueTemario(modulo.titulo, detalle, items))
     sueltas = [c.titulo for c in clases if c.modulo_id is None or c.modulo_id not in {m.id for m in curso.modulos}]
     if sueltas:
         bloques.append(BloqueTemario("Clases" if bloques else "", None, sueltas))

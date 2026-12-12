@@ -103,7 +103,7 @@ def test_tarjeta_del_curso_muestra_la_ficha_con_iconos(cliente, curso):
 
 def test_portada_muestra_cta_y_enlaces_solo_para_secciones_con_contenido(cliente):
     html = cliente.get("/").get_data(as_text=True)
-    assert "CAPACITACIÓN PARA ENTRENADORES" in html
+    assert "ENID · ENTRENADORES CON IDENTIDAD" in html
     assert "SUBÍ AL SIGUIENTE NIVEL." in html
     assert "Cursos y capacitaciones para entrenadores de fútbol" in html
     assert "QUIERO INSCRIBIRME A ENID" in html
