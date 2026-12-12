@@ -12,7 +12,8 @@
         <ul class="ficha-curso">
             {% if curso.modalidad == 'vivo' and curso.fecha %}<li>{{ icono("calendario", 18) }} Empieza el {{ curso.fecha | dia }}</li>{% endif %}
             {% if r.modulos %}<li>{{ icono("modulos", 18) }} {{ r.modulos }} módulos</li>{% endif %}
-            {% if r.clases %}<li>{{ icono("clases", 18) }} {{ r.clases }} clases</li>{% endif %}
+        {% if r.clases and curso.modalidad == 'vivo' and curso.minutos_por_clase %}<li>{{ icono("clases", 18) }} {{ r.clases }} clases en vivo de {{ curso.minutos_por_clase }} min</li>
+            {% elif r.clases %}<li>{{ icono("clases", 18) }} {{ r.clases }} clases</li>{% endif %}
             {% if r.videos %}<li>{{ icono("grabada", 18) }} {{ r.videos }} videos</li>{% endif %}
             {% if r.duracion %}<li>{{ icono("duracion", 18) }} {{ r.duracion }}</li>{% endif %}
             {% if r.en_vivo %}<li>{{ icono("envivo", 18) }} Con clases en vivo</li>{% endif %}
@@ -46,7 +47,7 @@
         {% if sitio.portada_imagen_id %}style="background: linear-gradient(to top, #0a0a0a, transparent 45%), linear-gradient(90deg, rgba(10, 10, 10, 0.92), rgba(10, 10, 10, 0.38)), url('{{ url_for('sitio.media', imagen_id=sitio.portada_imagen_id | int) }}') center / cover;"{% endif %}>
         <div class="container portada-contenido">
           <div class="row align-items-center g-4">
-          <div class="col-lg-8 order-2 order-lg-1">
+          <div class="col-12">
             <p class="portada-etiqueta">{{ textos.inicio.etiqueta }}</p>
 
             <h1>
@@ -69,14 +70,10 @@
                     {% if testimonios %}
                     <a class="btn btn-outline-light" href="#testimonios">Testimonios</a>
                     {% endif %}
-                    {% if ultimo_episodio %}
-                    <a class="btn btn-outline-light" href="#podcast">Escuchar clase gratis</a>
-                    {% endif %}
+                    {% if clase_gratis %}<a class="btn btn-outline-light" href="{{ url_for('aula.clase_gratis') }}">Ver clase gratis</a>{% endif %}
+                    {% if ultimo_episodio %}<a class="btn btn-outline-light" href="#podcast">Videos y podcasts</a>{% endif %}
                 </div>
             </div>
-          </div>
-          <div class="col-lg-4 order-1 order-lg-2 text-center">
-            <img class="portada-escudo" src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="Escudo de ENID" width="340" height="340">
           </div>
           </div>
 
@@ -154,6 +151,21 @@
                     <p>{{ textos.modalidades.celular_texto }}</p></div>
                 </li>
             </ul>
+        </div>
+    </section>
+
+    <section class="py-5 seccion-gris" id="identidad">
+        <div class="container py-lg-4">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-12 col-md-5 text-center">
+                    <img class="identidad-escudo" src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="Escudo de ENID" width="320" height="320" loading="lazy">
+                </div>
+                <div class="col-12 col-md-7">
+                    <p class="seccion-etiqueta">{{ textos.identidad.etiqueta }}</p>
+                    <h2 class="titulo-seccion">{{ textos.identidad.titulo }}</h2>
+                    <p class="text-secondary fs-5 mb-0">{{ textos.identidad.texto }}</p>
+                </div>
+            </div>
         </div>
     </section>
 

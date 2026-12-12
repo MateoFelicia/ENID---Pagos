@@ -33,7 +33,9 @@
                 {% endif %}
                 <p class="mb-3">
                     {% if curso.modulos %}<span class="badge text-bg-dark">{{ grupos | selectattr('modulo') | list | length }} módulos</span>{% endif %}
-                    <span class="badge text-bg-dark">{{ clases | length }} clase{{ '' if clases | length == 1 else 's' }}</span>
+                    {% if curso.modalidad == 'vivo' and curso.minutos_por_clase %}
+                    <span class="badge text-bg-dark">{{ clases | selectattr('publicada') | list | length }} clases en vivo de {{ curso.minutos_por_clase }} min</span>
+                    {% else %}<span class="badge text-bg-dark">{{ clases | length }} clase{{ '' if clases | length == 1 else 's' }}</span>{% endif %}
                     {% if grabadas %}<span class="badge text-bg-secondary">{{ grabadas }} grabada{{ '' if grabadas == 1 else 's' }}</span>{% endif %}
                     {% if editor %}
                     <a class="btn btn-sm btn-outline-dark ms-2" href="{{ url_for('administrar_clases', curso_id=curso.id) }}">Gestionar clases</a>

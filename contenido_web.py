@@ -36,6 +36,11 @@ SECCIONES = {
         ],
         "vista": ("titulo", "vivo_texto", None),
     },
+    "identidad": {
+        "nombre": "Quiénes somos",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160), ("texto", "Texto", 600)],
+        "vista": ("titulo", "texto", None),
+    },
     "sobre": {
         "nombre": "Sobre nosotros",
         "campos": [("etiqueta", "Texto superior", 80)],
@@ -102,11 +107,11 @@ SECCIONES = {
 
 CONTENIDO_INICIAL = {
     "meta": {
-        "titulo": "Cursos de fútbol | Escuela de fútbol",
+        "titulo": "ENID | Entrenadores con Identidad",
         "descripcion": "Capacitación para entrenadores de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.",
     },
     "inicio": {
-        "etiqueta": "CAPACITACIÓN PARA ENTRENADORES", "titulo_linea1": "CRECÉ EN EL JUEGO.",
+        "etiqueta": "ENID · ENTRENADORES CON IDENTIDAD", "titulo_linea1": "CRECÉ EN EL JUEGO.",
         "titulo_linea2": "SUBÍ AL SIGUIENTE NIVEL.",
         "descripcion": "Cursos y capacitaciones para entrenadores de fútbol: módulos en vivo con el profe, cápsulas pregrabadas y material gratis para empezar.",
         "boton_primario": "QUIERO INSCRIBIRME A ENID", "boton_secundario": "CONOCER LA PROPUESTA",
@@ -122,6 +127,10 @@ CONTENIDO_INICIAL = {
         "celular_titulo": "Desde donde estés", "celular_texto": "En la compu, la tablet o el celular. Solo necesitás internet.",
     },
     "sobre": {"etiqueta": "EL ENTRENADOR"},
+    "identidad": {
+        "etiqueta": "QUIÉNES SOMOS", "titulo": "ENTRENADORES CON IDENTIDAD.",
+        "texto": "ENID nace para que cada entrenador construya su propia forma de jugar y de conducir. Ordenamos el conocimiento del juego, la metodología y la gestión de grupos para que puedas liderar con convicción y transmitir una identidad clara a tu equipo.",
+    },
     "pasos": {
         "etiqueta": "ASÍ DE SIMPLE", "titulo": "EMPEZÁ EN TRES PASOS.",
         "paso1_titulo": "ELEGÍ TU CURSO", "paso1_texto": "Mirá el programa, el temario y quién lo dicta. Bajá el dossier gratis si querés.",

@@ -58,6 +58,11 @@
                         {% endfor %}
                     </div>
 
+                    <div class="mb-4">
+                        {{ form.minutos_por_clase.label(class="form-label") }}
+                        {{ form.minutos_por_clase(class="form-control", min="1", max="600", step="1") }}
+                    </div>
+
                     <div class="form-check mb-4">
                         {{ form.activo(class="form-check-input") }}
                         {{ form.activo.label(class="form-check-label") }}

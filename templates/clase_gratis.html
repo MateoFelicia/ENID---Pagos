@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ clase.titulo }} | ENID{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+            <p class="seccion-etiqueta">CLASE GRATIS</p>
+            <h1 class="titulo-seccion">{{ clase.titulo }}</h1>
+            {% if clase.descripcion %}<p class="text-secondary fs-5 mb-4">{{ clase.descripcion }}</p>{% endif %}
+
+            {% for parte, embed in partes %}
+            <section class="mb-4">
+                <h2 class="h5 fw-bold">{{ parte.titulo }}</h2>
+                <div class="ratio ratio-16x9 bg-black rounded overflow-hidden">
+                    <iframe src="{{ embed }}" title="{{ parte.titulo }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+            </section>
+            {% else %}
+            <p class="text-secondary">Esta clase todavía no tiene videos disponibles.</p>
+            {% endfor %}
+
+            <div class="bg-light rounded-4 p-4 p-md-5 text-center mt-5">
+                <h2 class="h3 fw-bold">¿Te gustó? Inscribite</h2>
+                <a class="btn btn-danger btn-lg" href="{{ url_for('inicio') }}#precio">Ver cursos</a>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a0a0a">
-    <title>{% block title %}ENID | Capacitación para entrenadores{% endblock %}</title>
+    <title>{% block title %}ENID | Entrenadores con Identidad{% endblock %}</title>
     <meta name="description" content="{% block descripcion %}Capacitación para entrenadores de fútbol con clases en vivo y grabadas. Inscribite online y pagá de forma segura con Mercado Pago.{% endblock %}">
 
     <meta property="og:type" content="website">
@@ -30,7 +30,7 @@
 
     <nav class="navbar navbar-expand-xl navbar-dark navbar-escuela" aria-label="Navegación principal">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('inicio') }}"><img src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="ENID"></a>
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('inicio') }}"><img src="{{ url_for('static', filename='img/logo-enid.png') }}" alt="ENID"><span class="d-none d-sm-inline fs-6">Entrenadores con Identidad</span></a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
                 aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir navegación">
@@ -152,7 +152,7 @@
         <div class="container">
             <div class="row g-4 py-5">
                 <div class="col-lg-4">
-                    <p class="pie-marca">ENID</p>
+                    <p class="pie-marca">ENID · Entrenadores con Identidad</p>
                     <p class="pie-texto">Capacitación para entrenadores con clases en vivo y grabadas.
                         Aprendé, entrená y compartí la pasión por el fútbol.</p>
                 </div>
