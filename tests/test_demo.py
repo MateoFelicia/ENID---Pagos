@@ -41,7 +41,7 @@ def test_cargar_demo_es_idempotente_y_crea_todo(app, monkeypatch):
         vivos = db.session.query(Curso).filter_by(modalidad="vivo").all()
         assert len(vivos) == 8 and {float(c.precio) for c in vivos} == {100000.0}
         assert db.session.query(Curso).filter_by(modalidad="capsula").count() == 3
-        assert sorted(float(p.precio) for p in db.session.query(Pack)) == [300000.0, 300000.0, 500000.0]
+        assert sorted(float(p.precio) for p in db.session.query(Pack)) == [350000.0, 350000.0, 500000.0]
         assert db.session.query(FichaVenta).filter(FichaVenta.muestra_id.isnot(None)).count() == 8
         assert db.session.query(Libro).filter_by(del_entrenador=True).count() == 2
         assert db.session.query(Usuario).filter_by(email="mateo@test.com").one().es_admin
@@ -54,4 +54,4 @@ def test_paginas_con_contenido_de_ejemplo(app, cliente):
     app.test_cli_runner().invoke(args=["demo", "cargar"])
     for url in ("/", "/cursos/2", "/pack/1", "/cursos/9"):
         assert cliente.get(url).status_code == 200, url
-    assert "Superioridad posicional" in cliente.get("/cursos/2").get_data(as_text=True)
+    assert "Los 5 acuerdos de la identidad ofensiva" in cliente.get("/cursos/2").get_data(as_text=True)

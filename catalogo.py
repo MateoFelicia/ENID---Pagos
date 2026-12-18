@@ -93,10 +93,30 @@ def _temario_curso(curso):
             detalle = " · ".join(texto for texto in (detalle, duracion) if texto)
         if items or modulo.descripcion:
             bloques.append(BloqueTemario(modulo.titulo, detalle, items))
-    sueltas = [c.titulo for c in clases if c.modulo_id is None or c.modulo_id not in {m.id for m in curso.modulos}]
-    if sueltas:
-        bloques.append(BloqueTemario("Clases" if bloques else "", None, sueltas))
+    sueltas = [c for c in clases if c.modulo_id is None or c.modulo_id not in {m.id for m in curso.modulos}]
+    if sueltas and not bloques and any(c.descripcion for c in sueltas):
+        # Módulo del programa en vivo: cada clase es un bloque con sus temas (una línea por tema)
+        for clase in sueltas:
+            detalle = " · ".join(x for x in (
+                fecha_corta(clase.fecha),
+                f"{curso.minutos_por_clase} min en vivo" if curso.modalidad == "vivo" and curso.minutos_por_clase else None,
+            ) if x) or None
+            temas = [t.strip() for t in (clase.descripcion or "").splitlines() if t.strip()]
+            bloques.append(BloqueTemario(clase.titulo, detalle, temas))
+    elif sueltas:
+        bloques.append(BloqueTemario("Clases" if bloques else "", None, [c.titulo for c in sueltas]))
     return bloques
+
+
+DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+
+
+def fecha_corta(fecha):
+    """«miércoles 3/2 · 21 h» (hora de Argentina)."""
+    if not fecha:
+        return None
+    hora = f"{fecha.hour} h" if not fecha.minute else f"{fecha:%H:%M} h"
+    return f"{DIAS[fecha.weekday()]} {fecha.day}/{fecha.month} · {hora}"
 
 
 def _cursos_del_pack(pack):

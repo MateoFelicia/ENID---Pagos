@@ -6,7 +6,6 @@ de ejemplo (8 módulos con temario, cápsulas, packs, libros, un PDF gratis y un
 de prueba). Todo lo de ejemplo se puede editar o borrar desde el panel.
 """
 import os
-from datetime import datetime
 from decimal import Decimal
 from io import BytesIO
 
@@ -17,9 +16,10 @@ from PIL import Image, ImageDraw, ImageFont
 from db import db
 from extensions import limiter
 from models import (
-    Archivo, Clase, Curso, FichaVenta, Imagen, Inscripcion, Libro, Modulo, Opinion, Pack, Usuario,
+    Archivo, Clase, Curso, FichaVenta, Imagen, Inscripcion, Libro, Opinion, Pack, Usuario,
 )
 from utils import admin_required
+import programa
 
 bp = Blueprint("demo", __name__)
 
@@ -79,33 +79,6 @@ def opiniones():
 
 # ---------------------------------------------------------------- contenido de ejemplo
 
-MODULOS = [
-    ("Modelo de juego", "Construí la identidad de tu equipo y sus principios.",
-     ["Qué es un modelo de juego", "Los cuatro momentos del juego", "Principios, subprincipios y sub-subprincipios",
-      "Del modelo a la sesión de entrenamiento"]),
-    ("Juego de superioridades", "Cómo generar y aprovechar ventajas numéricas, posicionales y cualitativas.", None),
-    ("Salida de balón", "Salir jugando desde el arco con criterio.",
-     ["Estructuras de salida: 3+1, 4+2, 2+3", "Atraer la presión para superarla", "El arquero como jugador de campo",
-      "Plan B: salida directa y segunda jugada"]),
-    ("Presión y recuperación", "Bloques, alturas y disparadores de presión.",
-     ["Bloque alto, medio y bajo", "Disparadores: cuándo saltar", "Orientar la presión hacia afuera",
-      "Tareas para entrenar la presión tras pérdida"]),
-    ("Transiciones", "Los segundos que deciden partidos.",
-     ["Transición ataque-defensa", "Transición defensa-ataque", "Vigilancias y coberturas", "Contraataque y ataque rápido"]),
-    ("Táctica fija", "Pelota parada ofensiva y defensiva.",
-     ["Córners ofensivos", "Defensa zonal, individual y mixta", "Tiros libres indirectos", "Laterales en campo rival"]),
-    ("Diseño de tareas", "Tareas que trasladan tu modelo a la cancha.",
-     ["Objetivos de la tarea", "Espacio, número y reglas", "Juegos reducidos y de posición", "Progresiones y variantes"]),
-    ("Planificación de la temporada", "Microciclo, cargas y periodización táctica.",
-     ["La temporada en bloques", "El microciclo semanal", "Cargas y recuperación", "Evaluar y ajustar el plan"]),
-]
-
-SUPERIORIDADES = {
-    "Superioridad numérica": ["El 3 contra 2 en salida", "Atraer para liberar", "El tercer hombre"],
-    "Superioridad posicional": ["Ocupar los intervalos", "Juego de posición: ideas de Guardiola", "Amplitud y profundidad"],
-    "Superioridad cualitativa": ["Aislar al mejor en el 1 contra 1", "Cambios de orientación", "Armar tu plan de partido"],
-}
-
 CAPSULAS = [
     ("Rondos con sentido", "Del rondo de calentamiento al rondo con objetivo táctico.", 35000,
      ["Rondos de conservación", "Rondos con transición", "Rondos orientados al modelo"]),
@@ -164,8 +137,14 @@ def _tapas_libros():
 
 
 def cargar_contenido():
-    """Carga el contenido de ejemplo una sola vez. Devuelve False si ya estaba."""
-    if db.session.execute(db.select(Curso).where(Curso.nombre == MODULOS[0][0])).scalar_one_or_none():
+    """Carga el contenido de ejemplo una sola vez. Devuelve False si ya estaba.
+
+    Los 8 módulos y los packs son los del programa real (programa.py); se actualizan
+    en cada arranque para que la demo muestre siempre el temario vigente.
+    """
+    if db.session.execute(db.select(Curso).where(Curso.nombre == CAPSULAS[0][0])).scalar_one_or_none():
+        programa.cargar_modulos()
+        db.session.commit()
         return False
 
     profe = db.session.execute(db.select(Usuario).where(Usuario.email == "leonardo@demo.enid")).scalar_one_or_none()
@@ -176,34 +155,15 @@ def cargar_contenido():
                             "y «Juego de superioridades».")
         profe.establecer_password(os.urandom(16).hex())
         db.session.add(profe)
-
-    modulos = []
-    for numero, (nombre, descripcion, clases) in enumerate(MODULOS, 1):
-        curso = Curso(nombre=nombre, descripcion=descripcion, precio=Decimal("100000"), modalidad="vivo",
-                      numero=numero, fecha=datetime(2027, 2 + numero, 4, 19))
-        curso.profesores = [profe]
-        db.session.add(curso)
         db.session.flush()
-        if clases:
-            for orden, titulo in enumerate(clases, 1):
-                db.session.add(Clase(curso_id=curso.id, titulo=titulo, orden=orden))
-        else:
-            for k, (titulo_modulo, titulos) in enumerate(SUPERIORIDADES.items(), 1):
-                modulo = Modulo(curso_id=curso.id, titulo=titulo_modulo, orden=k)
-                db.session.add(modulo)
-                db.session.flush()
-                for j, titulo in enumerate(titulos, 1):
-                    db.session.add(Clase(curso_id=curso.id, modulo_id=modulo.id, titulo=titulo, orden=k * 10 + j))
-        objetivos = (clases or [c for lista in SUPERIORIDADES.values() for c in lista][:6])
-        db.session.add(FichaVenta(
-            curso=curso, dirigido_a=DIRIGIDO, certificado=True,
-            presentacion=f"{descripcion}\nTeoría aplicada, ejemplos de partido y tareas listas para tu próximo "
-                         "entrenamiento. (Contenido de ejemplo: el temario real se carga desde el panel.)",
-            objetivos="\n".join(f"Dominar: {o.lower()}" for o in objetivos),
-            muestra=Archivo(nombre="clase-1-muestra.pdf", datos=pdf_muestra(f"{nombre} · Clase 1"), paginas=15),
-            muestra_titulo="Clase 1 en PDF",
-        ))
-        modulos.append(curso)
+
+    modulos = programa.cargar_modulos()
+    programa.cargar_packs(modulos)
+    for curso in modulos:
+        if curso.ficha.muestra is None:
+            curso.ficha.muestra = Archivo(nombre="clase-1-muestra.pdf", paginas=15,
+                                          datos=pdf_muestra(f"Módulo {curso.numero} · Clase 1"))
+            curso.ficha.muestra_titulo = "Clase 1 en PDF"
 
     for nombre, descripcion, precio, clases in CAPSULAS:
         curso = Curso(nombre=nombre, descripcion=descripcion, precio=Decimal(precio), modalidad="capsula")
@@ -214,17 +174,7 @@ def cargar_contenido():
             db.session.add(Clase(curso_id=curso.id, titulo=titulo, orden=orden))
         db.session.add(FichaVenta(curso=curso, dirigido_a=DIRIGIDO, objetivos="\n".join(clases)))
 
-    completo = Pack(nombre="Programa completo", descripcion="Los 8 módulos en vivo, de marzo a octubre.",
-                    precio=Decimal("500000"), publicada=True, orden=1, cursos=modulos,
-                    acceso_hasta=datetime(2027, 12, 31, 23, 59))
-    db.session.add(completo)
-    for orden, (nombre, desde) in enumerate([("Bimestre 1", 0), ("Bimestre 2", 4)], 2):
-        db.session.add(Pack(nombre=nombre, descripcion=f"Módulos {desde + 1} al {desde + 4}.",
-                            precio=Decimal("300000"), publicada=True, orden=orden,
-                            cursos=modulos[desde:desde + 4], acceso_hasta=datetime(2027, 12, 31, 23, 59)))
-    db.session.add(FichaVenta(pack=completo, dirigido_a=DIRIGIDO, certificado=True,
-                              presentacion="El programa completo de ENID: ocho módulos en vivo, uno por mes, "
-                                           "del modelo de juego a la planificación de la temporada."))
+    completo = db.session.execute(db.select(Pack).where(Pack.nombre == "Programa completo")).scalar_one()
 
     tapas = _tapas_libros()
     db.session.add_all(tapas)
