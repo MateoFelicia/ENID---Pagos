@@ -222,19 +222,19 @@ MODULOS = [
        "La complejidad aumentada según Germán Castaño")]),
     ("Comunicación", "Comunicación: generar acuerdos, convencer, enseñar y motivar",
      "Escuchar, acompañar, preguntar, direccionar, callar y generar debates.",
-     [("Las 7 charlas de un DT",
-       "Individuales, grupales, de plan de partido (estratégica y motivacional)\n"
-       "De entretiempo, post partido y con los dirigentes\n"
-       "Cómo crear cada charla: qué analizar, qué buscar y cuál es su base"),
-      ("Ser un buen comunicador",
-       "Cómo ser un buen comunicador\n"
-       "Cómo ser un «nivelador de emociones»"),
-      ("Historias breves que generan impacto",
-       "Cómo armar historias breves para generar impacto"),
-      ("Saber escuchar y conversaciones difíciles",
-       "Los 5 niveles del saber escuchar\n"
-       "Cómo manejar las conversaciones difíciles")]),
+     [("Clase 1", ""), ("Clase 2", ""), ("Clase 3", ""), ("Clase 4", "")]),
 ]
+
+# Temas generales de los módulos cuyo detalle clase por clase todavía no está armado
+TEMAS_GENERALES = {
+    8: ["Las 7 charlas de un DT: individuales, grupales, de plan de partido, de entretiempo, "
+        "post partido y con los dirigentes",
+        "Cómo crear cada charla: qué analizar, qué buscar y cuál es su base",
+        "Cómo ser un buen comunicador y un «nivelador de emociones»",
+        "Cómo armar historias breves para generar impacto",
+        "Los 5 niveles del saber escuchar",
+        "Cómo manejar las conversaciones difíciles"],
+}
 
 PACKS = [
     # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta)
@@ -296,7 +296,7 @@ def cargar_modulos(precio=PRECIO_MODULO):
         ficha.presentacion = ficha.presentacion or (
             f"{descripcion}\n{len(clases)} clases en vivo de {MINUTOS_POR_CLASE} minutos por Google Meet, "
             f"los miércoles a las {HORA_VIVO} h (Argentina). Si no podés estar, la clase queda grabada en la web.")
-        ficha.objetivos = "\n".join(t for t, _ in clases if not t.startswith("Clase "))
+        ficha.objetivos = "\n".join(TEMAS_GENERALES.get(numero) or [t for t, _ in clases if not t.startswith("Clase ")])
         db.session.add(ficha)
         cursos.append(curso)
     db.session.flush()
