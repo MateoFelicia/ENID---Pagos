@@ -71,3 +71,11 @@ def test_textos_legales_con_los_datos_del_titular(app, cliente):
     _cargar(app)
     html = cliente.get("/terminos").get_data(as_text=True)
     assert "Leonardo Maximiliano Felicia" in html and "20-31742493-1" in html
+
+
+def test_modulo_8_sin_reparto_inventado(app):
+    _cargar(app)
+    with ctx():
+        modulo = db.session.query(Curso).filter_by(numero=8).one()
+        assert [c.titulo for c in modulo.clases] == ["Clase 1", "Clase 2", "Clase 3", "Clase 4"]
+        assert "Las 7 charlas de un DT" in modulo.ficha.objetivos
