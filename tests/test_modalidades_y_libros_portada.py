@@ -85,7 +85,7 @@ def test_admin_guarda_modalidad_y_numero_de_modulo(cliente_admin):
         curso = db.session.execute(db.select(Curso).where(Curso.nombre == "Módulo nocturno")).scalar_one()
         assert curso.modalidad == "vivo"
         assert curso.numero == 4
-        assert curso.minutos_por_clase == 90
+        assert curso.minutos_por_clase == 60
         assert curso.fecha == datetime(2027, 3, 1)
 
     respuesta = cliente_admin.post("/admin/cursos/nuevo", data={

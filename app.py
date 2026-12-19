@@ -46,6 +46,7 @@ import profes
 import gestion
 import catalogo
 import demo
+import programa
 import iconos
 import sitio
 from avisos import avisar
@@ -173,6 +174,7 @@ app.register_blueprint(noticias.bp)
 app.register_blueprint(recursos.bp)
 app.register_blueprint(catalogo.bp)
 app.register_blueprint(demo.bp, cli_group="demo")
+app.register_blueprint(programa.bp, cli_group="programa")
 
 # Íconos SVG en línea y la ficha corta de cada curso (módulos, clases, minutos), para las plantillas
 app.jinja_env.globals.update(icono=iconos.icono, iconos_temas=iconos.ICONOS_TEMAS, resumen_curso=resumen_curso)
@@ -633,7 +635,7 @@ def nuevo_curso():
     form = CursoForm()
     if request.method == "GET":
         form.publicada.data = False  # un curso nuevo empieza como borrador
-        form.minutos_por_clase.data = 90
+        form.minutos_por_clase.data = 60
 
     if form.validate_on_submit():
         curso = Curso(
@@ -645,7 +647,7 @@ def nuevo_curso():
             publicada=form.publicada.data,
             modalidad=form.modalidad.data,
             numero=form.numero.data if form.modalidad.data == "vivo" else None,
-            minutos_por_clase=(form.minutos_por_clase.data or 90) if form.modalidad.data == "vivo" else None,
+            minutos_por_clase=(form.minutos_por_clase.data or 60) if form.modalidad.data == "vivo" else None,
         )
         db.session.add(curso)
         db.session.commit()
