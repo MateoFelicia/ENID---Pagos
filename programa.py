@@ -114,9 +114,23 @@ MODULOS = [
        "Momento, estructura, acuerdos e individualidad\n"
        "Ítems técnico-tácticos para analizar a un jugador\n"
        "Pase y control: variables, análisis y pedagogía de su enseñanza"),
-      ("Clase 2", ""),
-      ("Clase 3", ""),
-      ("Clase 4", "")]),
+      ("Libertad o sistematización: sistemas y estructuras",
+       "Los 2 estilos de DT: la libertad (Basile) y la sistematización (Guardiola)\n"
+       "De Descartes a Edgar Morin: 5 cambios de mirada y el principio dialógico\n"
+       "Por qué hablamos de estructuras y no de sistema: 8 momentos con estructuras, roles y acuerdos propios\n"
+       "Por qué hablamos de roles y no de puestos"),
+      ("Los 4 pasos pedagógicos para atacar",
+       "La estructura, la individualidad, lo grupal y la variante de la estructura dan soluciones\n"
+       "Por qué la estructura da la primera solución: superioridades posicionales\n"
+       "Desde un 4-3-3: las formas más usadas en el mundo (3223, 2242, 3133, 2323, 343…)\n"
+       "Una misma estructura, distintas formas de armarse\n"
+       "Los 5 roles del sistema ofensivo"),
+      ("Las soluciones individuales",
+       "Pase, control, conducción, desmarque y 1 contra 1\n"
+       "Dónde se usa más cada concepto en el campo\n"
+       "Las 3 conducciones: para fijar, para superar y para avanzar\n"
+       "Los 3 desmarques: adaptarse al espacio, alejarse del rival, encontrar o generar un espacio libre\n"
+       "Los 7 momentos del 1 contra 1 ofensivo: del perfil y el giro a la gambeta y la finalización")]),
     ("Estrategia", "¿Cómo construir el sistema defensivo en campo rival?",
      "Gestión de conflictos, post pérdida y estructuras para defender las transiciones.",
      [("Gestionar problemas y conversaciones difíciles",
