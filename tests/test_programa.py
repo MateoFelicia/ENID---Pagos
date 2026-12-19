@@ -26,6 +26,7 @@ def test_carga_8_modulos_con_temario_fechas_y_packs(app):
         assert primera.titulo == "Clase 1 · Acompañar al líder que es DT"
         assert primera.fecha == datetime(2027, 2, 3, 21) and "Reina Roja" in primera.descripcion
         assert all(len(m.clases) == 4 and m.clases[0].fecha.weekday() == 2 for m in modulos)
+        assert modulos[2].clases[3].titulo == "Clase 4 · Las soluciones individuales"
         assert all(len(c.descripcion or "") <= 500 for c in db.session.query(Clase))
         packs = {p.nombre: p for p in db.session.query(Pack)}
         assert packs["Primer cuatrimestre"].precio == Decimal("350000")
