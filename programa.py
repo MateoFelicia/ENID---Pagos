@@ -29,7 +29,7 @@ PRECIO_MODULO = Decimal("100000")
 DATOS_SITIO = {
     "legal_titular": "Leonardo Maximiliano Felicia",
     "legal_cuit": "20-31742493-1",
-    "legal_domicilio": "Raúl Carlos Brogin 10",
+    "legal_domicilio": "Raúl Carlos Brogin 10, X5016 Córdoba Capital, Córdoba",
     "email_contacto": "entrenadoresconidentidad@gmail.com",
     "whatsapp": "5493515523929",
     "instagram": "equiposconidentidad",
