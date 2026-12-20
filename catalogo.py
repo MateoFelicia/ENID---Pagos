@@ -183,6 +183,8 @@ def _datos_pack(pack, ficha):
         datos.append(Dato("profe", "Docente" + ("s" if len(profes) > 1 else ""), ", ".join(p.nombre for p in profes)))
     if ficha.certificado:
         datos.append(Dato("certificado", "Certificado", "Incluido"))
+    if pack.libro_regalo:
+        datos.append(Dato("libro", "Regalo", f"Libro «{pack.libro_regalo}», con envío a domicilio"))
     return datos
 
 

@@ -45,6 +45,7 @@ import recursos
 import profes
 import gestion
 import catalogo
+import envios
 import demo
 import programa
 import iconos
@@ -173,6 +174,7 @@ app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
 app.register_blueprint(recursos.bp)
 app.register_blueprint(catalogo.bp)
+app.register_blueprint(envios.bp)
 app.register_blueprint(demo.bp, cli_group="demo")
 app.register_blueprint(programa.bp, cli_group="programa")
 
@@ -371,6 +373,7 @@ def editar_pack(pack_id=None):
             pack.publicada = request.form.get("publicada") == "on"
             pack.vendible_hasta = parse_fecha(request.form.get("vendible_hasta"))
             pack.acceso_hasta = parse_fecha(request.form.get("acceso_hasta"))
+            pack.libro_regalo = request.form.get("libro_regalo", "").strip()[:160] or None
             elegidos = {int(v) for v in request.form.getlist("cursos")}
             pack.cursos = [c for c in cursos if c.id in elegidos]
             db.session.add(pack)
@@ -1013,10 +1016,18 @@ def comprar_pack(pack_id):
     if ya_compro:
         flash("Ya tenés este pack.", "info")
         return redirect(url_for("mis_inscripciones"))
-    return _crear_preferencia(producto=pack, pack=pack)
+    envio = None
+    if pack.libro_regalo:
+        # El pack trae un libro físico: primero pedimos a dónde mandarlo
+        if "envio_direccion" not in request.form:
+            return envios.formulario_envio(pack)
+        envio, errores = envios.leer_envio(request.form)
+        if errores:
+            return envios.formulario_envio(pack, datos=envio, errores=errores)
+    return _crear_preferencia(producto=pack, pack=pack, envio=envio)
 
 
-def _crear_preferencia(producto, curso=None, pack=None):
+def _crear_preferencia(producto, curso=None, pack=None, envio=None):
     if not os.getenv("MP_ACCESS_TOKEN"):
         flash("Los pagos todavía no están configurados (falta MP_ACCESS_TOKEN).", "warning")
         return redirect(url_for("inicio"))
@@ -1033,6 +1044,8 @@ def _crear_preferencia(producto, curso=None, pack=None):
                                   estado="pendiente", origen="web")
         db.session.add(inscripcion)
     inscripcion.monto = producto.precio
+    for campo, valor in (envio or {}).items():
+        setattr(inscripcion, campo, valor)
     pago = inscripcion.pagos[0] if inscripcion.pagos else Pago(inscripcion=inscripcion)
     pago.monto = producto.precio
     pago.moneda = "ARS"

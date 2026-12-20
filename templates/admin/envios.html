@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Libros para enviar | ENID{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="mb-4">
+    <p class="text-danger fw-bold text-uppercase mb-1">Administración</p>
+    <h1 class="h2 fw-bold mb-0">Libros para enviar ({{ pendientes }} pendiente{{ '' if pendientes == 1 else 's' }})</h1>
+    <p class="text-secondary mb-0">Compras pagadas de packs con libro de regalo. Marcá cada una cuando la despaches.</p>
+  </div>
+  <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Pagado</th><th>Pack y libro</th><th>Enviar a</th><th>Dirección</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for i in envios %}
+        <tr class="{{ 'text-secondary' if i.enviado_en else '' }}">
+          <td class="small text-nowrap">{{ i.pagado_en | fecha_ar if i.pagado_en else '' }}</td>
+          <td>{{ i.pack.nombre if i.pack else '' }}{% if i.pack and i.pack.libro_regalo %}<br><small>«{{ i.pack.libro_regalo }}»</small>{% endif %}</td>
+          <td>{{ i.envio_nombre }}<br><small>{{ i.envio_telefono }}</small></td>
+          <td>{{ i.envio_direccion }}<br><small>{{ i.envio_localidad }}, {{ i.envio_provincia }} ({{ i.envio_cp }})</small></td>
+          <td class="text-nowrap">
+            <form method="POST" action="{{ url_for('envios.marcar_enviado', inscripcion_id=i.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {% if i.enviado_en %}
+              <span class="badge text-bg-success">Enviado {{ i.enviado_en | fecha_ar }}</span>
+              <button class="btn btn-sm btn-link" type="submit">Deshacer</button>
+              {% else %}
+              <button class="btn btn-sm btn-dark" type="submit">Marcar enviado</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-secondary">Todavía no hay libros para enviar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

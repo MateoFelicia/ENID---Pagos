@@ -98,6 +98,12 @@
                     {% elif inscripcion.tiene_acceso() and inscripcion.pack %}
                     <div class="mt-3"><a href="{{ url_for('ver_pack', pack_id=inscripcion.pack.id) }}" class="btn btn-danger w-100">Ver módulos del pack</a></div>
                     {% endif %}
+                    {% if inscripcion.estado == 'pagada' and inscripcion.envio_direccion %}
+                    <p class="small text-secondary mt-3 mb-0">
+                        Libro de regalo{% if inscripcion.pack and inscripcion.pack.libro_regalo %} «{{ inscripcion.pack.libro_regalo }}»{% endif %}:
+                        {% if inscripcion.enviado_en %}enviado el {{ inscripcion.enviado_en | fecha_ar }}{% else %}lo preparamos para mandarlo a {{ inscripcion.envio_localidad }}{% endif %}.
+                    </p>
+                    {% endif %}
                 </div>
             </article>
         </div>

@@ -329,6 +329,8 @@ class Pack(db.Model):
     orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     vendible_hasta = db.Column(db.DateTime)
     acceso_hasta = db.Column(db.DateTime)
+    # Libro físico de regalo: si tiene nombre, al comprar se pide la dirección de envío
+    libro_regalo = db.Column(db.String(160))
     cursos = db.relationship("Curso", secondary=pack_cursos, back_populates="packs", order_by="Curso.numero")
     inscripciones = db.relationship("Inscripcion", back_populates="pack")
     ficha = db.relationship("FichaVenta", back_populates="pack", uselist=False, cascade="all, delete-orphan")
@@ -415,6 +417,14 @@ class Inscripcion(db.Model):
     # Solo para accesos dados a mano: medio de pago (ver MEDIOS_ACCESO) y una nota libre
     medio = db.Column(db.String(30))
     nota = db.Column(db.String(200))
+    # Envío del libro de regalo (solo packs con libro)
+    envio_nombre = db.Column(db.String(120))
+    envio_telefono = db.Column(db.String(40))
+    envio_direccion = db.Column(db.String(200))
+    envio_localidad = db.Column(db.String(120))
+    envio_provincia = db.Column(db.String(60))
+    envio_cp = db.Column(db.String(12))
+    enviado_en = db.Column(db.DateTime)
 
     curso = db.relationship("Curso", back_populates="inscripciones")
     pack = db.relationship("Pack", back_populates="inscripciones")

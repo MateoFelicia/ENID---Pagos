@@ -1,0 +1,64 @@
+# ENID en producción (versión real, con pagos de verdad). Plan pago: ~US$13,30 por mes.
+# En Render: New > Blueprint > este repo, y en «Blueprint Path» poné: render-produccion.yaml
+# Es aparte de la demo (render.yaml): base nueva y vacía, sin cartel de prueba ni alumno de demo.
+# Al crearla te pide los datos secretos (admin, Mercado Pago de PRODUCCIÓN, Gmail). Nada de esto va en el código.
+databases:
+  - name: enid-db
+    plan: 0.1c-256mb        # US$6 por mes
+    diskSizeGB: 1           # US$0,30 por mes; se puede agrandar después (nunca achicar)
+    region: virginia        # la región de Render más cercana a Argentina
+    databaseName: enid
+    user: enid
+
+services:
+  - type: web
+    name: enid
+    runtime: python
+    plan: 0.5c-512mb        # US$7 por mes, siempre prendida
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask db upgrade && flask programa cargar && gunicorn app:app --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 8 --timeout 60
+    healthCheckPath: /salud
+    domains:
+      - entrenadoresconidentidad.com.ar
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: FLASK_APP
+        value: app.py
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: PUBLIC_URL
+        value: https://entrenadoresconidentidad.com.ar
+      - key: CONTACT_EMAIL
+        value: entrenadoresconidentidad@gmail.com
+      - key: MAIL_SERVER
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USE_TLS
+        value: "True"
+      - key: MAIL_USERNAME
+        value: entrenadoresconidentidad@gmail.com
+      - key: MAIL_DEFAULT_SENDER
+        value: ENID <entrenadoresconidentidad@gmail.com>
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: enid-db
+          property: connectionString
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
