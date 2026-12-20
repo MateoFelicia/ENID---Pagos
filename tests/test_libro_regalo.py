@@ -29,7 +29,7 @@ def test_admin_sube_el_libro_y_la_ficha_lo_anuncia(cliente_admin, cliente, curso
     with ctx():
         pack = db.session.get(Pack, pid)
         assert pack.libro_archivo.paginas == 4 and pack.libro_archivo.nombre == "equipos.pdf"
-    assert "Libro «Equipos con identidad» en PDF" in cliente.get(f"/pack/{pid}").get_data(as_text=True)
+    assert "«Equipos con identidad» en PDF" in cliente.get(f"/pack/{pid}").get_data(as_text=True)
     assert "Cargado: equipos.pdf (4 páginas)" in cliente_admin.get(f"/admin/packs/{pid}/editar").get_data(as_text=True)
 
 

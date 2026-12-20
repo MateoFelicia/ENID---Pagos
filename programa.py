@@ -254,10 +254,12 @@ PACKS = [
     # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta, libro de regalo)
     ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027.", Decimal("500000"),
      range(1, 9), "inicio_modulo_2", (2027, 11, 30), None),
-    ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye de regalo el libro «Equipos con identidad».",
-     Decimal("350000"), range(1, 5), None, (2027, 7, 31), "Equipos con identidad"),
-    ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye de regalo el libro «Juego de superioridades».",
-     Decimal("350000"), range(5, 9), None, (2027, 11, 30), "Juego de superioridades"),
+    # El regalo de los cuatrimestres es otro libro en PDF (no los de Leonardo): su nombre y archivo
+    # se cargan desde el panel cuando esté listo.
+    ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye un libro de regalo en PDF.",
+     Decimal("350000"), range(1, 5), None, (2027, 7, 31), None),
+    ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye un libro de regalo en PDF.",
+     Decimal("350000"), range(5, 9), None, (2027, 11, 30), None),
 ]
 
 

@@ -184,7 +184,7 @@ def _datos_pack(pack, ficha):
     if ficha.certificado:
         datos.append(Dato("certificado", "Certificado", "Incluido"))
     if pack.libro_regalo:
-        datos.append(Dato("libro", "Regalo", f"Libro «{pack.libro_regalo}» en PDF, para leer desde tu cuenta"))
+        datos.append(Dato("libro", "Regalo", f"«{pack.libro_regalo}» en PDF, para leer desde tu cuenta"))
     return datos
 
 
