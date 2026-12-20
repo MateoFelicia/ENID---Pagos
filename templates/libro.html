@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_visor_pdf.html" import visor_pdf %}
+{% block title %}{{ pack.libro_regalo or 'Libro' }} | ENID{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <p class="seccion-etiqueta">TU LIBRO DE REGALO · {{ pack.nombre | upper }}</p>
+  <h1 class="titulo-seccion mb-4">{{ (pack.libro_regalo or 'Libro') | upper }}</h1>
+  <div class="rounded-4 overflow-hidden shadow">
+    {{ visor_pdf(url_for('libros.pagina', pack_id=pack.id, numero=0), pack.libro_regalo or 'Libro', paginas,
+                 aviso="Regalo para alumnos de ENID. Se lee acá, desde tu cuenta: no se puede descargar ni imprimir.",
+                 impresion="Este libro solo se puede leer desde tu cuenta de ENID.") }}
+  </div>
+  <a class="btn btn-outline-dark mt-4" href="{{ url_for('mis_inscripciones') }}">Volver a mis inscripciones</a>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/visor_pdf.js') }}"></script>{% endblock %}

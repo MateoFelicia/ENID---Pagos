@@ -45,6 +45,6 @@ Ninguno de estos datos se manda por chat: se pegan directo en Render.
 
 ## Libros de regalo
 
-Los cuatrimestres traen un libro físico. Al comprarlos, la web pide la dirección de envío antes de ir a
-Mercado Pago. Las compras pagadas aparecen en **Administración → Libros para enviar**, con un botón para
-marcar cada una como enviada (el alumno lo ve en «Mis inscripciones»).
+Los cuatrimestres traen un libro de regalo en PDF. Se sube en **Administración → Packs → Editar**
+(campo «PDF del libro»). Quien compra el pack lo lee desde «Mis inscripciones», con el mismo visor que los
+PDF de las clases: marca de agua con el escudo y sin descarga. El regalo no vence.
