@@ -33,7 +33,7 @@ def test_carga_8_modulos_con_temario_fechas_y_packs(app):
         assert packs["Primer cuatrimestre"].libro_regalo is None
         assert packs["Programa completo"].libro_regalo is None
         assert [c.numero for c in packs["Segundo cuatrimestre"].cursos] == [5, 6, 7, 8]
-        assert packs["Programa completo"].vendible_hasta == datetime(2027, 3, 3, 21)
+        assert packs["Programa completo"].vendible_hasta is None  # se vende todo el año
         sitio = ajustes_sitio()
         assert sitio["legal_cuit"] == "20-31742493-1"
         assert sitio["email_contacto"] == "entrenadoresconidentidad@gmail.com"

@@ -69,7 +69,8 @@ def test_acceso_a_clase_suelta_vence_a_los_30_dias(cliente_alumno, curso):
         c.fecha = ahora_argentina() - timedelta(days=50)
         clase = c.clases[0]
         clase.fecha = ahora_argentina() - timedelta(days=31)
-        db.session.add(Inscripcion(curso=c, usuario=user, alumno_nombre=user.nombre, monto=12000, estado="pagada"))
+        db.session.add(Inscripcion(curso=c, usuario=user, alumno_nombre=user.nombre, monto=12000, estado="pagada",
+                                   pagado_en=ahora_argentina() - timedelta(days=60)))
         db.session.commit()
         from utils import acceso_a_clase
         assert acceso_a_clase(user, clase)[0] is False
@@ -86,7 +87,8 @@ def test_acceso_de_pack_usa_acceso_hasta(cliente_alumno, curso):
         pack = Pack(nombre="Pack con límite", precio=1000, publicada=True,
                     acceso_hasta=ahora_argentina() + timedelta(days=1), cursos=[c])
         db.session.add_all([pack, Inscripcion(pack=pack, usuario=user, alumno_nombre=user.nombre,
-                                               monto=1000, estado="pagada")])
+                                               monto=1000, estado="pagada",
+                                               pagado_en=ahora_argentina() - timedelta(days=200))])
         db.session.commit()
         from utils import acceso_a_clase
         assert acceso_a_clase(user, clase)[0]
@@ -127,7 +129,8 @@ def test_recurso_archivo_expirado_devuelve_403(cliente_alumno, curso):
         clase.fecha = ahora_argentina() - timedelta(days=31)
         c.fecha = ahora_argentina() - timedelta(days=45)
         recurso = Recurso(clase=clase, tipo="archivo", titulo="Material", archivo_nombre="a.pdf", archivo_datos=b"pdf")
-        db.session.add_all([recurso, Inscripcion(curso=c, usuario=user, alumno_nombre=user.nombre, monto=12000, estado="pagada")])
+        db.session.add_all([recurso, Inscripcion(curso=c, usuario=user, alumno_nombre=user.nombre, monto=12000, estado="pagada",
+                                                 pagado_en=ahora_argentina() - timedelta(days=60))])
         db.session.commit()
         rid = recurso.id
     assert cliente_alumno.get(f"/curso/{curso}/recurso/{rid}/archivo").status_code == 403
@@ -196,3 +199,44 @@ def test_packs_publicados_aparecen_en_la_grilla_de_precios(cliente, curso):
     seccion = seccion[:seccion.index("</section>")]
     assert "Pack grilla" in seccion and f"/pack/{pid}" in seccion
     assert "INSCRIBIRME" in seccion and "50.000" in seccion and "S CONVENIENTE" in seccion
+
+
+def test_compra_tardia_de_modulo_suelto_ve_las_grabaciones_un_mes_desde_la_compra(cliente_alumno, curso):
+    """Quien compra un módulo ya dado igual ve sus clases: 30 días desde la compra."""
+    from utils import acceso_a_clase
+    with ctx():
+        user = db.session.query(__import__("models").Usuario).filter_by(email="ana@correo.com").one()
+        c = db.session.get(Curso, curso)
+        c.fecha = ahora_argentina() - timedelta(days=120)
+        clase = c.clases[0]
+        clase.fecha = ahora_argentina() - timedelta(days=120)
+        ins = Inscripcion(curso=c, usuario=user, alumno_nombre=user.nombre, monto=12000, estado="pagada",
+                          pagado_en=ahora_argentina() - timedelta(days=2))
+        db.session.add(ins)
+        db.session.commit()
+        permitido, _, vence = acceso_a_clase(user, clase)
+        assert permitido and vence.date() == (ins.pagado_en + timedelta(days=30)).date()
+
+
+def test_compra_tardia_de_pack_tiene_al_menos_4_meses(cliente_alumno, curso):
+    """El anual se vende todo el año: quien entra tarde tiene 4 meses desde la compra si el pack vence antes."""
+    from models import sumar_meses
+    from utils import acceso_a_clase
+    with ctx():
+        user = db.session.query(__import__("models").Usuario).filter_by(email="ana@correo.com").one()
+        c = db.session.get(Curso, curso)
+        c.fecha = ahora_argentina() - timedelta(days=200)
+        clase = c.clases[0]
+        clase.fecha = c.fecha
+        pack = Pack(nombre="Anual tardío", precio=1000, publicada=True,
+                    acceso_hasta=ahora_argentina() + timedelta(days=10), cursos=[c])
+        ins = Inscripcion(pack=pack, usuario=user, alumno_nombre=user.nombre, monto=1000, estado="pagada",
+                          pagado_en=ahora_argentina())
+        db.session.add_all([pack, ins])
+        db.session.commit()
+        permitido, _, vence = acceso_a_clase(user, clase)
+        assert permitido and vence == sumar_meses(ins.pagado_en, 4)
+        # Si el pack dura más que eso, manda la fecha del pack
+        pack.acceso_hasta = ahora_argentina() + timedelta(days=300)
+        db.session.commit()
+        assert acceso_a_clase(user, clase)[2] == pack.acceso_hasta

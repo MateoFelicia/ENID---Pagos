@@ -68,7 +68,9 @@ PREGUNTAS_BASE = [
      "son pregrabadas."),
     ("¿Por cuánto tiempo tengo acceso?",
      "Las cápsulas pregrabadas, 4 meses desde que se acredita el pago. En el programa en vivo, si comprás "
-     "un módulo suelto cada clase queda disponible un mes; con un pack, hasta la fecha que indica el pack."),
+     "un módulo suelto cada clase queda disponible un mes (si te anotás cuando ya se dio, un mes desde la "
+     "compra); con un pack, hasta la fecha que indica el pack, y si te sumás con el programa empezado, como "
+     "mínimo 4 meses desde la compra para ver las grabaciones. Te podés anotar en cualquier momento del año."),
     ("¿Qué pasa si no puedo asistir a una clase en vivo?",
      "La clase queda grabada en la web: entrás con tu usuario y la ves en el mismo curso, junto al resto."),
     ("¿Puedo ver el curso desde el celular?",

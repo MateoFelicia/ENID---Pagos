@@ -253,7 +253,7 @@ TEMAS_GENERALES = {
 PACKS = [
     # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta, libro de regalo)
     ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027.", Decimal("500000"),
-     range(1, 9), "inicio_modulo_2", (2027, 11, 30), None),
+     range(1, 9), None, (2027, 11, 30), None),
     # El regalo de los cuatrimestres es otro libro en PDF (no los de Leonardo): su nombre y archivo
     # se cargan desde el panel cuando esté listo.
     ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye un libro de regalo en PDF.",
@@ -331,8 +331,6 @@ def cargar_packs(cursos):
         pack = Pack(nombre=nombre, descripcion=descripcion, precio=precio, publicada=True, orden=orden,
                     cursos=[cursos[n - 1] for n in numeros], acceso_hasta=datetime(*acceso, 23, 59),
                     libro_regalo=libro)
-        if vendible == "inicio_modulo_2":
-            pack.vendible_hasta = cursos[1].fecha
         db.session.add(pack)
         db.session.add(FichaVenta(pack=pack, dirigido_a=DIRIGIDO, certificado=True,
                                   presentacion=PRESENTACION_PROGRAMA))
