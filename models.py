@@ -341,6 +341,17 @@ class Pack(db.Model):
     inscripciones = db.relationship("Inscripcion", back_populates="pack")
     ficha = db.relationship("FichaVenta", back_populates="pack", uselist=False, cascade="all, delete-orphan")
 
+    def regalos(self):
+        """Packs cuyo regalo en PDF viene con este: el propio y el de cada pack más chico que
+        está contenido en este (el anual trae los regalos de los dos cuatrimestres). Así el PDF
+        se sube una sola vez, en el pack que lo regala."""
+        propios = {c.id for c in self.cursos}
+        incluidos = [p for p in db.session.execute(db.select(Pack).where(
+            Pack.id != self.id, Pack.libro_regalo.is_not(None))).scalars()
+            if p.cursos and {c.id for c in p.cursos} < propios]
+        incluidos.sort(key=lambda p: (p.orden or 0, p.id))
+        return ([self] if self.libro_regalo else []) + incluidos
+
 
 class Archivo(db.Model):
     """PDF subido desde el panel (dossier o muestra gratis). Va en la base, como las fotos."""

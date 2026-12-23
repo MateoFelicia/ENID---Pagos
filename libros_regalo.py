@@ -16,16 +16,16 @@ bp = Blueprint("libros", __name__)
 
 
 def pack_con_libro_comprado(pack_id):
-    """El pack si el alumno lo pagó y tiene libro cargado; si no, 404."""
+    """El pack que regala el libro, si tiene el PDF cargado y el alumno pagó ese pack u otro que
+    lo incluye (el anual trae los regalos de los cuatrimestres); si no, 404."""
     pack = db.session.get(Pack, pack_id)
     if pack is None or not pack.libro_archivo_id:
         abort(404)
     if not getattr(current_user, "es_admin", False):
-        pagado = db.session.execute(db.select(Inscripcion.id).where(
-            Inscripcion.usuario_id == current_user.id, Inscripcion.pack_id == pack.id,
-            Inscripcion.estado == "pagada",
-        )).first()
-        if pagado is None:
+        comprados = db.session.execute(db.select(Pack).join(Inscripcion).where(
+            Inscripcion.usuario_id == current_user.id, Inscripcion.estado == "pagada",
+        )).scalars().unique()
+        if not any(pack in comprado.regalos() for comprado in comprados):
             abort(404)
     return pack
 
