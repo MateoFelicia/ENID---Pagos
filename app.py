@@ -80,6 +80,7 @@ from models import (
     Pago,
     Usuario,
     ahora_argentina,
+    monto_manual,
 )
 from progreso import armar_aula, resumen_curso, vistos
 from utils import (
@@ -441,7 +442,8 @@ def administrar_usuarios():
 
     stats = {
         "alumnos": sum(1 for u in usuarios if not u.es_admin and not u.es_profesor),
-        "pagadas": sum(1 for i in inscripciones if i.estado == "pagada"),
+        "pagadas": sum(1 for i in inscripciones if i.estado == "pagada" and i.medio != "beca"),
+        "regalos": sum(1 for i in inscripciones if i.estado == "pagada" and i.medio == "beca"),
         "pendientes": sum(1 for i in inscripciones if i.estado == "pendiente"),
         "manuales": sum(1 for i in inscripciones if i.origen == "manual"),
         "ingresos": sum(
@@ -605,7 +607,7 @@ def nueva_inscripcion_manual():
             db.session.add(Inscripcion(
                 curso_id=curso.id,
                 alumno_nombre=alumno_nombre,
-                monto=curso.precio,
+                monto=monto_manual(curso, medio),
                 estado="pagada",
                 origen="manual",
                 medio=medio,
