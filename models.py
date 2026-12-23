@@ -17,6 +17,10 @@ DURACION_CLASE = timedelta(hours=2)
 
 # Las cápsulas pregrabadas se ven durante 4 meses desde que se acredita el pago
 MESES_CAPSULA = 4
+# Quien compra un pack tarde (ya empezado) tiene al menos estos meses desde el pago para ver las grabaciones
+MESES_COMPRA_TARDIA = 4
+# Un módulo suelto: cada clase se ve estos días desde que se dio o desde la compra, lo que sea más tarde
+DIAS_CLASE_SUELTA = 30
 
 
 def sumar_meses(fecha, meses):
@@ -329,6 +333,10 @@ class Pack(db.Model):
     orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     vendible_hasta = db.Column(db.DateTime)
     acceso_hasta = db.Column(db.DateTime)
+    # Libro de regalo en PDF: lo lee en su cuenta quien compró el pack (protegido, sin descarga)
+    libro_regalo = db.Column(db.String(160))
+    libro_archivo_id = db.Column(db.Integer, db.ForeignKey("archivos.id", ondelete="SET NULL"))
+    libro_archivo = db.relationship("Archivo", foreign_keys=[libro_archivo_id])
     cursos = db.relationship("Curso", secondary=pack_cursos, back_populates="packs", order_by="Curso.numero")
     inscripciones = db.relationship("Inscripcion", back_populates="pack")
     ficha = db.relationship("FichaVenta", back_populates="pack", uselist=False, cascade="all, delete-orphan")
@@ -439,6 +447,26 @@ class Inscripcion(db.Model):
             return None
         inicio = self.pagado_en or self.creado_en
         return sumar_meses(inicio, MESES_CAPSULA) if inicio else None
+
+    @property
+    def inicio(self):
+        """Cuándo empezó: el pago acreditado o, si se dio a mano, el alta."""
+        return self.pagado_en or self.creado_en
+
+    def acceso_pack_hasta(self):
+        """Fin del acceso a un pack: la fecha del pack, o MESES_COMPRA_TARDIA desde la compra si es más tarde.
+
+        Así quien se anota con el programa ya empezado ve las grabaciones de lo que ya se dio."""
+        if self.pack is None or self.pack.acceso_hasta is None:
+            return None
+        if self.inicio is None:
+            return self.pack.acceso_hasta
+        return max(self.pack.acceso_hasta, sumar_meses(self.inicio, MESES_COMPRA_TARDIA))
+
+    def limite_clase_suelta(self, fecha_clase):
+        """Hasta cuándo se ve una clase de un módulo comprado suelto (None = sin límite)."""
+        base = max((f for f in (fecha_clase, self.inicio) if f), default=None)
+        return base + timedelta(days=DIAS_CLASE_SUELTA) if fecha_clase and base else None
 
     def tiene_acceso(self, ahora=None):
         if self.estado != "pagada" and self.origen != "manual":

@@ -1,0 +1,21 @@
+{# Visor de PDF protegido: páginas como imagen con marca de agua, sin descarga (ver pdf_protegido.py y static/js/visor_pdf.js) #}
+{% macro visor_pdf(url, titulo, paginas, aviso="Material exclusivo para alumnos de ENID. Se lee acá, en el aula: no se puede descargar ni imprimir.", impresion="El material de esta clase solo se puede leer dentro del aula de ENID.") %}
+<div class="visor-pdf" data-visor-pdf data-url="{{ url }}">
+    <div class="visor-pdf-barra d-flex align-items-center gap-2 px-3 py-2">
+        <span class="small fw-semibold text-truncate">{{ titulo }}</span>
+        <span class="small text-white-50 ms-auto text-nowrap" data-visor-contador>{{ paginas | length }} páginas</span>
+        <button type="button" class="btn btn-sm btn-outline-light" data-visor-pantalla>Pantalla completa</button>
+    </div>
+    <div class="visor-pdf-hojas" data-visor-hojas tabindex="0" aria-label="Páginas de {{ titulo }}">
+        {% for ancho, alto in paginas %}
+        <div class="visor-pdf-hoja" style="aspect-ratio: {{ ancho }} / {{ alto }};">
+            <canvas data-pagina="{{ loop.index }}" aria-label="Página {{ loop.index }}" role="img"></canvas>
+        </div>
+        {% else %}
+        <p class="text-white-50 text-center p-4 mb-0">No se pudo abrir este PDF.</p>
+        {% endfor %}
+    </div>
+    <p class="visor-pdf-aviso small mb-0 px-3 py-2">{{ aviso }}</p>
+</div>
+<div class="visor-pdf-impresion">{{ impresion }}</div>
+{% endmacro %}

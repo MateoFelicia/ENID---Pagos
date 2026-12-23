@@ -1,6 +1,5 @@
 """Utilidades de rutas compartidas por app.py y los blueprints."""
 from functools import wraps
-from datetime import timedelta
 
 from flask import abort, request, url_for
 from flask_login import current_user, login_required
@@ -89,9 +88,9 @@ def acceso_a_curso(usuario, curso, ahora=None):
         if ins.estado != "pagada" and ins.origen != "manual":
             continue
         if ins.curso_id == curso.id:
-            vence.append(None if curso.fecha is None else curso.fecha + timedelta(days=30))
+            vence.append(ins.limite_clase_suelta(curso.fecha))
         elif ins.pack and curso in ins.pack.cursos:
-            vence.append(ins.pack.acceso_hasta)
+            vence.append(ins.acceso_pack_hasta())
     permitidos = [f for f in vence if f is None or ahora <= f]
     return bool(permitidos), (None if None in permitidos else max(permitidos, default=None))
 
@@ -124,11 +123,9 @@ def acceso_a_clase(usuario, clase, ahora=None):
         if ins.estado != "pagada" and ins.origen != "manual":
             continue
         if ins.curso_id == curso.id:
-            limite = (clase.fecha or curso.fecha)
-            limite = limite + timedelta(days=30) if limite else None
-            vencimientos.append(limite)
+            vencimientos.append(ins.limite_clase_suelta(clase.fecha or curso.fecha))
         elif ins.pack and curso in ins.pack.cursos:
-            vencimientos.append(ins.pack.acceso_hasta)
+            vencimientos.append(ins.acceso_pack_hasta())
     activos = [v for v in vencimientos if v is None or ahora <= v]
     if activos:
         return True, "compra", None if None in activos else max(activos)

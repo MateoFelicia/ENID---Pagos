@@ -251,13 +251,15 @@ TEMAS_GENERALES = {
 }
 
 PACKS = [
-    # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta)
+    # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta, libro de regalo)
     ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027.", Decimal("500000"),
-     range(1, 9), "inicio_modulo_2", (2027, 11, 30)),
-    ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye de regalo el libro «Equipos con identidad».",
-     Decimal("350000"), range(1, 5), None, (2027, 7, 31)),
-    ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye de regalo el libro «Juego de superioridades».",
-     Decimal("350000"), range(5, 9), None, (2027, 11, 30)),
+     range(1, 9), None, (2027, 11, 30), None),
+    # El regalo de los cuatrimestres es otro libro en PDF (no los de Leonardo): su nombre y archivo
+    # se cargan desde el panel cuando esté listo.
+    ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye un libro de regalo en PDF.",
+     Decimal("350000"), range(1, 5), None, (2027, 7, 31), None),
+    ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye un libro de regalo en PDF.",
+     Decimal("350000"), range(5, 9), None, (2027, 11, 30), None),
 ]
 
 
@@ -320,14 +322,15 @@ def cargar_modulos(precio=PRECIO_MODULO):
 def cargar_packs(cursos):
     """Crea los packs que falten (por nombre). No cambia precios de packs que ya existen."""
     creados = 0
-    for orden, (nombre, descripcion, precio, numeros, vendible, acceso) in enumerate(PACKS, 1):
+    for orden, (nombre, descripcion, precio, numeros, vendible, acceso, libro) in enumerate(PACKS, 1):
         pack = db.session.execute(db.select(Pack).where(Pack.nombre == nombre)).scalar_one_or_none()
         if pack is not None:
+            if libro and not pack.libro_regalo:
+                pack.libro_regalo = libro
             continue
         pack = Pack(nombre=nombre, descripcion=descripcion, precio=precio, publicada=True, orden=orden,
-                    cursos=[cursos[n - 1] for n in numeros], acceso_hasta=datetime(*acceso, 23, 59))
-        if vendible == "inicio_modulo_2":
-            pack.vendible_hasta = cursos[1].fecha
+                    cursos=[cursos[n - 1] for n in numeros], acceso_hasta=datetime(*acceso, 23, 59),
+                    libro_regalo=libro)
         db.session.add(pack)
         db.session.add(FichaVenta(pack=pack, dirigido_a=DIRIGIDO, certificado=True,
                                   presentacion=PRESENTACION_PROGRAMA))
@@ -361,3 +364,7 @@ def cargar(pisar_datos, sin_packs):
     click.echo(f"Módulos listos: {len(cursos)} (del {cursos[0].fecha:%d/%m/%Y} al {cursos[-1].clases[-1].fecha:%d/%m/%Y}).")
     click.echo(f"Packs nuevos: {packs}.")
     click.echo("Datos del sitio completados: " + (", ".join(campos) if campos else "ninguno (ya estaban)."))
+    from demo import _crear_admin_desde_entorno  # el mismo alta de admin que usa la demo
+    email = _crear_admin_desde_entorno()
+    if email:
+        click.echo(f"Administrador listo: {email}")

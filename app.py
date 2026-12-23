@@ -36,6 +36,7 @@ from mercadopago.webhook import (
 )
 from sqlalchemy.orm import selectinload
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.utils import secure_filename
 
 import aula
 import editor
@@ -45,6 +46,9 @@ import recursos
 import profes
 import gestion
 import catalogo
+import libros_regalo
+import pdf_protegido
+from pdfs import PdfInvalido, leer_pdf
 import demo
 import programa
 import iconos
@@ -68,6 +72,7 @@ from extensions import csrf, limiter, mail
 from forms import ClaseForm, CursoForm, InicioSesionForm, RegistroForm
 from models import (
     MEDIOS_ACCESO,
+    Archivo,
     Clase,
     Curso,
     Inscripcion,
@@ -173,6 +178,7 @@ app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
 app.register_blueprint(recursos.bp)
 app.register_blueprint(catalogo.bp)
+app.register_blueprint(libros_regalo.bp)
 app.register_blueprint(demo.bp, cli_group="demo")
 app.register_blueprint(programa.bp, cli_group="programa")
 
@@ -371,12 +377,23 @@ def editar_pack(pack_id=None):
             pack.publicada = request.form.get("publicada") == "on"
             pack.vendible_hasta = parse_fecha(request.form.get("vendible_hasta"))
             pack.acceso_hasta = parse_fecha(request.form.get("acceso_hasta"))
+            pack.libro_regalo = request.form.get("libro_regalo", "").strip()[:160] or None
+            libro_pdf = request.files.get("libro_pdf")
+            if libro_pdf and libro_pdf.filename:
+                datos_pdf, paginas_pdf = leer_pdf(libro_pdf, max_bytes=pdf_protegido.MAX_BYTES)
+                pack.libro_archivo = Archivo(nombre=secure_filename(libro_pdf.filename) or "libro.pdf",
+                                             datos=datos_pdf, paginas=paginas_pdf)
+            elif request.form.get("quitar_libro") == "on":
+                pack.libro_archivo = None
             elegidos = {int(v) for v in request.form.getlist("cursos")}
             pack.cursos = [c for c in cursos if c.id in elegidos]
             db.session.add(pack)
             db.session.commit()
             flash("Pack guardado.", "success")
             return redirect(url_for("administrar_packs"))
+        except PdfInvalido as error:
+            db.session.rollback()
+            flash(f"PDF del libro: {error}", "warning")
         except (ValueError, InvalidOperation):
             db.session.rollback()
             flash("Revisá nombre, precio, orden y fechas del pack.", "warning")

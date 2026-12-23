@@ -17,7 +17,7 @@ from PIL import Image
 from sqlalchemy import func
 
 from db import db
-from models import Recurso
+from models import Archivo, Recurso
 
 LOGO = Path(__file__).resolve().parent / "static" / "img" / "logo-enid.png"
 ANCHO_PAGINA = 1400        # px de la imagen de cada página: nítida en pantallas grandes
@@ -63,27 +63,36 @@ def limpiar_cache():
     _paginas.clear()
 
 
-def version(recurso_id):
+# De dónde sale el PDF: el de una clase (Recurso) o uno suelto (Archivo, p. ej. el libro de regalo)
+_COLUMNAS = {
+    "recurso": (Recurso.id, Recurso.archivo_datos, Recurso.archivo_nombre),
+    "archivo": (Archivo.id, Archivo.datos, Archivo.nombre),
+}
+
+
+def version(recurso_id, origen="recurso"):
     """Identifica el PDF guardado sin traer el archivo entero de la base."""
-    fila = db.session.query(func.length(Recurso.archivo_datos), Recurso.archivo_nombre).filter(Recurso.id == recurso_id).one_or_none()
+    col_id, col_datos, col_nombre = _COLUMNAS[origen]
+    fila = db.session.query(func.length(col_datos), col_nombre).filter(col_id == recurso_id).one_or_none()
     if fila is None or not fila[0]:
         return None
-    return f"{fila[0]}-{fila[1] or ''}"
+    return f"{origen}-{fila[0]}-{fila[1] or ''}"
 
 
-def _datos(recurso_id):
-    return db.session.query(Recurso.archivo_datos).filter(Recurso.id == recurso_id).scalar()
+def _datos(recurso_id, origen="recurso"):
+    col_id, col_datos, _ = _COLUMNAS[origen]
+    return db.session.query(col_datos).filter(col_id == recurso_id).scalar()
 
 
-def tamanos_paginas(recurso_id):
+def tamanos_paginas(recurso_id, origen="recurso"):
     """Ancho y alto (en puntos) de cada página, para reservar el lugar antes de cargarlas."""
-    clave = (recurso_id, version(recurso_id))
-    if clave[1] is None:
+    clave = (origen, recurso_id, version(recurso_id, origen))
+    if clave[2] is None:
         return []
     guardado = _tamanos.get(clave)
     if guardado is not None:
         return guardado
-    datos = _datos(recurso_id)
+    datos = _datos(recurso_id, origen)
     with _candado:
         documento = pdfium.PdfDocument(datos)
         try:
@@ -115,16 +124,16 @@ def marcar(imagen):
     return base.convert("RGB")
 
 
-def pagina_jpeg(recurso_id, numero):
+def pagina_jpeg(recurso_id, numero, origen="recurso"):
     """JPEG de la página `numero` (desde 1) con la marca de agua, o None si no existe."""
-    ver = version(recurso_id)
+    ver = version(recurso_id, origen)
     if ver is None or numero < 1:
         return None
-    clave = (recurso_id, ver, numero)
+    clave = (origen, recurso_id, ver, numero)
     guardado = _paginas.get(clave)
     if guardado is not None:
         return guardado
-    datos = _datos(recurso_id)
+    datos = _datos(recurso_id, origen)
     with _candado:
         documento = pdfium.PdfDocument(datos)
         try:
