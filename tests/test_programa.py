@@ -30,7 +30,7 @@ def test_carga_8_modulos_con_temario_fechas_y_packs(app):
         assert all(len(c.descripcion or "") <= 500 for c in db.session.query(Clase))
         packs = {p.nombre: p for p in db.session.query(Pack)}
         assert packs["Primer cuatrimestre"].precio == Decimal("350000")
-        assert packs["Primer cuatrimestre"].libro_regalo == "Acompañando al líder"
+        assert packs["Primer cuatrimestre"].libro_regalo == "100 sesiones de entrenamiento"
         assert packs["Segundo cuatrimestre"].libro_regalo == "Acompañando al líder"
         assert packs["Programa completo"].libro_regalo is None
         assert [c.numero for c in packs["Segundo cuatrimestre"].cursos] == [5, 6, 7, 8]

@@ -34,6 +34,7 @@ DATOS_SITIO = {
     "whatsapp": "5493515523929",
     "instagram": "equiposconidentidad",
     "entrenador_nombre": "Leonardo Felicia",
+    "entrenador_titulo": "Fundador y docente de ENID",
 }
 
 DIRIGIDO = ("Entrenadores de fútbol de cualquier nivel (formativo, amateur o profesional), ayudantes de campo "
@@ -250,21 +251,24 @@ TEMAS_GENERALES = {
         "Cómo manejar las conversaciones difíciles"],
 }
 
-LIBRO_REGALO = "Acompañando al líder"
+# Regalos en PDF (se suben desde el panel cuando estén; hasta entonces no aparece el botón de leer).
+REGALO_PRIMER_CUATRIMESTRE = "100 sesiones de entrenamiento"
+REGALO_SEGUNDO_CUATRIMESTRE = "Acompañando al líder"
 
-# Ficha del profe, según su currículum (diciembre de 2026). Solo se completa si está vacía,
-# así lo que se edite desde el panel no se pisa.
-PROFE_TITULO = "Asistente técnico en fútbol profesional · Docente en cursos de entrenador CONMEBOL"
+# Ficha del profe, según su currículum (confirmado por Mateo el 23/12/2026). ENID va primero:
+# Leonardo aparece como fundador y docente, no como dueño de "sus" cursos. Solo se completa si
+# está vacía, así lo que se edite desde el panel no se pisa.
+PROFE_TITULO = "Fundador y docente de ENID · Asistente técnico de la Selección de Nicaragua"
 PROFE_BIO = (
-    "Asistente técnico de Juan Cruz Real en la Selección de Nicaragua (2026), en Universidad de Concepción "
-    "(Chile) y en América de Cali, donde fueron campeones de la liga colombiana 2020 y recibieron el premio "
-    "al mejor cuerpo técnico de Colombia.\n"
+    "Asistente técnico de Juan Cruz Real en la Selección de Nicaragua desde marzo de 2026. Ya había "
+    "trabajado con él en Universidad de Concepción (Chile) y en América de Cali, donde fueron campeones de "
+    "la liga colombiana 2020 y recibieron el premio al mejor cuerpo técnico de Colombia.\n"
     "En Belgrano de Córdoba fue asistente de Ricardo Zielinski (2012-2014), a cargo del área metodológica "
-    "y audiovisual; entrenador de inferiores (2014-2019) y asistente de Norberto Fernández en la "
+    "y audiovisual; entrenador de la Cuarta de AFA (2014-2019) y asistente de Norberto Fernández en la "
     "Reserva (2022-2025, subcampeón 2023), con tres interinatos en el primer equipo. También fue asistente de "
     "Walter Erviti en Atlanta (2021-2022).\n"
     "Es docente de Metodología, Táctica y Estrategia en los cursos de entrenador Licencia PRO, A, B y C de "
-    "CONMEBOL, entrenador recibido en ATFA y fundador de ENID. Escribió «Equipos con identidad» (2020), "
+    "CONMEBOL y entrenador recibido en ATFA. Escribió «Equipos con identidad» (2020), "
     "«Juego de superioridades» (2022) y «Líder con identidad» (2026)."
 )
 
@@ -272,12 +276,10 @@ PACKS = [
     # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta, libro de regalo)
     ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027.", Decimal("500000"),
      range(1, 9), None, (2027, 11, 30), None),
-    # El regalo de los cuatrimestres es «Acompañando al líder» en PDF (no uno de los libros de Leonardo
-    # que se muestran en la web). El archivo se sube desde el panel cuando esté listo.
-    ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye un libro de regalo en PDF.",
-     Decimal("350000"), range(1, 5), None, (2027, 7, 31), LIBRO_REGALO),
-    ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye un libro de regalo en PDF.",
-     Decimal("350000"), range(5, 9), None, (2027, 11, 30), LIBRO_REGALO),
+    ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye de regalo un PDF con 100 sesiones de entrenamiento.",
+     Decimal("350000"), range(1, 5), None, (2027, 7, 31), REGALO_PRIMER_CUATRIMESTRE),
+    ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye de regalo el libro «Acompañando al líder» en PDF.",
+     Decimal("350000"), range(5, 9), None, (2027, 11, 30), REGALO_SEGUNDO_CUATRIMESTRE),
 ]
 
 
