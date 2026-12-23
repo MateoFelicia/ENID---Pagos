@@ -380,6 +380,7 @@ def editar_pack(pack_id=None):
             pack.acceso_hasta = parse_fecha(request.form.get("acceso_hasta"))
             pack.libro_regalo = request.form.get("libro_regalo", "").strip()[:160] or None
             libro_pdf = request.files.get("libro_pdf")
+            regalo_nuevo = bool(libro_pdf and libro_pdf.filename) and not pack.libro_archivo_id
             if libro_pdf and libro_pdf.filename:
                 datos_pdf, paginas_pdf = leer_pdf(libro_pdf, max_bytes=pdf_protegido.MAX_BYTES)
                 pack.libro_archivo = Archivo(nombre=secure_filename(libro_pdf.filename) or "libro.pdf",
@@ -391,6 +392,10 @@ def editar_pack(pack_id=None):
             db.session.add(pack)
             db.session.commit()
             flash("Pack guardado.", "success")
+            if regalo_nuevo and pack.libro_regalo and pack.id:
+                avisados = libros_regalo.avisar_regalo_listo(pack)
+                if avisados:
+                    flash(f"Avisamos por mail a {avisados} alumno(s) que ya pueden leer «{pack.libro_regalo}».", "info")
             return redirect(url_for("administrar_packs"))
         except PdfInvalido as error:
             db.session.rollback()

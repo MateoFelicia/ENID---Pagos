@@ -1,0 +1,12 @@
+{% extends "emails/base.html" %}
+{% from "emails/_macros.html" import boton, titulo %}
+{% block titulo %}Ya está tu regalo{% endblock %}
+{% block contenido %}
+{{ titulo("YA ESTÁ TU REGALO") }}
+<p>Hola {{ usuario.nombre }}, ya podés leer el regalo que venía con tu inscripción:</p>
+<p style="margin:16px 0;padding:14px 16px;background:#f4f4f4;border-left:4px solid #d90429;">
+    <strong style="font-size:18px;">«{{ pack.libro_regalo }}»</strong>
+    <br><span style="color:#555555;">En PDF, para leer desde tu cuenta de ENID.</span>
+</p>
+{{ boton(url_libro, "LEER AHORA") }}
+{% endblock %}

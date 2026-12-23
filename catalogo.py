@@ -183,11 +183,17 @@ def _datos_pack(pack, ficha):
         datos.append(Dato("profe", "Docente" + ("s" if len(profes) > 1 else ""), ", ".join(p.nombre for p in profes)))
     if ficha.certificado:
         datos.append(Dato("certificado", "Certificado", "Incluido"))
-    regalos = [f"«{p.libro_regalo}»" for p in pack.regalos()]
+    regalos = pack.regalos()
     if regalos:
-        nombres = regalos[0] if len(regalos) == 1 else ", ".join(regalos[:-1]) + " y " + regalos[-1]
-        datos.append(Dato("libro", "Regalo" + ("s" if len(regalos) > 1 else ""),
-                          f"{nombres} en PDF, para leer desde tu cuenta"))
+        def lista(packs):
+            nombres = [f"«{p.libro_regalo}»" for p in packs]
+            return nombres[0] if len(nombres) == 1 else ", ".join(nombres[:-1]) + " y " + nombres[-1]
+        texto = f"{lista(regalos)} en PDF, para leer desde tu cuenta"
+        pendientes = [p for p in regalos if not p.libro_archivo_id]
+        if pendientes:
+            texto += (f". {lista(pendientes)} {'está' if len(pendientes) == 1 else 'están'} en preparación: "
+                      "si te inscribís ahora, te avisamos por mail cuando se pueda leer")
+        datos.append(Dato("libro", "Regalo" + ("s" if len(regalos) > 1 else ""), texto))
     return datos
 
 
