@@ -50,7 +50,7 @@ PRESENTACION_PROGRAMA = (
 
 # (área, nombre, descripción corta, [(título de clase, "línea\nlínea…"), …])
 MODULOS = [
-    ("Liderazgo", "¿Cómo generar acuerdos?",
+    ("Liderazgo", "¿Cómo generar acuerdos? ¿Cómo liderar en los diferentes contextos?",
      "Liderazgo, gestión grupal y acompañamiento individual.",
      [("Acompañar al líder que es DT",
        "La metáfora de la Reina Roja y el liderazgo\n"

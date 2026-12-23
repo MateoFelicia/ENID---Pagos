@@ -21,7 +21,7 @@ def test_carga_8_modulos_con_temario_fechas_y_packs(app):
         modulos = db.session.query(Curso).filter_by(modalidad="vivo").order_by(Curso.numero).all()
         assert [m.numero for m in modulos] == list(range(1, 9))
         assert all(m.minutos_por_clase == 60 and m.precio == Decimal("100000") for m in modulos)
-        assert modulos[0].nombre == "¿Cómo generar acuerdos?"
+        assert modulos[0].nombre == "¿Cómo generar acuerdos? ¿Cómo liderar en los diferentes contextos?"
         primera = modulos[0].clases[0]
         assert primera.titulo == "Clase 1 · Acompañar al líder que es DT"
         assert primera.fecha == datetime(2027, 2, 3, 21) and "Reina Roja" in primera.descripcion
