@@ -396,3 +396,15 @@ def test_quitar_acceso_no_sigue_destinos_externos(cliente_admin, curso):
         "curso_ids": curso, "alumno_nombre": "Ana", "email": "ana@correo.com"})
     r = cliente_admin.post("/admin/inscripciones/1/eliminar", data={"next": "//evil.com"})
     assert "evil.com" not in r.headers["Location"]
+
+
+def test_acceso_de_regalo_va_en_cero_y_no_cuenta_como_pagado(cliente_admin, curso):
+    for email, medio in (("regalo@correo.com", "beca"), ("transfer@correo.com", "transferencia")):
+        cliente_admin.post("/admin/inscripciones/nueva", data={
+            "curso_id": curso, "alumno_nombre": "Exalumno", "email": email, "medio": medio,
+        })
+    with ctx():
+        montos = {i.medio: i.monto for i in db.session.query(Inscripcion)}
+        assert montos["beca"] == 0 and montos["transferencia"] == 12000
+    html = cliente_admin.get("/admin/usuarios").get_data(as_text=True)
+    assert "2 dadas a mano · 1 de regalo, aparte" in html

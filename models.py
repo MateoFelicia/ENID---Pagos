@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from db import db
 from sqlalchemy import UniqueConstraint
@@ -52,6 +53,12 @@ MEDIOS_ACCESO = [
     ("otro", "Otro"),
 ]
 NOMBRE_MEDIO = dict(MEDIOS_ACCESO)
+
+
+def monto_manual(curso, medio):
+    """Importe de un acceso dado a mano: el precio del curso, salvo beca o regalo, que no se cobra
+    (así no infla lo cobrado ni cuenta como alumno que pagó)."""
+    return Decimal("0") if medio == "beca" else curso.precio
 
 
 # Qué profes dictan cada curso (un curso puede tener varios y un profe varios cursos)

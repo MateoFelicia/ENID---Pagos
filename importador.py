@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from email_validator import EmailNotValidError, validate_email
 
 from db import db
-from models import Curso, Inscripcion, Usuario, ahora_argentina
+from models import Curso, Inscripcion, Usuario, ahora_argentina, monto_manual
 from utils import inscripcion_con_acceso
 
 MAX_BYTES = 512 * 1024
@@ -258,7 +258,7 @@ def aplicar(filas):
                 resumen["ya_tenian"] += 1
                 continue
             db.session.add(Inscripcion(
-                curso_id=curso.id, alumno_nombre=fila.nombre, monto=curso.precio,
+                curso_id=curso.id, alumno_nombre=fila.nombre, monto=monto_manual(curso, fila.medio),
                 estado="pagada", origen="manual", medio=fila.medio, nota=fila.nota or None,
                 pagado_en=ahora_argentina(), usuario=usuario,
             ))
