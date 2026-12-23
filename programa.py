@@ -254,13 +254,13 @@ LIBRO_REGALO = "Acompañando al líder"
 
 # Ficha del profe, según su currículum (diciembre de 2026). Solo se completa si está vacía,
 # así lo que se edite desde el panel no se pisa.
-PROFE_TITULO = "Asistente técnico de la Selección de Nicaragua · Docente en cursos de entrenador CONMEBOL"
+PROFE_TITULO = "Asistente técnico en fútbol profesional · Docente en cursos de entrenador CONMEBOL"
 PROFE_BIO = (
-    "Asistente técnico de Juan Cruz Real en la Selección de Nicaragua desde marzo de 2026. Ya había "
-    "trabajado con él en Universidad de Concepción (Chile) y en América de Cali, donde fueron campeones de "
-    "la liga colombiana y de la Recopa 2020 y recibieron el premio al mejor cuerpo técnico de Colombia.\n"
+    "Asistente técnico de Juan Cruz Real en la Selección de Nicaragua (2026), en Universidad de Concepción "
+    "(Chile) y en América de Cali, donde fueron campeones de la liga colombiana 2020 y recibieron el premio "
+    "al mejor cuerpo técnico de Colombia.\n"
     "En Belgrano de Córdoba fue asistente de Ricardo Zielinski (2012-2014), a cargo del área metodológica "
-    "y audiovisual; entrenador de la 4.ª división de AFA (2014-2019) y asistente de Norberto Fernández en la "
+    "y audiovisual; entrenador de inferiores (2014-2019) y asistente de Norberto Fernández en la "
     "Reserva (2022-2025, subcampeón 2023), con tres interinatos en el primer equipo. También fue asistente de "
     "Walter Erviti en Atlanta (2021-2022).\n"
     "Es docente de Metodología, Táctica y Estrategia en los cursos de entrenador Licencia PRO, A, B y C de "
