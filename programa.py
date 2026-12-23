@@ -274,7 +274,7 @@ PROFE_BIO = (
 
 PACKS = [
     # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta, libro de regalo)
-    ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027.", Decimal("500000"),
+    ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027. Incluye los dos regalos en PDF: 100 sesiones de entrenamiento y el libro «Acompañando al líder».", Decimal("500000"),
      range(1, 9), None, (2027, 11, 30), None),
     ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye de regalo un PDF con 100 sesiones de entrenamiento.",
      Decimal("350000"), range(1, 5), None, (2027, 7, 31), REGALO_PRIMER_CUATRIMESTRE),

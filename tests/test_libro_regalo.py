@@ -41,7 +41,7 @@ def test_la_compra_va_directo_a_pagar_y_despues_se_lee_el_libro(cliente_admin, c
     mp.pagos["991"] = pago_mp(991, 1, 350000)
     assert enviar_webhook(cliente_alumno, 991).status_code == 200
 
-    assert "Leer el libro «Equipos con identidad»" in cliente_alumno.get("/mis-inscripciones").get_data(as_text=True)
+    assert "Leer «Equipos con identidad»" in cliente_alumno.get("/mis-inscripciones").get_data(as_text=True)
     html = cliente_alumno.get(f"/mis-libros/{pid}").get_data(as_text=True)
     assert "4 páginas" in html and "no se puede descargar" in html and ".pdf" not in html
     r = cliente_alumno.get(f"/mis-libros/{pid}/pagina/1", headers=VISOR)
@@ -70,3 +70,27 @@ def test_pdf_invalido_no_rompe(cliente_admin, curso):
     assert "PDF del libro: El archivo no es un PDF." in r.get_data(as_text=True)
     with ctx():
         assert db.session.get(Pack, pid).libro_archivo.paginas == 4
+
+
+def test_el_pack_anual_trae_los_regalos_de_los_packs_que_incluye(cliente_admin, cliente_alumno, cliente, curso, mp):
+    regalo_id = _pack_con_libro(cliente_admin, curso)  # «Equipos con identidad», solo con `curso`
+    with ctx():
+        otro = Curso(nombre="Curso 2", precio=12000, activo=True)
+        sin_pdf = Pack(nombre="Segunda mitad", precio=1, publicada=True, cursos=[otro], libro_regalo="Otro libro")
+        anual = Pack(nombre="Anual test", precio=500000, publicada=True,
+                     cursos=[db.session.get(Curso, curso), otro])
+        db.session.add_all([otro, sin_pdf, anual])
+        db.session.commit()
+        anual_id = anual.id
+        assert [p.libro_regalo for p in anual.regalos()] == ["Equipos con identidad", "Otro libro"]
+        assert db.session.get(Pack, regalo_id).regalos() == [db.session.get(Pack, regalo_id)]
+    assert "Regalos" in cliente.get(f"/pack/{anual_id}").get_data(as_text=True)
+    assert "«Equipos con identidad» y «Otro libro» en PDF" in cliente.get(f"/pack/{anual_id}").get_data(as_text=True)
+
+    assert cliente_alumno.post(f"/comprar-pack/{anual_id}").status_code == 302
+    mp.pagos["992"] = pago_mp(992, 1, 500000)
+    assert enviar_webhook(cliente_alumno, 992).status_code == 200
+    html = cliente_alumno.get("/mis-inscripciones").get_data(as_text=True)
+    assert "Leer «Equipos con identidad»" in html and "Leer «Otro libro»" not in html  # sin PDF todavía
+    assert cliente_alumno.get(f"/mis-libros/{regalo_id}").status_code == 200
+    assert cliente_alumno.get(f"/mis-libros/{regalo_id}/pagina/1", headers=VISOR).status_code == 200
