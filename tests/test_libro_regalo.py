@@ -94,3 +94,37 @@ def test_el_pack_anual_trae_los_regalos_de_los_packs_que_incluye(cliente_admin, 
     assert "Leer «Equipos con identidad»" in html and "Leer «Otro libro»" not in html  # sin PDF todavía
     assert cliente_alumno.get(f"/mis-libros/{regalo_id}").status_code == 200
     assert cliente_alumno.get(f"/mis-libros/{regalo_id}/pagina/1", headers=VISOR).status_code == 200
+
+
+def test_quien_compro_antes_ve_el_regalo_en_preparacion_y_recibe_el_aviso(
+        cliente_admin, cliente_alumno, cliente, curso, mp, correo):
+    with ctx():
+        pack = Pack(nombre="Cuatrimestre test", precio=350000, publicada=True,
+                    cursos=[db.session.get(Curso, curso)], libro_regalo="Acompañando al líder")
+        db.session.add(pack)
+        db.session.commit()
+        pid = pack.id
+    assert "en preparación" in cliente.get(f"/pack/{pid}").get_data(as_text=True)
+    cliente_alumno.post(f"/comprar-pack/{pid}")
+    mp.pagos["993"] = pago_mp(993, 1, 350000)
+    assert enviar_webhook(cliente_alumno, 993).status_code == 200
+    html = cliente_alumno.get("/mis-inscripciones").get_data(as_text=True)
+    assert "«Acompañando al líder»: en preparación" in html and "Leer «" not in html
+
+    correo.clear()
+    r = cliente_admin.post(f"/admin/packs/{pid}/editar", content_type="multipart/form-data", data={
+        "nombre": "Cuatrimestre test", "precio": "350000", "orden": "1", "publicada": "on", "cursos": [str(curso)],
+        "libro_regalo": "Acompañando al líder", "libro_pdf": (BytesIO(pdf_de_prueba(2)), "libro.pdf"),
+    }, follow_redirects=True)
+    assert "Avisamos por mail a 1 alumno(s)" in r.get_data(as_text=True)
+    assert [m.subject for m in correo] == ["Ya podés leer «Acompañando al líder»"]
+    assert f"/mis-libros/{pid}" in correo[0].html
+    assert "Leer «Acompañando al líder»" in cliente_alumno.get("/mis-inscripciones").get_data(as_text=True)
+    assert "en preparación" not in cliente.get(f"/pack/{pid}").get_data(as_text=True)
+
+    correo.clear()  # reemplazar el PDF no vuelve a avisar
+    cliente_admin.post(f"/admin/packs/{pid}/editar", content_type="multipart/form-data", data={
+        "nombre": "Cuatrimestre test", "precio": "350000", "orden": "1", "publicada": "on", "cursos": [str(curso)],
+        "libro_regalo": "Acompañando al líder", "libro_pdf": (BytesIO(pdf_de_prueba(3)), "libro2.pdf"),
+    })
+    assert len(correo) == 0

@@ -232,6 +232,13 @@ def armar_aviso_clase(usuario, clase, tipo):
     return (usuario.email, asunto, html)
 
 
+def armar_regalo_listo(usuario, pack):
+    """Aviso a quien compró un pack con regalo: el PDF ya se subió y lo puede leer."""
+    html = _renderizar("regalo_listo", usuario=usuario, pack=pack,
+                       url_libro=url_externa("libros.leer", pack_id=pack.id))
+    return (usuario.email, f"Ya podés leer «{pack.libro_regalo}»", html)
+
+
 def armar_arrepentimiento_alumno(solicitud):
     html = _renderizar("arrepentimiento_alumno", solicitud=solicitud)
     return (solicitud.email, f"Recibimos tu solicitud de arrepentimiento ({solicitud.codigo})", html)

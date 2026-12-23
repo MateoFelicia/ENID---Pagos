@@ -30,6 +30,23 @@ def pack_con_libro_comprado(pack_id):
     return pack
 
 
+def compradores_del_regalo(pack):
+    """Usuarios que pagaron este pack u otro que trae su regalo (el anual), sin repetir."""
+    inscripciones = db.session.execute(db.select(Inscripcion).where(
+        Inscripcion.estado == "pagada", Inscripcion.pack_id.is_not(None))).scalars()
+    usuarios = {}
+    for ins in inscripciones:
+        if ins.usuario is not None and pack in ins.pack.regalos():
+            usuarios.setdefault(ins.usuario.id, ins.usuario)
+    return list(usuarios.values())
+
+
+def avisar_regalo_listo(pack):
+    """Manda a cada comprador el aviso de que ya puede leer el regalo. Devuelve cuántos salieron."""
+    from emailer import armar_regalo_listo, enviar_varios
+    return enviar_varios([armar_regalo_listo(u, pack) for u in compradores_del_regalo(pack)])
+
+
 @bp.get("/mis-libros/<int:pack_id>")
 @login_required
 def leer(pack_id):
