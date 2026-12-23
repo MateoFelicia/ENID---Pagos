@@ -250,16 +250,34 @@ TEMAS_GENERALES = {
         "Cómo manejar las conversaciones difíciles"],
 }
 
+LIBRO_REGALO = "Acompañando al líder"
+
+# Ficha del profe, según su currículum (diciembre de 2026). Solo se completa si está vacía,
+# así lo que se edite desde el panel no se pisa.
+PROFE_TITULO = "Asistente técnico de la Selección de Nicaragua · Docente en cursos de entrenador CONMEBOL"
+PROFE_BIO = (
+    "Asistente técnico de Juan Cruz Real en la Selección de Nicaragua desde marzo de 2026. Ya había "
+    "trabajado con él en Universidad de Concepción (Chile) y en América de Cali, donde fueron campeones de "
+    "la liga colombiana y de la Recopa 2020 y recibieron el premio al mejor cuerpo técnico de Colombia.\n"
+    "En Belgrano de Córdoba fue asistente de Ricardo Zielinski (2012-2014), a cargo del área metodológica "
+    "y audiovisual; entrenador de la 4.ª división de AFA (2014-2019) y asistente de Norberto Fernández en la "
+    "Reserva (2022-2025, subcampeón 2023), con tres interinatos en el primer equipo. También fue asistente de "
+    "Walter Erviti en Atlanta (2021-2022).\n"
+    "Es docente de Metodología, Táctica y Estrategia en los cursos de entrenador Licencia PRO, A, B y C de "
+    "CONMEBOL, entrenador recibido en ATFA y fundador de ENID. Escribió «Equipos con identidad» (2020), "
+    "«Juego de superioridades» (2022) y «Líder con identidad» (2026)."
+)
+
 PACKS = [
     # (nombre, descripción, precio, módulos (1-based), vendible hasta, acceso hasta, libro de regalo)
     ("Programa completo", "Los 8 módulos en vivo, de febrero a septiembre de 2027.", Decimal("500000"),
      range(1, 9), None, (2027, 11, 30), None),
-    # El regalo de los cuatrimestres es otro libro en PDF (no los de Leonardo): su nombre y archivo
-    # se cargan desde el panel cuando esté listo.
+    # El regalo de los cuatrimestres es «Acompañando al líder» en PDF (no uno de los libros de Leonardo
+    # que se muestran en la web). El archivo se sube desde el panel cuando esté listo.
     ("Primer cuatrimestre", "Módulos 1 al 4 (febrero a mayo). Incluye un libro de regalo en PDF.",
-     Decimal("350000"), range(1, 5), None, (2027, 7, 31), None),
+     Decimal("350000"), range(1, 5), None, (2027, 7, 31), LIBRO_REGALO),
     ("Segundo cuatrimestre", "Módulos 5 al 8 (junio a septiembre). Incluye un libro de regalo en PDF.",
-     Decimal("350000"), range(5, 9), None, (2027, 11, 30), None),
+     Decimal("350000"), range(5, 9), None, (2027, 11, 30), LIBRO_REGALO),
 ]
 
 
@@ -279,6 +297,9 @@ def _profe():
 def cargar_modulos(precio=PRECIO_MODULO):
     """Crea o actualiza los 8 módulos en vivo. Devuelve la lista de cursos en orden."""
     profe = _profe()
+    if profe:
+        profe.titulo_profesional = profe.titulo_profesional or PROFE_TITULO
+        profe.bio = profe.bio or PROFE_BIO
     cursos = []
     for numero, (area, nombre, descripcion, clases) in enumerate(MODULOS, 1):
         fechas = miercoles_del_mes(ANIO, PRIMER_MES + numero - 1, len(clases))

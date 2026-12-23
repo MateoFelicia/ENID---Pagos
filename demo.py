@@ -150,9 +150,7 @@ def cargar_contenido():
     profe = db.session.execute(db.select(Usuario).where(Usuario.email == "leonardo@demo.enid")).scalar_one_or_none()
     if profe is None:
         profe = Usuario(nombre="Leonardo Felicia", email="leonardo@demo.enid", es_profesor=True,
-                        titulo_profesional="Director de ENID · Autor de «Equipos con identidad»",
-                        bio="Entrenador y formador de entrenadores. Autor de «Equipos con identidad» "
-                            "y «Juego de superioridades».")
+                        titulo_profesional=programa.PROFE_TITULO, bio=programa.PROFE_BIO)
         profe.establecer_password(os.urandom(16).hex())
         db.session.add(profe)
         db.session.flush()

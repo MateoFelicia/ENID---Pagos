@@ -30,7 +30,8 @@ def test_carga_8_modulos_con_temario_fechas_y_packs(app):
         assert all(len(c.descripcion or "") <= 500 for c in db.session.query(Clase))
         packs = {p.nombre: p for p in db.session.query(Pack)}
         assert packs["Primer cuatrimestre"].precio == Decimal("350000")
-        assert packs["Primer cuatrimestre"].libro_regalo is None
+        assert packs["Primer cuatrimestre"].libro_regalo == "Acompañando al líder"
+        assert packs["Segundo cuatrimestre"].libro_regalo == "Acompañando al líder"
         assert packs["Programa completo"].libro_regalo is None
         assert [c.numero for c in packs["Segundo cuatrimestre"].cursos] == [5, 6, 7, 8]
         assert packs["Programa completo"].vendible_hasta is None  # se vende todo el año
@@ -82,3 +83,25 @@ def test_modulo_8_sin_reparto_inventado(app):
         modulo = db.session.query(Curso).filter_by(numero=8).one()
         assert [c.titulo for c in modulo.clases] == ["Clase 1", "Clase 2", "Clase 3", "Clase 4"]
         assert "Las 7 charlas de un DT" in modulo.ficha.objetivos
+
+
+def test_completa_la_ficha_del_profe_sin_pisar_lo_editado(app):
+    from models import Usuario
+    with ctx():
+        leo = Usuario(nombre="Leonardo Felicia", email="leo@enid.test", es_profesor=True)
+        otro = Usuario(nombre="Leonardo Felicia ", email="leo2@enid.test", es_profesor=False)
+        leo.establecer_password("x" * 12)
+        otro.establecer_password("x" * 12)
+        db.session.add_all([leo, otro])
+        db.session.commit()
+    _cargar(app)
+    with ctx():
+        leo = db.session.query(Usuario).filter_by(email="leo@enid.test").one()
+        assert leo.titulo_profesional == programa.PROFE_TITULO
+        assert "Selección de Nicaragua" in leo.bio and len(leo.bio) <= 1500
+        assert db.session.query(Usuario).filter_by(email="leo2@enid.test").one().bio is None
+        leo.bio = "Editada desde el panel"
+        db.session.commit()
+    _cargar(app)
+    with ctx():
+        assert db.session.query(Usuario).filter_by(email="leo@enid.test").one().bio == "Editada desde el panel"
