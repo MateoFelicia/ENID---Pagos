@@ -36,7 +36,8 @@ Ninguno de estos datos se manda por chat: se pegan directo en Render.
 3. Al arrancar, la web crea las tablas, carga el programa 2027 (`flask programa cargar`: módulos,
    temario, fechas, packs con libro y datos legales) y el administrador. Se puede repetir sin miedo.
 4. **Dominio:** Render muestra los registros DNS a cargar en NIC Argentina (Delegaciones). Mientras el
-   dominio no ande, cambiar `PUBLIC_URL` a la dirección `onrender.com` de la web para que Mercado Pago vuelva bien.
+   dominio no ande, `PUBLIC_URL` es la dirección `onrender.com`. Cuando ande, se cambia en `render-produccion.yaml`
+   (Render pisa lo que se escriba a mano) y se actualiza la URL del webhook en Mercado Pago.
 5. **Recordatorios de clase:** en cron-job.org (gratis), una tarea cada 10 minutos que haga
    `POST https://entrenadoresconidentidad.com.ar/tareas/recordatorios` con la cabecera
    `Authorization: Bearer <CRON_TOKEN>` (el valor está en las variables de la web en Render).

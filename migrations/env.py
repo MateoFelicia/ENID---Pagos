@@ -2,6 +2,7 @@ import logging
 from logging.config import fileConfig
 
 from flask import current_app
+from sqlalchemy import text
 
 from alembic import context
 
@@ -72,6 +73,23 @@ def run_migrations_offline():
         context.run_migrations()
 
 
+def ensanchar_alembic_version(connection):
+    """Deja lugar para nuestros nombres de migración, de más de 32 letras.
+
+    Alembic crea `alembic_version.version_num` como VARCHAR(32). SQLite no
+    respeta ese límite, pero PostgreSQL sí, y ahí la migración fallaba.
+    """
+    if connection.dialect.name != 'postgresql':
+        return
+    connection.execute(text(
+        'CREATE TABLE IF NOT EXISTS alembic_version ('
+        'version_num VARCHAR(128) NOT NULL, '
+        'CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))'))
+    connection.execute(text(
+        'ALTER TABLE alembic_version ALTER COLUMN version_num TYPE VARCHAR(128)'))
+    connection.commit()
+
+
 def run_migrations_online():
     """Run migrations in 'online' mode.
 
@@ -97,6 +115,7 @@ def run_migrations_online():
     connectable = get_engine()
 
     with connectable.connect() as connection:
+        ensanchar_alembic_version(connection)
         context.configure(
             connection=connection,
             target_metadata=get_metadata(),

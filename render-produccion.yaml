@@ -31,7 +31,8 @@ services:
       - key: SECURE_COOKIES
         value: "1"
       - key: PUBLIC_URL
-        value: https://entrenadoresconidentidad.com.ar
+        # Render pisa esta variable con lo que diga acá: cuando el dominio ande, cambiarla en este archivo.
+        value: https://enid.onrender.com
       - key: CONTACT_EMAIL
         value: entrenadoresconidentidad@gmail.com
       - key: MAIL_SERVER
