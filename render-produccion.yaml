@@ -36,15 +36,17 @@ services:
       - key: CONTACT_EMAIL
         value: entrenadoresconidentidad@gmail.com
       - key: MAIL_SERVER
-        value: smtp.gmail.com
+        # Resend: gratis hasta 100 mails por día y 3.000 por mes. El usuario es siempre «resend»
+        # y la clave (MAIL_PASSWORD) es la API key. Las respuestas van a CONTACT_EMAIL.
+        value: smtp.resend.com
       - key: MAIL_PORT
         value: "587"
       - key: MAIL_USE_TLS
         value: "True"
       - key: MAIL_USERNAME
-        value: entrenadoresconidentidad@gmail.com
+        value: resend
       - key: MAIL_DEFAULT_SENDER
-        value: ENID <entrenadoresconidentidad@gmail.com>
+        value: ENID <avisos@enid.com.ar>
       - key: SECRET_KEY
         generateValue: true
       - key: CRON_TOKEN

@@ -7,7 +7,8 @@
 | Web (Flask), siempre prendida | Render `0.5c-512mb` | US$ 7/mes |
 | Base de datos | Render Postgres `0.1c-256mb`, 1 GB | US$ 6 + 0,30/mes |
 | Dominio `enid.com.ar` | NIC Argentina | $ 8.500 por año |
-| Mails (envío y casilla) | Gmail de ENID | gratis |
+| Envío de mails | Resend, desde `avisos@enid.com.ar` | gratis (100 por día) |
+| Casilla para leer y responder | Gmail de ENID | gratis |
 | Recordatorios de clase | cron-job.org | gratis |
 
 Total: unos **US$ 13,30 por mes + $ 8.500 por año**. Ojo: si no se aclara el disco, Render le pone
@@ -19,9 +20,10 @@ Vercel tampoco conviene: es para sitios JavaScript; ENID es Flask y necesita est
 ## Antes de empezar (lo hacen Mateo y Leonardo)
 
 1. **Dominio:** en nic.ar, con la clave fiscal de Leonardo (nivel 2), registrar `enid.com.ar`.
-2. **Gmail de ENID:** activar la verificación en 2 pasos y crear una *contraseña de aplicación*
-   llamada «ENID web» (myaccount.google.com → Seguridad → Contraseñas de aplicaciones). Son 16 letras:
-   guardarlas, se pegan en Render como `MAIL_PASSWORD`. Más detalle en `docs/MAILS.md`.
+2. **Mails:** crear una cuenta gratis en resend.com, agregar el dominio `enid.com.ar` y cargar en Cloudflare
+   los registros que pide. Crear una *API key* con permiso «Sending access» y pegarla en Render como
+   `MAIL_PASSWORD`. Los mails salen de `avisos@enid.com.ar` y las respuestas llegan al Gmail de ENID.
+   Con más de 100 mails por día hace falta otro plan o servicio. Más detalle en `docs/MAILS.md`.
 3. **Mercado Pago:** en la aplicación de Checkout Pro de Leonardo, copiar el *Access Token* **de producción**
    y crear el webhook (ver `docs/ONLINE.md`) para tener la clave secreta.
 
