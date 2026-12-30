@@ -6,7 +6,7 @@
 |---|---|---|
 | Web (Flask), siempre prendida | Render `0.5c-512mb` | US$ 7/mes |
 | Base de datos | Render Postgres `0.1c-256mb`, 1 GB | US$ 6 + 0,30/mes |
-| Dominio `entrenadoresconidentidad.com.ar` | NIC Argentina | $ 8.500 por año |
+| Dominio `enid.com.ar` | NIC Argentina | $ 8.500 por año |
 | Mails (envío y casilla) | Gmail de ENID | gratis |
 | Recordatorios de clase | cron-job.org | gratis |
 
@@ -18,7 +18,7 @@ Vercel tampoco conviene: es para sitios JavaScript; ENID es Flask y necesita est
 
 ## Antes de empezar (lo hacen Mateo y Leonardo)
 
-1. **Dominio:** en nic.ar, con la clave fiscal de Leonardo (nivel 2), registrar `entrenadoresconidentidad.com.ar`.
+1. **Dominio:** en nic.ar, con la clave fiscal de Leonardo (nivel 2), registrar `enid.com.ar`.
 2. **Gmail de ENID:** activar la verificación en 2 pasos y crear una *contraseña de aplicación*
    llamada «ENID web» (myaccount.google.com → Seguridad → Contraseñas de aplicaciones). Son 16 letras:
    guardarlas, se pegan en Render como `MAIL_PASSWORD`. Más detalle en `docs/MAILS.md`.
@@ -35,11 +35,12 @@ Ninguno de estos datos se manda por chat: se pegan directo en Render.
    `MP_WEBHOOK_SECRET` y `MAIL_PASSWORD`.
 3. Al arrancar, la web crea las tablas, carga el programa 2027 (`flask programa cargar`: módulos,
    temario, fechas, packs con libro y datos legales) y el administrador. Se puede repetir sin miedo.
-4. **Dominio:** Render muestra los registros DNS a cargar en NIC Argentina (Delegaciones). Mientras el
+4. **Dominio:** NIC solo delega. Los registros se cargan en un DNS gratuito como Cloudflare: CNAME de `@`
+   y de `www` a `enid.onrender.com`, en modo «DNS only». En NIC se delega a los dos servidores que da Cloudflare. Mientras el
    dominio no ande, `PUBLIC_URL` es la dirección `onrender.com`. Cuando ande, se cambia en `render-produccion.yaml`
    (Render pisa lo que se escriba a mano) y se actualiza la URL del webhook en Mercado Pago.
 5. **Recordatorios de clase:** en cron-job.org (gratis), una tarea cada 10 minutos que haga
-   `POST https://entrenadoresconidentidad.com.ar/tareas/recordatorios` con la cabecera
+   `POST https://enid.com.ar/tareas/recordatorios` con la cabecera
    `Authorization: Bearer <CRON_TOKEN>` (el valor está en las variables de la web en Render).
 6. Panel → **«¿Lista para abrir?»** todo en verde, `flask probar-mail` desde la Shell de Render, y una
    compra real chica (después se devuelve desde Mercado Pago).

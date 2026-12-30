@@ -136,6 +136,9 @@ def _cookies_seguras():
 
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
+# Por defecto el token CSRF vence a la hora y quien dejaba abierta la ficha de un curso veía un error 400 al
+# querer pagar. Sin límite propio, el token sigue atado a la sesión: vale mientras dure ella.
+app.config["WTF_CSRF_TIME_LIMIT"] = None
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = _cookies_seguras()
 app.config["REMEMBER_COOKIE_SECURE"] = app.config["SESSION_COOKIE_SECURE"]

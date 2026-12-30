@@ -20,7 +20,7 @@ services:
     startCommand: flask db upgrade && flask programa cargar && gunicorn app:app --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 8 --timeout 60
     healthCheckPath: /salud
     domains:
-      - entrenadoresconidentidad.com.ar
+      - enid.com.ar   # Render suma www.enid.com.ar solo y lo redirige
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
