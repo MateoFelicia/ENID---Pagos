@@ -17,7 +17,8 @@ services:
     plan: 0.5c-512mb        # US$7 por mes, siempre prendida
     region: virginia
     buildCommand: pip install -r requirements.txt
-    startCommand: flask db upgrade && flask programa cargar && gunicorn app:app --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 8 --timeout 60
+    # gunicorn_produccion.py enciende los recordatorios de clase (cada 10 minutos, sin cron aparte)
+    startCommand: flask db upgrade && flask programa cargar && gunicorn app:app --config gunicorn_produccion.py --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 8 --timeout 60
     healthCheckPath: /salud
     domains:
       - enid.com.ar   # Render suma www.enid.com.ar solo y lo redirige

@@ -21,6 +21,7 @@ from flask import (
 )
 from flask_login import current_user, login_required
 
+import recordatorios
 from avisos import enviar_recordatorios
 from db import db
 from emailer import (
@@ -332,9 +333,15 @@ def revisar_configuracion():
             agregar("aviso", "MAIL_DEFAULT_SENDER sigue con el valor de ejemplo.")
         else:
             agregar("ok", f"Mails configurados ({app.config.get('MAIL_SERVER')}).")
-    agregar("ok" if os.getenv("CRON_TOKEN") else "aviso",
-            "CRON_TOKEN definido: podés disparar los recordatorios por HTTP." if os.getenv("CRON_TOKEN")
-            else "Sin CRON_TOKEN: programá `flask enviar-recordatorios` cada 10 min (cron/servicio del hosting).")
+    if recordatorios.estado["activo"]:
+        ultima = recordatorios.estado["ultima"]
+        agregar("ok" if ultima else "aviso",
+                f"Recordatorios de clase automáticos. Última revisión: {ultima:%d/%m/%Y %H:%M}." if ultima
+                else "Recordatorios de clase automáticos: todavía no hicieron la primera revisión (tarda medio minuto).")
+    elif os.getenv("CRON_TOKEN"):
+        agregar("ok", "CRON_TOKEN definido: podés disparar los recordatorios por HTTP.")
+    else:
+        agregar("aviso", "Sin CRON_TOKEN: programá `flask enviar-recordatorios` cada 10 min (cron/servicio del hosting).")
 
     try:
         sitio = ajustes_sitio()

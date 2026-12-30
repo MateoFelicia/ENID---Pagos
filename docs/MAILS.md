@@ -62,6 +62,7 @@ Muestra el servidor y el usuario que usa y, si algo falla (clave, puerto, remite
 `flask enviar-recordatorios` busca las clases en vivo de las próximas 24 horas y avisa a los alumnos con acceso que no se dieron de baja: una vez entre 24 y 12 horas antes y otra en la última hora. Cada aviso queda registrado, así que **se puede ejecutar cada 10 minutos sin duplicar nada**.
 
 - `flask enviar-recordatorios --dry-run` muestra a quién le llegaría, sin enviar.
+- **Render en producción:** ya viene incluido: la web los revisa sola (`recordatorios.py`).
 - **Docker Compose:** ya viene incluido (servicio `recordatorios`).
 - **Servidor sin Docker:** `crontab -e` → `*/10 * * * * cd /ruta/enid && venv/bin/flask enviar-recordatorios`.
 - **Hosting sin cron:** definí `CRON_TOKEN` y llamá cada 10 minutos desde un servicio de cron externo: `POST https://tu-dominio/tareas/recordatorios` con la cabecera `Authorization: Bearer <CRON_TOKEN>`.

@@ -9,7 +9,7 @@
 | Dominio `enid.com.ar` | NIC Argentina | $ 8.500 por año |
 | Envío de mails | Resend, desde `avisos@enid.com.ar` | gratis (100 por día) |
 | Casilla para leer y responder | Gmail de ENID | gratis |
-| Recordatorios de clase | cron-job.org | gratis |
+| Recordatorios de clase | incluidos en la web | gratis |
 
 Total: unos **US$ 13,30 por mes + $ 8.500 por año**. Ojo: si no se aclara el disco, Render le pone
 15 GB a la base (US$ 4,50 más por mes); `render-produccion.yaml` ya lo deja en 1 GB.
@@ -41,9 +41,8 @@ Ninguno de estos datos se manda por chat: se pegan directo en Render.
    y de `www` a `enid.onrender.com`, en modo «DNS only». En NIC se delega a los dos servidores que da Cloudflare. La
    dirección de la web es `PUBLIC_URL`, en `render-produccion.yaml` (Render pisa lo que se escriba a mano), y el webhook
    de Mercado Pago es `https://enid.com.ar/webhooks/mercadopago`. `enid.onrender.com` sigue abriendo la misma web.
-5. **Recordatorios de clase:** en cron-job.org (gratis), una tarea cada 10 minutos que haga
-   `POST https://enid.com.ar/tareas/recordatorios` con la cabecera
-   `Authorization: Bearer <CRON_TOKEN>` (el valor está en las variables de la web en Render).
+5. **Recordatorios de clase:** no hay que programar nada. La web revisa sola cada 10 minutos
+   (`recordatorios.py`) y la hora de la última revisión se ve en «¿Lista para abrir?».
 6. Panel → **«¿Lista para abrir?»** todo en verde, `flask probar-mail` desde la Shell de Render, y una
    compra real chica (después se devuelve desde Mercado Pago).
 
