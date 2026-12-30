@@ -38,9 +38,9 @@ Ninguno de estos datos se manda por chat: se pegan directo en Render.
 3. Al arrancar, la web crea las tablas, carga el programa 2027 (`flask programa cargar`: módulos,
    temario, fechas, packs con libro y datos legales) y el administrador. Se puede repetir sin miedo.
 4. **Dominio:** NIC solo delega. Los registros se cargan en un DNS gratuito como Cloudflare: CNAME de `@`
-   y de `www` a `enid.onrender.com`, en modo «DNS only». En NIC se delega a los dos servidores que da Cloudflare. Mientras el
-   dominio no ande, `PUBLIC_URL` es la dirección `onrender.com`. Cuando ande, se cambia en `render-produccion.yaml`
-   (Render pisa lo que se escriba a mano) y se actualiza la URL del webhook en Mercado Pago.
+   y de `www` a `enid.onrender.com`, en modo «DNS only». En NIC se delega a los dos servidores que da Cloudflare. La
+   dirección de la web es `PUBLIC_URL`, en `render-produccion.yaml` (Render pisa lo que se escriba a mano), y el webhook
+   de Mercado Pago es `https://enid.com.ar/webhooks/mercadopago`. `enid.onrender.com` sigue abriendo la misma web.
 5. **Recordatorios de clase:** en cron-job.org (gratis), una tarea cada 10 minutos que haga
    `POST https://enid.com.ar/tareas/recordatorios` con la cabecera
    `Authorization: Bearer <CRON_TOKEN>` (el valor está en las variables de la web en Render).
