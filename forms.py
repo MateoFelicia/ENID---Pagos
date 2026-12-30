@@ -152,16 +152,27 @@ _solo_imagenes = FileAllowed(IMAGENES_PERMITIDAS, "Subí una imagen JPG, PNG, WE
 class TestimonioForm(FlaskForm):
     nombre = StringField("Nombre", validators=[DataRequired(), Length(max=120)])
     detalle = StringField(
-        "Detalle (opcional)",
+        "Dónde trabaja (opcional)",
         validators=[Optional(), Length(max=160)],
-        description="Por ejemplo: «Alumno de ENID · Córdoba» o «Mamá de Tomás, 12 años»."
+        description="Club, categoría o ciudad. Se ve debajo del nombre."
     )
-    texto = TextAreaField("Testimonio", validators=[DataRequired(), Length(max=800)])
+    texto = TextAreaField("Testimonio", validators=[DataRequired(), Length(max=800)],
+                          description="Con sus palabras. Hasta 800 caracteres; si es más largo, elegí la mejor parte.")
     foto = FileField("Foto (opcional)", validators=[Optional(), _solo_imagenes])
     quitar_foto = BooleanField("Quitar la foto actual")
+    video_url = StringField(
+        "Link del video (opcional)",
+        validators=[Optional(), Length(max=300), url_http],
+        description="YouTube, Vimeo o Google Drive se ven dentro de la web; otros links se abren aparte."
+    )
     orden = IntegerField("Orden", validators=[Optional(), NumberRange(min=0, max=9999)])
-    visible = BooleanField("Visible en la web", default=True)
+    permiso = BooleanField("La persona me dio permiso para publicar su nombre, su texto y su foto o video")
+    visible = BooleanField("Publicar en la web")
     enviar = SubmitField("Guardar testimonio")
+
+    def validate_visible(self, field):
+        if field.data and not self.permiso.data:
+            raise ValidationError("Para publicarlo, marcá primero que la persona te dio permiso.")
 
 
 class PreguntaForm(FlaskForm):

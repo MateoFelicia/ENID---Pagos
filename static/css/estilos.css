@@ -382,6 +382,17 @@ body {
     white-space: pre-line;
 }
 
+.testimonio-video {
+    margin: 0 0 1.5rem;
+}
+
+.testimonio-video summary,
+.testimonio-video a {
+    color: var(--rojo);
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .testimonio-autor {
     display: flex;
     align-items: center;

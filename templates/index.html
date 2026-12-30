@@ -369,6 +369,22 @@
                 <div class="col-md-6 col-lg-4 d-flex">
                     <figure class="tarjeta-testimonio mb-0 w-100">
                         <blockquote>“{{ t.texto }}”</blockquote>
+                        {% if t.video_url %}
+                        {% set embed = t.video_url | video_embed %}
+                        {% if embed %}
+                        {# Cerrado, el video no se descarga: la portada no se pone lenta #}
+                        <details class="testimonio-video">
+                            <summary>Ver el video</summary>
+                            <div class="ratio ratio-16x9 mt-2">
+                                <iframe src="{{ embed }}" title="Testimonio de {{ t.nombre }}" loading="lazy"
+                                    allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+                                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                            </div>
+                        </details>
+                        {% else %}
+                        <p class="testimonio-video"><a href="{{ t.video_url }}" target="_blank" rel="noopener noreferrer">Ver el video</a></p>
+                        {% endif %}
+                        {% endif %}
                         <figcaption class="testimonio-autor">
                             {% if t.imagen_id %}
                             <img class="testimonio-foto" src="{{ url_for('sitio.media', imagen_id=t.imagen_id) }}"

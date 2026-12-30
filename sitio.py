@@ -113,7 +113,8 @@ def inyectar_sitio():
 def contenido_portada():
     """Testimonios, galería y preguntas visibles para la página de inicio."""
     testimonios = db.session.execute(
-        db.select(Testimonio).where(Testimonio.visible.is_(True)).order_by(Testimonio.orden, Testimonio.id)
+        db.select(Testimonio).where(Testimonio.visible.is_(True), Testimonio.permiso.is_(True))
+        .order_by(Testimonio.orden, Testimonio.id)
     ).scalars().all()
     fotos = db.session.execute(
         db.select(Foto).where(Foto.visible.is_(True)).order_by(Foto.orden, Foto.id)
@@ -371,6 +372,8 @@ def _guardar_testimonio(testimonio, form):
     testimonio.nombre = form.nombre.data.strip()
     testimonio.detalle = (form.detalle.data or "").strip() or None
     testimonio.texto = form.texto.data.strip()
+    testimonio.video_url = (form.video_url.data or "").strip() or None
+    testimonio.permiso = form.permiso.data
     testimonio.visible = form.visible.data
     testimonio.orden = form.orden.data if form.orden.data is not None else (testimonio.orden or _siguiente_orden(Testimonio))
     anterior = testimonio.imagen_id

@@ -99,7 +99,34 @@ def test_solo_el_admin_sube_fotos(cliente, cliente_alumno):
 # ------------------------------------------------------------------ testimonios
 
 DATOS_TESTIMONIO = {"nombre": "Laura Pérez", "detalle": "Mamá de Tomás", "texto": "Mi hijo mejoró muchísimo.",
-                    "orden": "1", "visible": "y"}
+                    "orden": "1", "permiso": "y", "visible": "y"}
+
+
+def test_testimonio_sin_permiso_no_se_publica(cliente_admin, cliente):
+    sin_permiso = {k: v for k, v in DATOS_TESTIMONIO.items() if k != "permiso"}
+    r = cliente_admin.post("/admin/sitio/testimonios/nuevo", data=sin_permiso, content_type="multipart/form-data")
+    assert "marcá primero que la persona te dio permiso" in r.get_data(as_text=True) and contar(Testimonio) == 0
+    borrador = {k: v for k, v in sin_permiso.items() if k != "visible"}  # se puede guardar sin publicar
+    cliente_admin.post("/admin/sitio/testimonios/nuevo", data=borrador, content_type="multipart/form-data")
+    assert contar(Testimonio) == 1 and 'id="testimonios"' not in cliente.get("/").get_data(as_text=True)
+    assert "falta el permiso" in cliente_admin.get("/admin/sitio/testimonios").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("video, esperado", [
+    ("https://youtu.be/dQw4w9WgXcQ", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"),
+    ("https://www.instagram.com/reel/abc/", 'href="https://www.instagram.com/reel/abc/"'),
+])
+def test_testimonio_con_video(cliente_admin, cliente, video, esperado):
+    cliente_admin.post("/admin/sitio/testimonios/nuevo", data={**DATOS_TESTIMONIO, "video_url": video},
+                       content_type="multipart/form-data")
+    html = cliente.get("/").get_data(as_text=True)
+    assert "Ver el video" in html and esperado in html
+
+
+def test_testimonio_rechaza_links_que_no_son_web(cliente_admin):
+    cliente_admin.post("/admin/sitio/testimonios/nuevo", data={**DATOS_TESTIMONIO, "video_url": "javascript:alert(1)"},
+                       content_type="multipart/form-data")
+    assert contar(Testimonio) == 0
 
 
 def test_testimonio_aparece_en_la_portada_y_se_puede_ocultar(cliente_admin, cliente):

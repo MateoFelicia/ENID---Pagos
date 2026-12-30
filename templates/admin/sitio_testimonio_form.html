@@ -17,7 +17,9 @@
                 {{ campo(form.quitar_foto) }}
                 {% endif %}
                 {{ campo(form.foto, accept="image/*") }}
+                {{ campo(form.video_url) }}
                 {{ campo(form.orden) }}
+                {{ campo(form.permiso) }}
                 {{ campo(form.visible) }}
                 <div class="d-flex gap-2">
                     {{ form.enviar(class="btn btn-danger") }}
