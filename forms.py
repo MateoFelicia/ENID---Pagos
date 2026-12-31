@@ -156,8 +156,8 @@ class TestimonioForm(FlaskForm):
         validators=[Optional(), Length(max=160)],
         description="Club, categoría o ciudad. Se ve debajo del nombre."
     )
-    texto = TextAreaField("Testimonio", validators=[DataRequired(), Length(max=800)],
-                          description="Con sus palabras. Hasta 800 caracteres; si es más largo, elegí la mejor parte.")
+    texto = TextAreaField("Testimonio", validators=[DataRequired(), Length(max=1200)],
+                          description="Con sus palabras. Hasta 1200 caracteres; si es más largo, elegí la mejor parte.")
     foto = FileField("Foto (opcional)", validators=[Optional(), _solo_imagenes])
     quitar_foto = BooleanField("Quitar la foto actual")
     video_url = StringField(

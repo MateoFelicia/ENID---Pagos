@@ -612,7 +612,7 @@ class Testimonio(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(120), nullable=False)
     detalle = db.Column(db.String(160))
-    texto = db.Column(db.String(800), nullable=False)
+    texto = db.Column(db.String(1200), nullable=False)
     imagen_id = db.Column(db.Integer, db.ForeignKey("imagenes.id"), nullable=True)
     video_url = db.Column(db.String(300))
     # La persona autorizó publicar su nombre, texto, foto y video. Sin esto no sale en la portada.
