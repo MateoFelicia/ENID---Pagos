@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_testimonio.html" import autor_testimonio %}
+{% block title %}Testimonios | ENID{% endblock %}
+{% block descripcion %}Lo que cuentan los entrenadores que ya hicieron los cursos de ENID, con sus palabras.{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <p class="seccion-etiqueta">{{ textos.testimonios.etiqueta }}</p>
+    <h1 class="titulo-seccion">{{ textos.testimonios.titulo }}</h1>
+
+    <div class="testimonios-completos mt-5">
+        {% for t in testimonios %}
+        <figure class="tarjeta-testimonio" id="testimonio-{{ t.id }}">
+            <blockquote>“{{ t.texto }}”</blockquote>
+            {% if t.video_url %}
+            {% set embed = t.video_url | video_embed %}
+            {% if embed %}
+            {# Cerrado, el video no se descarga: la página no se pone lenta #}
+            <details class="testimonio-video">
+                <summary>Ver el video</summary>
+                <div class="ratio ratio-16x9 mt-2">
+                    <iframe src="{{ embed }}" title="Testimonio de {{ t.nombre }}" loading="lazy"
+                        allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+                        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+            </details>
+            {% else %}
+            <p class="testimonio-video"><a href="{{ t.video_url }}" target="_blank" rel="noopener noreferrer">Ver el video</a></p>
+            {% endif %}
+            {% endif %}
+            <figcaption>{{ autor_testimonio(t) }}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+
+    <p class="mt-5 mb-0"><a class="btn btn-danger btn-lg" href="{{ url_for('inicio') }}#precio">Ver los cursos</a></p>
+</section>
+{% endblock %}

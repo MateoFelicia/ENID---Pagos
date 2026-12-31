@@ -119,7 +119,8 @@ def test_testimonio_sin_permiso_no_se_publica(cliente_admin, cliente):
 def test_testimonio_con_video(cliente_admin, cliente, video, esperado):
     cliente_admin.post("/admin/sitio/testimonios/nuevo", data={**DATOS_TESTIMONIO, "video_url": video},
                        content_type="multipart/form-data")
-    html = cliente.get("/").get_data(as_text=True)
+    assert "Ver el video" in cliente.get("/").get_data(as_text=True)  # la portada lleva a la página completa
+    html = cliente.get("/testimonios").get_data(as_text=True)
     assert "Ver el video" in html and esperado in html
 
 
@@ -158,6 +159,44 @@ def test_testimonio_con_html_se_muestra_escapado(cliente_admin, cliente):
                        data={**DATOS_TESTIMONIO, "texto": "<script>alert('xss')</script>", "nombre": "<b>Hack</b>"})
     html = cliente.get("/").get_data(as_text=True)
     assert "<script>alert('xss')" not in html and "&lt;script&gt;" in html and "<b>Hack</b>" not in html
+
+
+LARGO = ("Aprendí a mirar el juego de otra manera. " * 9).strip() + "\n\nEl final solo está completo."
+
+
+def test_portada_rota_fragmentos_y_la_pagina_muestra_todo(cliente_admin, cliente):
+    for nombre in ("Ana", "Beto"):
+        cliente_admin.post("/admin/sitio/testimonios/nuevo", content_type="multipart/form-data",
+                           data={**DATOS_TESTIMONIO, "nombre": nombre, "texto": LARGO})
+    portada = cliente.get("/").get_data(as_text=True)
+    assert "Aprendí a mirar" in portada and "El final solo está completo." not in portada
+    assert "Leer completo" in portada and "js/testimonios.js" in portada
+    completa = cliente.get("/testimonios").get_data(as_text=True)
+    assert completa.count("El final solo está completo.") == 2
+    assert "/testimonios" in cliente.get("/sitemap.xml").get_data(as_text=True)
+
+
+def test_un_solo_testimonio_no_rota(cliente_admin, cliente):
+    cliente_admin.post("/admin/sitio/testimonios/nuevo", data=DATOS_TESTIMONIO, content_type="multipart/form-data")
+    html = cliente.get("/").get_data(as_text=True)
+    assert "js/testimonios.js" not in html and "Leer completo" not in html
+
+
+def test_frase_de_portada_tiene_que_ser_textual(cliente_admin, cliente):
+    def crear(frase):
+        cliente_admin.post("/admin/sitio/testimonios/nuevo", content_type="multipart/form-data",
+                           data={**DATOS_TESTIMONIO, "texto": LARGO, "destacado": frase})
+    crear("El mejor curso del mundo.")
+    assert contar(Testimonio) == 0
+    crear("manera. El final solo está completo.")  # el salto de línea del original no molesta
+    assert "“manera. El final solo está completo.”" in cliente.get("/").get_data(as_text=True)
+
+
+def test_pagina_de_testimonios_vacia_o_con_borradores(cliente_admin, cliente):
+    borrador = {k: v for k, v in DATOS_TESTIMONIO.items() if k not in ("permiso", "visible")}
+    cliente_admin.post("/admin/sitio/testimonios/nuevo", data=borrador, content_type="multipart/form-data")
+    assert cliente.get("/testimonios").status_code == 302
+    assert "/testimonios" not in cliente.get("/").get_data(as_text=True)
 
 
 # ------------------------------------------------------------------ preguntas frecuentes

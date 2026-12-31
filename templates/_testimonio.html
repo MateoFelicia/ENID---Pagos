@@ -1,0 +1,14 @@
+{# Foto (o inicial), nombre y lugar de trabajo de quien da el testimonio. #}
+{% macro autor_testimonio(t) %}
+<span class="testimonio-autor">
+    {% if t.imagen_id %}
+    <img class="testimonio-foto" src="{{ url_for('sitio.media', imagen_id=t.imagen_id) }}" alt="" width="64" height="64" loading="lazy">
+    {% else %}
+    <span class="testimonio-inicial" aria-hidden="true">{{ t.nombre[:1] | upper }}</span>
+    {% endif %}
+    <span>
+        <strong class="d-block">{{ t.nombre }}</strong>
+        {% if t.detalle %}<small class="text-secondary">{{ t.detalle }}</small>{% endif %}
+    </span>
+</span>
+{% endmacro %}

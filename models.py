@@ -613,6 +613,8 @@ class Testimonio(db.Model):
     nombre = db.Column(db.String(120), nullable=False)
     detalle = db.Column(db.String(160))
     texto = db.Column(db.String(1200), nullable=False)
+    # Parte textual de `texto` que rota en la portada; vacío = se elige sola (ver fragmento)
+    destacado = db.Column(db.String(300))
     imagen_id = db.Column(db.Integer, db.ForeignKey("imagenes.id"), nullable=True)
     video_url = db.Column(db.String(300))
     # La persona autorizó publicar su nombre, texto, foto y video. Sin esto no sale en la portada.
@@ -621,6 +623,31 @@ class Testimonio(db.Model):
     visible = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
 
     imagen = db.relationship("Imagen")
+
+    LARGO_FRAGMENTO = 280
+
+    @property
+    def fragmento(self):
+        """Lo que se lee en la portada: la frase elegida, o las primeras oraciones que entren.
+
+        Siempre son palabras de la persona, en su orden: se recorta, nunca se resume.
+        """
+        if self.destacado:
+            return self.destacado
+        texto = " ".join(self.texto.split())
+        if len(texto) <= self.LARGO_FRAGMENTO:
+            return texto
+        fragmento = ""
+        for oracion in re.split(r"(?<=[.!?…])\s+", texto):
+            if len(fragmento) + len(oracion) + 1 > self.LARGO_FRAGMENTO:
+                break
+            fragmento = f"{fragmento} {oracion}".strip()
+        return fragmento or texto[:self.LARGO_FRAGMENTO].rsplit(" ", 1)[0] + "…"
+
+    @property
+    def recortado(self):
+        """True si en la portada falta parte del texto (y hace falta «Leer completo»)."""
+        return self.fragmento != " ".join(self.texto.split())
 
 
 class PreguntaFrecuente(db.Model):

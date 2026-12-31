@@ -107,15 +107,21 @@ def inyectar_sitio():
         "instagram_usuario": ig,
         "contacto_email": contacto_email(),
         "anio_actual": ahora_argentina().year,
+        "hay_testimonios": lambda: bool(testimonios_publicados()),
     }
+
+
+def testimonios_publicados():
+    """Los que se pueden mostrar: publicados y con permiso de la persona."""
+    return db.session.execute(
+        db.select(Testimonio).where(Testimonio.visible.is_(True), Testimonio.permiso.is_(True))
+        .order_by(Testimonio.orden, Testimonio.id)
+    ).scalars().all()
 
 
 def contenido_portada():
     """Testimonios, galería y preguntas visibles para la página de inicio."""
-    testimonios = db.session.execute(
-        db.select(Testimonio).where(Testimonio.visible.is_(True), Testimonio.permiso.is_(True))
-        .order_by(Testimonio.orden, Testimonio.id)
-    ).scalars().all()
+    testimonios = testimonios_publicados()
     fotos = db.session.execute(
         db.select(Foto).where(Foto.visible.is_(True)).order_by(Foto.orden, Foto.id)
     ).scalars().all()
@@ -355,6 +361,15 @@ def eliminar_foto(foto_id):
     return redirect(url_for("sitio.admin_fotos"))
 
 
+@bp.route("/testimonios")
+def testimonios():
+    """Los testimonios completos; en la portada rota un fragmento de cada uno."""
+    lista = testimonios_publicados()
+    if not lista:
+        return redirect(url_for("inicio"))
+    return render_template("testimonios.html", testimonios=lista, textos=textos_portada())
+
+
 # ---------------------------------------------------------------------------
 # Administración: testimonios
 # ---------------------------------------------------------------------------
@@ -372,6 +387,7 @@ def _guardar_testimonio(testimonio, form):
     testimonio.nombre = form.nombre.data.strip()
     testimonio.detalle = (form.detalle.data or "").strip() or None
     testimonio.texto = form.texto.data.strip()
+    testimonio.destacado = " ".join((form.destacado.data or "").split()) or None
     testimonio.video_url = (form.video_url.data or "").strip() or None
     testimonio.permiso = form.permiso.data
     testimonio.visible = form.visible.data
@@ -618,6 +634,8 @@ def sitemap():
     """Las páginas públicas, para que Google las encuentre (se informa en robots.txt)."""
     paginas = [url_externa(e) for e in ("inicio", "profes.listado", "noticias.listado", "recursos.podcasts",
                                          "recursos.biblioteca", "sitio.terminos", "sitio.privacidad")]
+    if testimonios_publicados():
+        paginas.append(url_externa("sitio.testimonios"))
     noticias = db.session.execute(
         db.select(Noticia).where(Noticia.publicada.is_(True)).order_by(Noticia.publicada_en.desc())
     ).scalars().all()

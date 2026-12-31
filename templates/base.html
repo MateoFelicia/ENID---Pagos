@@ -177,6 +177,7 @@
                         <li><a href="{{ url_for('recursos.podcasts') }}">Podcasts gratis</a></li>
                         <li><a href="{{ url_for('recursos.biblioteca') }}">Biblioteca</a></li>
                         <li><a href="{{ url_for('profes.listado') }}">Profes</a></li>
+                        {% if hay_testimonios() %}<li><a href="{{ url_for('sitio.testimonios') }}">Testimonios</a></li>{% endif %}
                         <li><a href="{{ url_for('inicio') }}#preguntas">Preguntas frecuentes</a></li>
                         {% if current_user.is_authenticated %}
                         <li><a href="{{ url_for('mis_inscripciones') }}">Mis cursos</a></li>

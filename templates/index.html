@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_testimonio.html" import autor_testimonio %}
 {% from "_newsletter.html" import form_newsletter with context %}
 
 {% macro tarjeta_curso(curso) %}
@@ -192,7 +193,7 @@
     {% if sitio.entrenador_nombre or sitio.entrenador_bio %}
     <section class="py-5 {{ 'borde-superior' if ultimo_episodio else '' }}" id="entrenador">
         <div class="container py-lg-5">
-            <div class="row align-items-center g-5">
+            <div class="row align-items-center gy-5 gx-lg-5">
                 {% if sitio.entrenador_imagen_id %}
                 <div class="col-lg-5">
                     <div class="entrenador-foto">
@@ -364,43 +365,36 @@
             <p class="seccion-etiqueta">{{ textos.testimonios.etiqueta }}</p>
             <h2 class="titulo-seccion">{{ textos.testimonios.titulo }}</h2>
 
-            <div class="row g-4 mt-3">
-                {% for t in testimonios %}
-                <div class="col-md-6 col-lg-4 d-flex">
-                    <figure class="tarjeta-testimonio mb-0 w-100">
-                        <blockquote>“{{ t.texto }}”</blockquote>
-                        {% if t.video_url %}
-                        {% set embed = t.video_url | video_embed %}
-                        {% if embed %}
-                        {# Cerrado, el video no se descarga: la portada no se pone lenta #}
-                        <details class="testimonio-video">
-                            <summary>Ver el video</summary>
-                            <div class="ratio ratio-16x9 mt-2">
-                                <iframe src="{{ embed }}" title="Testimonio de {{ t.nombre }}" loading="lazy"
-                                    allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-                                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                            </div>
-                        </details>
-                        {% else %}
-                        <p class="testimonio-video"><a href="{{ t.video_url }}" target="_blank" rel="noopener noreferrer">Ver el video</a></p>
-                        {% endif %}
-                        {% endif %}
-                        <figcaption class="testimonio-autor">
-                            {% if t.imagen_id %}
-                            <img class="testimonio-foto" src="{{ url_for('sitio.media', imagen_id=t.imagen_id) }}"
-                                alt="" width="52" height="52" loading="lazy">
-                            {% else %}
-                            <span class="testimonio-inicial" aria-hidden="true">{{ t.nombre[:1] | upper }}</span>
+            {# Sin JavaScript se ven todas, una debajo de la otra. testimonios.js las hace rotar. #}
+            <div class="resenas" id="resenas" role="group" aria-roledescription="carrusel" aria-label="Testimonios">
+                <div class="resenas-pista">
+                    {% for t in testimonios %}
+                    <figure class="resena" role="group" aria-label="{{ loop.index }} de {{ testimonios | length }}">
+                        <blockquote>“{{ t.fragmento }}”</blockquote>
+                        <figcaption>
+                            {{ autor_testimonio(t) }}
+                            {% if t.recortado or t.video_url %}
+                            <a class="resena-mas" href="{{ url_for('sitio.testimonios') }}#testimonio-{{ t.id }}"
+                                aria-label="{{ 'Leer completo' if t.recortado else 'Ver el video' }}: {{ t.nombre }}">{{ 'Leer completo' if t.recortado else 'Ver el video' }}</a>
                             {% endif %}
-                            <span>
-                                <strong class="d-block">{{ t.nombre }}</strong>
-                                {% if t.detalle %}<small class="text-secondary">{{ t.detalle }}</small>{% endif %}
-                            </span>
                         </figcaption>
                     </figure>
+                    {% endfor %}
                 </div>
-                {% endfor %}
+                {% if testimonios | length > 1 %}
+                <div class="resenas-controles" hidden>
+                    <button type="button" data-resena="anterior" aria-label="Testimonio anterior">‹</button>
+                    <div class="resenas-puntos">
+                        {% for t in testimonios %}
+                        <button type="button" data-ir="{{ loop.index0 }}" aria-label="Ver el testimonio de {{ t.nombre }}"></button>
+                        {% endfor %}
+                    </div>
+                    <button type="button" data-resena="siguiente" aria-label="Testimonio siguiente">›</button>
+                    <button type="button" data-resena="pausa" class="resenas-pausa">Pausar</button>
+                </div>
+                {% endif %}
             </div>
+            <p class="mt-4 mb-0"><a class="btn btn-outline-dark" href="{{ url_for('sitio.testimonios') }}">Ver todos los testimonios</a></p>
         </div>
     </section>
     {% endif %}
@@ -530,4 +524,8 @@
         </div>
     </section>
 </main>
+{% endblock %}
+
+{% block scripts %}
+{% if testimonios | length > 1 %}<script src="{{ url_for('static', filename='js/testimonios.js') }}"></script>{% endif %}
 {% endblock %}

@@ -158,6 +158,10 @@ class TestimonioForm(FlaskForm):
     )
     texto = TextAreaField("Testimonio", validators=[DataRequired(), Length(max=1200)],
                           description="Con sus palabras. Hasta 1200 caracteres; si es más largo, elegí la mejor parte.")
+    destacado = TextAreaField(
+        "Frase para la portada (opcional)", validators=[Optional(), Length(max=300)],
+        description="Copiá la mejor parte del testimonio, tal cual está. Si lo dejás vacío, salen las primeras oraciones."
+    )
     foto = FileField("Foto (opcional)", validators=[Optional(), _solo_imagenes])
     quitar_foto = BooleanField("Quitar la foto actual")
     video_url = StringField(
@@ -169,6 +173,11 @@ class TestimonioForm(FlaskForm):
     permiso = BooleanField("La persona me dio permiso para publicar su nombre, su texto y su foto o video")
     visible = BooleanField("Publicar en la web")
     enviar = SubmitField("Guardar testimonio")
+
+    def validate_destacado(self, field):
+        # Entre comillas y con nombre y foto: tiene que ser algo que la persona escribió de verdad
+        if " ".join(field.data.split()) not in " ".join((self.texto.data or "").split()):
+            raise ValidationError("Tiene que ser una parte del testimonio, copiada tal cual.")
 
     def validate_visible(self, field):
         if field.data and not self.permiso.data:

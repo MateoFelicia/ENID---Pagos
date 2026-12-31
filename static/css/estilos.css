@@ -402,8 +402,8 @@ body {
 .testimonio-foto,
 .testimonio-inicial {
     flex: none;
-    width: 3.2rem;
-    height: 3.2rem;
+    width: 4rem;
+    height: 4rem;
     border-radius: 50%;
 }
 
@@ -1297,3 +1297,138 @@ body {
 .cartel-demo a { color: #1a1400; font-weight: 700; }
 .con-portada .cartel-demo ~ .navbar-escuela { position: relative; background: var(--negro); border-bottom: 3px solid var(--rojo); }
 .con-portada .cartel-demo ~ .contenido-principal .portada { padding-top: 3.5rem; min-height: 0; }
+
+/* ---------- Testimonios: reseñas rotativas (portada) y página completa ---------- */
+.resenas {
+    margin-top: 2rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid #e8e8e8;
+    border-left: 5px solid var(--rojo);
+    background: white;
+}
+
+.resenas-pista {
+    display: grid;
+    gap: 2.5rem;
+}
+
+.resena {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin: 0;
+}
+
+.resena blockquote {
+    max-width: 52rem;
+    margin: 0;
+    color: #222;
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    line-height: 1.6;
+}
+
+.resena figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
+.resena-mas {
+    padding: 0.5rem 0;
+    color: var(--rojo);
+    font-weight: 600;
+}
+
+/* Todas en la misma celda: la caja mide lo que la más larga y la página no salta al rotar */
+.resenas.rota .resena {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+.resenas.rota .resena.visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+.resenas-controles:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 1.5rem;
+}
+
+.resenas-controles button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 0;
+    color: var(--negro);
+    background: none;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.resenas-controles button:hover {
+    color: var(--rojo);
+}
+
+.resenas-controles button:focus-visible {
+    outline: 3px solid var(--rojo);
+    outline-offset: 2px;
+}
+
+.resenas-puntos {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.resenas-controles [data-ir] {
+    display: grid;
+    place-items: center;
+    min-width: 1.75rem;
+}
+
+.resenas-controles [data-ir]::before {
+    content: "";
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: #8a8a8a;
+}
+
+.resenas-controles [data-ir][aria-current="true"]::before {
+    background: var(--rojo);
+    transform: scale(1.35);
+}
+
+.resenas-controles .resenas-pausa {
+    margin-left: auto;
+    font-size: 0.95rem;
+    text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resenas.rota .resena {
+        transition: none;
+    }
+}
+
+.testimonios-completos {
+    columns: 2 24rem;
+    column-gap: 1.5rem;
+}
+
+.testimonios-completos .tarjeta-testimonio {
+    height: auto;
+    margin: 0 0 1.5rem;
+    break-inside: avoid;
+    scroll-margin-top: 1.5rem;
+}
+
+.testimonios-completos .tarjeta-testimonio:target {
+    border-color: var(--rojo);
+}
