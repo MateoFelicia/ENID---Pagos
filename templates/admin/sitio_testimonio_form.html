@@ -11,6 +11,7 @@
                 {{ campo(form.nombre) }}
                 {{ campo(form.detalle) }}
                 {{ campo(form.texto, rows="8") }}
+                {{ campo(form.titular) }}
                 {{ campo(form.destacado, rows="3") }}
                 {% if testimonio and testimonio.imagen_id %}
                 <img src="{{ url_for('sitio.media', imagen_id=testimonio.imagen_id) }}" alt="" width="80" height="80"
@@ -18,6 +19,7 @@
                 {{ campo(form.quitar_foto) }}
                 {% endif %}
                 {{ campo(form.foto, accept="image/*") }}
+                {{ campo(form.cara, accept="image/*") }}
                 {{ campo(form.video_url) }}
                 {{ campo(form.orden) }}
                 {{ campo(form.permiso) }}

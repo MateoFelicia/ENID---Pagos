@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "_testimonio.html" import autor_testimonio %}
 {% from "_newsletter.html" import form_newsletter with context %}
 
 {% macro tarjeta_curso(curso) %}
@@ -349,18 +348,19 @@
     </section>
     {% endif %}
 
-    <div class="corte corte-oscuro-claro" aria-hidden="true">
+    {% set libros_sueltos = libros_entrenador and not (sitio.entrenador_nombre or sitio.entrenador_bio) %}
+    <div class="corte corte-oscuro-claro{{ ' corte-a-gris' if testimonios and not libros_sueltos }}" aria-hidden="true">
         <svg viewBox="0 0 1440 84" preserveAspectRatio="none">
             <polygon points="0,84 1440,0 1440,84"></polygon>
         </svg>
     </div>
 
-    {% if libros_entrenador and not (sitio.entrenador_nombre or sitio.entrenador_bio) %}
+    {% if libros_sueltos %}
     {% include "_libros_entrenador.html" %}
     {% endif %}
 
     {% if testimonios %}
-    <section class="py-5" id="testimonios">
+    <section class="py-5 seccion-gris" id="testimonios">
         <div class="container py-lg-4">
             <p class="seccion-etiqueta">{{ textos.testimonios.etiqueta }}</p>
             <h2 class="titulo-seccion">{{ textos.testimonios.titulo }}</h2>
@@ -370,27 +370,54 @@
                 <div class="resenas-pista">
                     {% for t in testimonios %}
                     <figure class="resena" role="group" aria-label="{{ loop.index }} de {{ testimonios | length }}">
-                        <blockquote>“{{ t.fragmento }}”</blockquote>
-                        <figcaption>
-                            {{ autor_testimonio(t) }}
-                            {% if t.recortado or t.video_url %}
-                            <a class="resena-mas" href="{{ url_for('sitio.testimonios') }}#testimonio-{{ t.id }}"
-                                aria-label="{{ 'Leer completo' if t.recortado else 'Ver el video' }}: {{ t.nombre }}">{{ 'Leer completo' if t.recortado else 'Ver el video' }}</a>
+                        <div class="resena-foto">
+                            {% if t.imagen_id %}
+                            <img src="{{ url_for('sitio.media', imagen_id=t.imagen_id) }}" alt="{{ t.nombre }}"
+                                width="{{ t.imagen.ancho }}" height="{{ t.imagen.alto }}" loading="lazy" draggable="false">
+                            {% else %}
+                            <span aria-hidden="true">{{ t.nombre[:1] | upper }}</span>
                             {% endif %}
-                        </figcaption>
+                        </div>
+                        <div class="resena-texto">
+                            <svg class="resena-comilla" viewBox="0 0 46 34" aria-hidden="true"><path d="M0 34V19C0 8 6 1 18 0v7c-6 1-9 4-9 9h9v18zM27 34V19c0-11 6-18 18-19v7c-6 1-9 4-9 9h9v18z"/></svg>
+                            <blockquote>
+                                {% if t.titular %}<p class="resena-titular">{{ t.titular }}</p>{% endif %}
+                                <p class="resena-extracto{{ '' if t.titular else ' resena-sola' }}">{{ t.fragmento }}</p>
+                            </blockquote>
+                            <figcaption>
+                                <span>
+                                    <strong class="d-block">{{ t.nombre }}</strong>
+                                    {% if t.detalle %}<small class="text-secondary">{{ t.detalle }}</small>{% endif %}
+                                </span>
+                                {% if t.recortado or t.video_url %}
+                                <a class="resena-mas" href="{{ url_for('sitio.testimonios') }}#testimonio-{{ t.id }}"
+                                    aria-label="{{ 'Leer completo' if t.recortado else 'Ver el video' }}: {{ t.nombre }}">{{ 'Leer completo' if t.recortado else 'Ver el video' }}</a>
+                                {% endif %}
+                            </figcaption>
+                        </div>
                     </figure>
                     {% endfor %}
                 </div>
                 {% if testimonios | length > 1 %}
                 <div class="resenas-controles" hidden>
-                    <button type="button" data-resena="anterior" aria-label="Testimonio anterior">‹</button>
-                    <div class="resenas-puntos">
+                    <div class="resenas-gente">
                         {% for t in testimonios %}
-                        <button type="button" data-ir="{{ loop.index0 }}" aria-label="Ver el testimonio de {{ t.nombre }}"></button>
+                        <button type="button" data-ir="{{ loop.index0 }}" aria-label="Ver el testimonio de {{ t.nombre }}">
+                            <i></i>
+                            {% if t.imagen_id %}
+                            <img src="{{ url_for('sitio.media', imagen_id=t.cara_id or t.imagen_id) }}" alt="" width="48" height="48" loading="lazy">
+                            {% else %}
+                            <b aria-hidden="true">{{ t.nombre[:1] | upper }}</b>
+                            {% endif %}
+                            <span>{{ t.nombre }}</span>
+                        </button>
                         {% endfor %}
                     </div>
-                    <button type="button" data-resena="siguiente" aria-label="Testimonio siguiente">›</button>
-                    <button type="button" data-resena="pausa" class="resenas-pausa">Pausar</button>
+                    <div class="resenas-mando">
+                        <button type="button" data-resena="anterior" aria-label="Testimonio anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                        <button type="button" data-resena="siguiente" aria-label="Testimonio siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+                        <button type="button" data-resena="pausa" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+                    </div>
                 </div>
                 {% endif %}
             </div>
@@ -400,7 +427,7 @@
     {% endif %}
 
     {% if fotos %}
-    <section class="{{ 'seccion-gris' if testimonios else '' }} py-5" id="galeria">
+    <section class="py-5" id="galeria">
         <div class="container py-lg-4">
             <p class="seccion-etiqueta">{{ textos.galeria.etiqueta }}</p>
             <h2 class="titulo-seccion">{{ textos.galeria.titulo }}</h2>

@@ -615,14 +615,18 @@ class Testimonio(db.Model):
     texto = db.Column(db.String(1200), nullable=False)
     # Parte textual de `texto` que rota en la portada; vacío = se elige sola (ver fragmento)
     destacado = db.Column(db.String(300))
+    # Pocas palabras, también textuales, que en la portada se leen en grande
+    titular = db.Column(db.String(90))
     imagen_id = db.Column(db.Integer, db.ForeignKey("imagenes.id"), nullable=True)
+    # Recorte de la cara para el círculo chico; vacío = se usa la foto grande
+    cara_id = db.Column(db.Integer, db.ForeignKey("imagenes.id", name="fk_testimonios_cara_id"), nullable=True)
     video_url = db.Column(db.String(300))
     # La persona autorizó publicar su nombre, texto, foto y video. Sin esto no sale en la portada.
     permiso = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
     visible = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
 
-    imagen = db.relationship("Imagen")
+    imagen = db.relationship("Imagen", foreign_keys=[imagen_id])
 
     LARGO_FRAGMENTO = 280
 

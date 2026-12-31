@@ -189,7 +189,35 @@ def test_frase_de_portada_tiene_que_ser_textual(cliente_admin, cliente):
     crear("El mejor curso del mundo.")
     assert contar(Testimonio) == 0
     crear("manera. El final solo está completo.")  # el salto de línea del original no molesta
-    assert "“manera. El final solo está completo.”" in cliente.get("/").get_data(as_text=True)
+    assert ">manera. El final solo está completo.</p>" in cliente.get("/").get_data(as_text=True)
+
+
+def test_frase_grande_textual_y_foto_de_la_cara(cliente_admin, cliente):
+    def crear(**campos):
+        cliente_admin.post("/admin/sitio/testimonios/nuevo", content_type="multipart/form-data",
+                           data={**DATOS_TESTIMONIO, "texto": LARGO, **campos})
+    crear(titular="El mejor curso del mundo")
+    assert contar(Testimonio) == 0
+    crear(titular="Mirar el juego de otra manera", foto=archivo(imagen()), cara=archivo(imagen(300, 300)))
+    crear(nombre="Beto")
+    html = cliente.get("/").get_data(as_text=True)
+    assert '<p class="resena-titular">Mirar el juego de otra manera</p>' in html
+    with ctx():
+        t = db.session.query(Testimonio).first()
+        tid, foto, cara = t.id, t.imagen_id, t.cara_id
+    assert html.count(f'"/media/{foto}"') == 1 and html.count(f'"/media/{cara}"') == 1
+
+    # Editar sin tocar las fotos las conserva; una foto nueva descarta el recorte viejo
+    editar = f"/admin/sitio/testimonios/{tid}/editar"
+    cliente_admin.post(editar, data=DATOS_TESTIMONIO, content_type="multipart/form-data")
+    assert contar(Imagen) == 2
+    cliente_admin.post(editar, data={**DATOS_TESTIMONIO, "foto": archivo(imagen())}, content_type="multipart/form-data")
+    assert contar(Imagen) == 1
+    cliente_admin.post(editar, data={**DATOS_TESTIMONIO, "cara": archivo(imagen(300, 300))},
+                       content_type="multipart/form-data")
+    assert contar(Imagen) == 2
+    cliente_admin.post(f"/admin/sitio/testimonios/{tid}/eliminar")
+    assert contar(Imagen) == 0
 
 
 def test_pagina_de_testimonios_vacia_o_con_borradores(cliente_admin, cliente):

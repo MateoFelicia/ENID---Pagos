@@ -186,7 +186,9 @@ def _borrar_si_huerfana(imagen_id):
     imagen_id = int(imagen_id)
     usos = (
         db.session.query(Foto).filter_by(imagen_id=imagen_id).count()
-        + db.session.query(Testimonio).filter_by(imagen_id=imagen_id).count()
+        + db.session.query(Testimonio).filter(
+            db.or_(Testimonio.imagen_id == imagen_id, Testimonio.cara_id == imagen_id)
+        ).count()
         + db.session.query(Ajuste).filter(
             Ajuste.clave.in_(["entrenador_imagen_id", "portada_imagen_id"]),
             Ajuste.valor == str(imagen_id),
@@ -387,19 +389,24 @@ def _guardar_testimonio(testimonio, form):
     testimonio.nombre = form.nombre.data.strip()
     testimonio.detalle = (form.detalle.data or "").strip() or None
     testimonio.texto = form.texto.data.strip()
+    testimonio.titular = " ".join((form.titular.data or "").split()) or None
     testimonio.destacado = " ".join((form.destacado.data or "").split()) or None
     testimonio.video_url = (form.video_url.data or "").strip() or None
     testimonio.permiso = form.permiso.data
     testimonio.visible = form.visible.data
     testimonio.orden = form.orden.data if form.orden.data is not None else (testimonio.orden or _siguiente_orden(Testimonio))
-    anterior = testimonio.imagen_id
+    anteriores = (testimonio.imagen_id, testimonio.cara_id)
     if _hay_archivo(form.foto):
-        testimonio.imagen_id = _guardar_imagen(form.foto.data, max_lado=900).id
+        testimonio.imagen_id = _guardar_imagen(form.foto.data, max_lado=1200).id
+        testimonio.cara_id = None  # el recorte era de la foto vieja
     elif form.quitar_foto.data:
-        testimonio.imagen_id = None
-    if anterior and anterior != testimonio.imagen_id:
-        db.session.flush()
-        _borrar_si_huerfana(anterior)
+        testimonio.imagen_id = testimonio.cara_id = None
+    if _hay_archivo(form.cara):
+        testimonio.cara_id = _guardar_imagen(form.cara.data, max_lado=240).id
+    for anterior in anteriores:
+        if anterior and anterior not in (testimonio.imagen_id, testimonio.cara_id):
+            db.session.flush()
+            _borrar_si_huerfana(anterior)
 
 
 @bp.route("/admin/sitio/testimonios/nuevo", methods=["GET", "POST"])
@@ -451,10 +458,11 @@ def eliminar_testimonio(testimonio_id):
     testimonio = db.session.get(Testimonio, testimonio_id)
     if testimonio is None:
         abort(404)
-    imagen_id = testimonio.imagen_id
+    imagenes = (testimonio.imagen_id, testimonio.cara_id)
     db.session.delete(testimonio)
     db.session.flush()
-    _borrar_si_huerfana(imagen_id)
+    for imagen_id in imagenes:
+        _borrar_si_huerfana(imagen_id)
     db.session.commit()
     flash("Testimonio eliminado.", "success")
     return redirect(url_for("sitio.admin_testimonios"))

@@ -158,12 +158,18 @@ class TestimonioForm(FlaskForm):
     )
     texto = TextAreaField("Testimonio", validators=[DataRequired(), Length(max=1200)],
                           description="Con sus palabras. Hasta 1200 caracteres; si es más largo, elegí la mejor parte.")
+    titular = StringField(
+        "Frase grande para la portada (opcional)", validators=[Optional(), Length(max=90)],
+        description="Unas ocho palabras del testimonio, tal cual están. Es lo primero que se lee."
+    )
     destacado = TextAreaField(
-        "Frase para la portada (opcional)", validators=[Optional(), Length(max=300)],
+        "Texto debajo de la frase (opcional)", validators=[Optional(), Length(max=300)],
         description="Copiá la mejor parte del testimonio, tal cual está. Si lo dejás vacío, salen las primeras oraciones."
     )
     foto = FileField("Foto (opcional)", validators=[Optional(), _solo_imagenes])
     quitar_foto = BooleanField("Quitar la foto actual")
+    cara = FileField("Foto de la cara (opcional)", validators=[Optional(), _solo_imagenes],
+                     description="Un recorte cuadrado para el círculo chico. Si no la subís, se usa la foto de arriba.")
     video_url = StringField(
         "Link del video (opcional)",
         validators=[Optional(), Length(max=300), url_http],
@@ -177,6 +183,11 @@ class TestimonioForm(FlaskForm):
     def validate_destacado(self, field):
         # Entre comillas y con nombre y foto: tiene que ser algo que la persona escribió de verdad
         if " ".join(field.data.split()) not in " ".join((self.texto.data or "").split()):
+            raise ValidationError("Tiene que ser una parte del testimonio, copiada tal cual.")
+
+    def validate_titular(self, field):
+        # Puede empezar en mitad de una oración: la mayúscula inicial es lo único que puede cambiar
+        if " ".join(field.data.split()).casefold() not in " ".join((self.texto.data or "").split()).casefold():
             raise ValidationError("Tiene que ser una parte del testimonio, copiada tal cual.")
 
     def validate_visible(self, field):
