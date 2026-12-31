@@ -1,6 +1,6 @@
 /* Reseñas rotativas de la portada.
    La foto gira como un cubo mientras el texto sale para un lado y entra el siguiente por el otro.
-   La línea roja sobre cada cara es el reloj: su animación dura lo que se tarda en leer, y al terminar
+   La línea roja sobre cada cara es el reloj: su animación depende del largo del texto, y al terminar
    pasa al que sigue. Tener el mouse encima no la frena: solo el botón de pausa, el teclado sobre
    «Leer completo», la pestaña oculta o que la sección no esté en pantalla. */
 (function () {
@@ -25,7 +25,9 @@
 
     function tiempo() {
         const palabras = textos[actual].querySelector("blockquote").textContent.trim().split(/\s+/).length;
-        return Math.max(7000, 2000 + palabras * 300);  // unas 200 palabras por minuto, más un margen
+        // Ritmo ágil, pedido por Mateo: alcanza para la frase grande y una leída rápida del resto.
+        // Para leer todo con calma hay que calcular unos 300 ms por palabra.
+        return Math.max(5000, 1000 + palabras * 150);
     }
 
     function seguirOFrenar() {
