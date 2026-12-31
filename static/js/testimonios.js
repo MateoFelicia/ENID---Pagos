@@ -1,8 +1,8 @@
 /* Reseñas rotativas de la portada.
    La foto gira como un cubo mientras el texto sale para un lado y entra el siguiente por el otro.
    La línea roja sobre cada cara es el reloj: su animación dura lo que se tarda en leer, y al terminar
-   pasa al que sigue. Se frena con el mouse o el teclado sobre el texto, con la pestaña oculta y mientras
-   la sección no está en pantalla. */
+   pasa al que sigue. Tener el mouse encima no la frena: solo el botón de pausa, el teclado sobre
+   «Leer completo», la pestaña oculta o que la sección no esté en pantalla. */
 (function () {
     const caja = document.getElementById("resenas");
     const controles = caja && caja.querySelector(".resenas-controles");
@@ -20,7 +20,7 @@
     let pendiente = null;
     let reloj = null;
     let rotando = !quieto;
-    let encima = false;
+    let leyendo = false;
     let enPantalla = false;
 
     function tiempo() {
@@ -29,7 +29,7 @@
     }
 
     function seguirOFrenar() {
-        if (rotando && !encima && enPantalla && !document.hidden) reloj.play();
+        if (rotando && !leyendo && enPantalla && !document.hidden) reloj.play();
         else reloj.pause();
     }
 
@@ -126,12 +126,10 @@
         else rotar(!rotando);
     });
 
-    const sobre = (si) => { encima = si; seguirOFrenar(); };
+    const conTeclado = (si) => { leyendo = si; seguirOFrenar(); };
     textos.forEach((t) => {
-        t.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") sobre(true); });
-        t.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") sobre(false); });
-        t.addEventListener("focusin", () => sobre(true));
-        t.addEventListener("focusout", () => sobre(false));
+        t.addEventListener("focusin", (e) => conTeclado(e.target.matches(":focus-visible")));
+        t.addEventListener("focusout", () => conTeclado(false));
     });
     document.addEventListener("visibilitychange", seguirOFrenar);
 
@@ -155,5 +153,5 @@
     new IntersectionObserver((entradas) => {
         enPantalla = entradas[entradas.length - 1].isIntersecting;
         seguirOFrenar();
-    }, { threshold: 0.25 }).observe(pista);
+    }, { threshold: 0.1 }).observe(pista);
 })();

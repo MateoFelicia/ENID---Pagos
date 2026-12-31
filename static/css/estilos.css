@@ -1304,14 +1304,16 @@ body {
     fill: var(--gris-claro);
 }
 
+/* La foto se adapta al alto de la pantalla para que título, foto y nombres se vean juntos */
 .resenas {
-    margin-top: 2.25rem;
+    --foto: clamp(17.5rem, 100svh - 16.5rem, 29rem);
+    margin-top: 1.25rem;
 }
 
 .resenas-pista {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 2.5rem 4.5rem;
+    grid-template-columns: var(--foto) minmax(0, 1fr);
+    gap: 2.5rem 4rem;
     align-items: center;
 }
 
@@ -1322,7 +1324,7 @@ body {
 
 .resena-foto {
     position: relative;
-    aspect-ratio: 8 / 9;
+    aspect-ratio: 1;
     overflow: hidden;
     backface-visibility: hidden;
     background: #111;
@@ -1356,9 +1358,9 @@ body {
 
 .resena-comilla {
     display: block;
-    width: 46px;
-    height: 34px;
-    margin-bottom: 1.25rem;
+    width: 38px;
+    height: 28px;
+    margin-bottom: 0.9rem;
     fill: var(--rojo);
 }
 
@@ -1367,8 +1369,8 @@ body {
 }
 
 .resena-titular {
-    margin: 0 0 1.25rem;
-    font: 400 clamp(1.9rem, 3.6vw, 3rem) / 1.14 "Anton", sans-serif;
+    margin: 0 0 0.9rem;
+    font: 400 clamp(1.8rem, 3.1vw, 2.6rem) / 1.14 "Anton", sans-serif;
     text-transform: uppercase;
     text-wrap: balance;
 }
@@ -1393,7 +1395,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 1.5rem;
-    margin-top: 1.5rem;
+    margin-top: 0.9rem;
 }
 
 .resena figcaption strong {
@@ -1430,7 +1432,7 @@ body {
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    margin-top: 2.25rem;
+    margin-top: 1.25rem;
 }
 
 .resenas-controles button {
@@ -1553,6 +1555,7 @@ body {
 
 @media (max-width: 991.98px) {
     .resenas-pista {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
         gap: 2rem 2.5rem;
     }
 
@@ -1584,7 +1587,7 @@ body {
     }
 
     .resena-foto {
-        aspect-ratio: 1 / 1.04;
+        aspect-ratio: 5 / 4;
     }
 
     .resenas.rota .resena-texto {
