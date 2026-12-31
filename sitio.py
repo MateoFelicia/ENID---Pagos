@@ -394,7 +394,7 @@ def _guardar_testimonio(testimonio, form):
     testimonio.orden = form.orden.data if form.orden.data is not None else (testimonio.orden or _siguiente_orden(Testimonio))
     anterior = testimonio.imagen_id
     if _hay_archivo(form.foto):
-        testimonio.imagen_id = _guardar_imagen(form.foto.data, max_lado=600).id
+        testimonio.imagen_id = _guardar_imagen(form.foto.data, max_lado=900).id
     elif form.quitar_foto.data:
         testimonio.imagen_id = None
     if anterior and anterior != testimonio.imagen_id:

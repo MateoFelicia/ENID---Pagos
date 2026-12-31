@@ -409,6 +409,7 @@ body {
 
 .testimonio-foto {
     object-fit: cover;
+    object-position: 50% 0;
 }
 
 .testimonio-inicial {
@@ -1336,6 +1337,12 @@ body {
     gap: 0.75rem 1.5rem;
 }
 
+.resena .testimonio-foto,
+.resena .testimonio-inicial {
+    width: 5.5rem;
+    height: 5.5rem;
+}
+
 .resena-mas {
     padding: 0.5rem 0;
     color: var(--rojo);
@@ -1417,18 +1424,75 @@ body {
     }
 }
 
-.testimonios-completos {
-    columns: 2 24rem;
-    column-gap: 1.5rem;
-}
-
-.testimonios-completos .tarjeta-testimonio {
-    height: auto;
-    margin: 0 0 1.5rem;
-    break-inside: avoid;
+.testimonio-grande {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    margin: 0 0 clamp(2rem, 5vw, 4rem);
+    border: 1px solid #e8e8e8;
+    background: white;
     scroll-margin-top: 1.5rem;
 }
 
-.testimonios-completos .tarjeta-testimonio:target {
-    border-color: var(--rojo);
+.testimonio-grande.sin-foto {
+    grid-template-columns: minmax(0, 1fr);
+    border-left: 5px solid var(--rojo);
+}
+
+.testimonio-grande > img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 15%;
+}
+
+.testimonio-grande-texto {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.testimonio-grande blockquote {
+    max-width: 42rem;
+    margin: 0 0 1.75rem;
+    color: #222;
+    font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.testimonio-grande figcaption strong {
+    display: block;
+    font-family: "Anton", sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 400;
+    letter-spacing: 0.025em;
+    line-height: 1.15;
+}
+
+.testimonio-grande figcaption span {
+    color: #555;
+}
+
+/* En compu, la foto va de un lado y del otro */
+@media (min-width: 768px) {
+    .testimonio-grande:nth-child(even):not(.sin-foto) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    }
+
+    .testimonio-grande:nth-child(even) > img {
+        order: 2;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .testimonio-grande {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .testimonio-grande > img {
+        height: auto;
+        aspect-ratio: 1;
+    }
 }
