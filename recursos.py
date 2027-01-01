@@ -6,7 +6,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from db import db
 from forms import EpisodioForm, LibroForm
 from imagenes import ImagenInvalida
-from models import Episodio, Libro
+from models import Episodio, Libro, Pack
 from progreso import video_embed
 from sitio import _borrar_si_huerfana, _guardar_imagen, _hay_archivo, _siguiente_orden
 from utils import admin_required
@@ -57,7 +57,8 @@ def es_mercado_libre(url):
 
 @bp.app_context_processor
 def ayudantes():
-    return {"reproductor_podcast": reproductor, "plataforma_podcast": plataforma, "es_mercado_libre": es_mercado_libre}
+    return {"reproductor_podcast": reproductor, "plataforma_podcast": plataforma, "es_mercado_libre": es_mercado_libre,
+            "packs_que_regalan": packs_que_regalan, "hay_libros_entrenador": lambda: bool(libros_entrenador_visibles())}
 
 
 # ---------------------------------------------------------------- consultas
@@ -82,6 +83,12 @@ def libros_entrenador_visibles():
     ).scalars().all()
 
 
+def packs_que_regalan(titulo):
+    """Packs a la venta que traen de regalo el libro con ese título (también los que contienen a otro pack)."""
+    packs = db.session.execute(db.select(Pack).where(Pack.publicada.is_(True)).order_by(Pack.orden, Pack.id)).scalars()
+    return [p for p in packs if titulo.casefold() in {(r.libro_regalo or "").casefold() for r in p.regalos()}]
+
+
 def ultimo_episodio():
     """El episodio visible más reciente, para destacarlo en la portada (o None)."""
     return db.session.execute(
@@ -94,7 +101,10 @@ def cantidades():
     """Para la portada: qué recursos mostrar."""
     contar = lambda modelo: db.session.execute(  # noqa: E731
         db.select(db.func.count(modelo.id)).where(modelo.visible.is_(True))).scalar()
-    return {"podcasts": contar(Episodio), "libros": contar(Libro)}
+    # Los del entrenador tienen su propio apartado en la portada: acá solo cuentan los recomendados
+    recomendados = db.session.execute(db.select(db.func.count(Libro.id)).where(
+        Libro.visible.is_(True), Libro.del_entrenador.is_(False))).scalar()
+    return {"podcasts": contar(Episodio), "libros": recomendados}
 
 
 # ---------------------------------------------------------------- páginas públicas
@@ -182,7 +192,7 @@ def _guardar_libro(libro, form):
     libro.titulo = form.titulo.data.strip()
     libro.autor = (form.autor.data or "").strip() or None
     libro.tema = (form.tema.data or "").strip() or None
-    libro.url = form.url.data.strip()
+    libro.url = (form.url.data or "").strip()
     libro.descripcion = (form.descripcion.data or "").strip() or None
     libro.visible = form.visible.data
     libro.del_entrenador = form.del_entrenador.data
@@ -218,7 +228,7 @@ def editar_libro(libro_id=None):
             flash(str(error), "danger")
             return render_template("admin/libro_form.html", form=form, libro=None if nuevo else libro, titulo=titulo)
         db.session.commit()
-        aviso = "" if es_mercado_libre(libro.url) else " Ojo: el link no es de Mercado Libre."
+        aviso = "" if not libro.url or es_mercado_libre(libro.url) else " Ojo: el link no es de Mercado Libre."
         flash("Libro guardado." + aviso, "success" if not aviso else "warning")
         return redirect(url_for("recursos.admin_biblioteca"))
     return render_template("admin/libro_form.html", form=form, libro=libro, titulo=titulo)

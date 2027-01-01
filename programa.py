@@ -8,15 +8,17 @@ este archivo después se puede editar desde el panel: precios, textos, fechas y 
 Es idempotente: se puede correr las veces que haga falta. Nunca borra clases, partes
 ni inscripciones, y no pisa los precios que ya se cambiaron desde el panel.
 """
+import os
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 import click
-from flask import Blueprint
+from flask import Blueprint, current_app
 
 from ajustes import ajustes_sitio, guardar_ajustes
 from db import db
-from models import Clase, Curso, FichaVenta, Pack, Usuario
+from imagenes import procesar_imagen
+from models import Ajuste, Clase, Curso, FichaVenta, Imagen, Libro, Pack, Usuario
 
 bp = Blueprint("programa", __name__)
 
@@ -283,6 +285,20 @@ PACKS = [
 ]
 
 
+LIBROS = [
+    # (título, autor y año, tema, descripción, tapa en static/img/libros). Las descripciones salen de las tapas.
+    ("Líder con identidad", "Leonardo Felicia y Andrés Rodríguez · 2026", "Liderazgo",
+     "Principios para dirigir con propósito, construir equipo y dejar huella. Un entrenador y un psicólogo deportivo.",
+     "lider-con-identidad.jpg"),
+    ("Juego de superioridades", "Leonardo Felicia · 2022", "Táctica", "¿Cómo lo logra Guardiola?",
+     "juego-de-superioridades.jpg"),
+    ("Equipos con identidad", "Leonardo Felicia · 2020", "Táctica",
+     "Principios del juego y su aplicación práctica: Guardiola, Bielsa y Simeone.", "equipos-con-identidad.jpg"),
+    ("Acompañando al líder", "Leonardo Felicia", "Liderazgo",
+     "Viene de regalo, en PDF, con el segundo cuatrimestre y con el programa completo.", None),
+]
+
+
 def miercoles_del_mes(anio, mes, cantidad=4):
     """Los primeros `cantidad` miércoles del mes, a la hora del vivo."""
     dia = date(anio, mes, 1)
@@ -361,6 +377,27 @@ def cargar_packs(cursos):
     return creados
 
 
+def cargar_libros():
+    """Carga una sola vez los libros de Leonardo. Después se editan (o se borran) desde el panel."""
+    if db.session.get(Ajuste, "libros_cargados"):
+        return 0
+    ya_estan = {t.casefold() for t in db.session.execute(db.select(Libro.titulo)).scalars()}
+    creados = 0
+    for orden, (titulo, autor, tema, descripcion, tapa) in enumerate(LIBROS, 1):
+        if titulo.casefold() in ya_estan:
+            continue
+        imagen = None
+        if tapa:
+            with open(os.path.join(current_app.static_folder, "img", "libros", tapa), "rb") as archivo:
+                datos, mimetype, ancho, alto = procesar_imagen(archivo, max_lado=800)
+            imagen = Imagen(nombre=tapa, mimetype=mimetype, datos=datos, ancho=ancho, alto=alto)
+        db.session.add(Libro(titulo=titulo, autor=autor, tema=tema, descripcion=descripcion, url="",
+                             imagen=imagen, orden=orden, del_entrenador=True))
+        creados += 1
+    db.session.add(Ajuste(clave="libros_cargados", valor="1"))
+    return creados
+
+
 def cargar_datos_sitio(pisar=False):
     """Completa titular, CUIT, domicilio, mail y redes. Sin `pisar`, solo llena los vacíos."""
     actuales = ajustes_sitio()
@@ -373,6 +410,7 @@ def cargar_datos_sitio(pisar=False):
 def cargar_todo(pisar_sitio=False, con_packs=True):
     cursos = cargar_modulos()
     packs = cargar_packs(cursos) if con_packs else 0
+    cargar_libros()
     db.session.commit()
     campos = cargar_datos_sitio(pisar=pisar_sitio)
     return cursos, packs, campos

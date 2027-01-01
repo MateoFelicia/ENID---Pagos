@@ -17,7 +17,7 @@
             <div class="flex-grow-1" style="min-width: 220px">
                 <strong>{{ libro.titulo }}</strong>{% if libro.autor %} <span class="text-secondary">· {{ libro.autor }}</span>{% endif %}
                 {% if not libro.visible %}<span class="badge text-bg-secondary ms-1">oculto</span>{% endif %}
-                <div class="small text-secondary">{{ libro.tema or 'Sin tema' }} · {% if es_mercado_libre(libro.url) %}Mercado Libre{% else %}<span class="text-warning-emphasis">link que no es de Mercado Libre</span>{% endif %}</div>
+                <div class="small text-secondary">{{ libro.tema or 'Sin tema' }} · {% if es_mercado_libre(libro.url) %}Mercado Libre{% elif not libro.url %}sin link de compra{% else %}<span class="text-warning-emphasis">link que no es de Mercado Libre</span>{% endif %}</div>
             </div>
             <a class="btn btn-sm btn-outline-dark" href="{{ url_for('recursos.editar_libro', libro_id=libro.id) }}">Editar</a>
             <form method="POST" action="{{ url_for('recursos.eliminar_libro', libro_id=libro.id) }}" onsubmit="return confirm('¿Eliminar este libro?');">

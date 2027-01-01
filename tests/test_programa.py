@@ -105,3 +105,33 @@ def test_completa_la_ficha_del_profe_sin_pisar_lo_editado(app):
     _cargar(app)
     with ctx():
         assert db.session.query(Usuario).filter_by(email="leo@enid.test").one().bio == "Editada desde el panel"
+
+
+def test_carga_los_cuatro_libros_una_sola_vez(app, cliente, cliente_admin):
+    from models import Libro
+    guardar = lambda: guardar_ajustes({"whatsapp": "5493510000000"})  # noqa: E731
+    with ctx():
+        guardar()
+    _cargar(app)
+    html = cliente.get("/").get_data(as_text=True)
+    assert html.count('class="libro-autor"') == 4 and html.count('alt="Tapa de ') == 3
+    apartado = html[html.index('id="libros-entrenador"'):]
+    apartado = apartado[:apartado.index("</section>")]
+    assert apartado.count("Consultar por WhatsApp") == 3  # sin link de compra todavía
+    assert apartado.count("Ver los planes") == 1          # el que viene de regalo
+    assert "#libros-entrenador" in html and "que recomendamos" not in html
+    assert cliente.get("/biblioteca").status_code == 200
+
+    # Con el link cargado desde el panel aparece el botón de compra, y otro deploy no lo pisa
+    with ctx():
+        libro = db.session.query(Libro).filter_by(titulo="Equipos con identidad").one()
+        lid, otro = libro.id, db.session.query(Libro).filter_by(titulo="Juego de superioridades").one().id
+    r = cliente_admin.post(f"/admin/biblioteca/{lid}/editar", data={
+        "titulo": "Equipos con identidad", "url": "https://articulo.mercadolibre.com.ar/MLA-1", "visible": "y",
+        "del_entrenador": "y", "orden": "3"})
+    assert r.status_code == 302
+    cliente_admin.post(f"/admin/biblioteca/{otro}/eliminar")
+    _cargar(app)
+    with ctx():
+        assert db.session.query(Libro).count() == 3
+    assert "Comprar en Mercado Libre" in cliente.get("/").get_data(as_text=True)

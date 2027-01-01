@@ -139,7 +139,7 @@ CONTENIDO_INICIAL = {
     },
     "cursos": {"etiqueta": "PROGRAMA EN VIVO", "titulo": "LOS 8 MÓDULOS ENID.", "vacio": "Todavía no hay cursos activos publicados."},
     "capsulas": {"etiqueta": "GRABADAS · 4 MESES DE ACCESO", "titulo": "CÁPSULAS PREGRABADAS."},
-    "libros_entrenador": {"etiqueta": "DEL AUTOR", "titulo": "LIBROS DEL ENTRENADOR."},
+    "libros_entrenador": {"etiqueta": "PARA SEGUIR APRENDIENDO", "titulo": "LOS LIBROS DE LEONARDO."},
     "testimonios": {"etiqueta": "LO QUE DICEN", "titulo": "ELLOS YA ENTRENAN CON ENID."},
     "galeria": {"etiqueta": "EN LA CANCHA", "titulo": "MOMENTOS ENID."},
     "recursos": {"etiqueta": "GRATIS PARA TODOS", "titulo": "SEGUÍ APRENDIENDO."},

@@ -335,8 +335,8 @@ class LibroForm(FlaskForm):
         description="Agrupa los libros: «Táctica», «Psicología», «Preparación física»…"
     )
     url = StringField(
-        "Link para comprarlo", validators=[DataRequired(), Length(max=500), url_http],
-        description="Pegá el link de la publicación de Mercado Libre."
+        "Link para comprarlo (opcional)", validators=[Optional(), Length(max=500), url_http],
+        description="Pegá el link de la publicación de Mercado Libre. Sin link, el botón abre una consulta por WhatsApp."
     )
     descripcion = TextAreaField("Por qué lo recomendamos (opcional)", validators=[Optional(), Length(max=600)])
     foto = FileField("Tapa (opcional)", validators=[Optional(), _solo_imagenes])

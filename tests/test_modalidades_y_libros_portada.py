@@ -66,10 +66,10 @@ def test_portada_muestra_libros_visibles_del_entrenador_y_oculta_los_otros(clien
         db.session.commit()
 
     html = cliente.get("/").get_data(as_text=True)
-    assert "LIBROS DEL ENTRENADOR." in html
+    assert "LOS LIBROS DE LEONARDO." in html
     assert "Libro del entrenador" in html
     assert "Una guía práctica" in html
-    assert 'href="https://ejemplo.com/libro" target="_blank" rel="noopener"' in html
+    assert 'href="https://ejemplo.com/libro" target="_blank" rel="noopener' in html
     assert "Libro recomendado" not in html
     assert "Libro oculto" not in html
 

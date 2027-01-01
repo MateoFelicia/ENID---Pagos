@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_boton_libro.html" import boton_libro with context %}
 {% block title %}Biblioteca | ENID{% endblock %}
 {% block descripcion %}Libros recomendados por ENID para entrenadores y amantes del fútbol.{% endblock %}
 {% block content %}
@@ -7,7 +8,7 @@
         <span class="icono-tema">{{ icono("libro", 34) }}</span>
         <p class="text-danger fw-bold text-uppercase mb-2">Biblioteca</p>
         <h1 class="display-5 fw-bold mb-2">Libros que recomendamos</h1>
-        <p class="text-secondary mb-0">Lecturas para entrenadores. Los compás en Mercado Libre y te llegan a tu casa.</p>
+        <p class="text-secondary mb-0">Lecturas para entrenadores.</p>
     </div>
 
     {% if temas %}
@@ -36,8 +37,7 @@
                     <h2 class="h6 fw-bold mb-1">{{ libro.titulo }}</h2>
                     {% if libro.autor %}<p class="small text-secondary mb-2">{{ libro.autor }}</p>{% endif %}
                     {% if libro.descripcion %}<p class="small mb-3">{{ libro.descripcion }}</p>{% endif %}
-                    <a class="btn btn-ml mt-auto" href="{{ libro.url }}" target="_blank" rel="noopener noreferrer nofollow">
-                        {{ 'Comprar en Mercado Libre' if es_mercado_libre(libro.url) else 'Ver dónde comprarlo' }}</a>
+                    {{ boton_libro(libro) }}
                 </div>
             </article>
         </div>

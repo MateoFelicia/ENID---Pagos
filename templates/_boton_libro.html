@@ -1,0 +1,11 @@
+{# Un solo botón por libro: comprarlo, ver el plan que lo regala o, si no hay link, preguntar por WhatsApp. #}
+{% macro boton_libro(libro) %}
+{% if libro.url %}
+<a class="btn {{ 'btn-ml' if es_mercado_libre(libro.url) else 'btn-outline-dark' }} mt-auto" href="{{ libro.url }}" target="_blank" rel="noopener noreferrer nofollow">
+    {{ 'Comprar en Mercado Libre' if es_mercado_libre(libro.url) else 'Ver dónde comprarlo' }}</a>
+{% elif packs_que_regalan(libro.titulo) %}
+<a class="btn btn-danger mt-auto" href="{{ url_for('inicio') }}#precio">Ver los planes</a>
+{% elif whatsapp_url %}
+<a class="btn btn-outline-dark mt-auto" href="{{ whatsapp_url }}?text={{ ('Hola, quiero consultar por el libro «' ~ libro.titulo ~ '».') | urlencode }}" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+{% endif %}
+{% endmacro %}
