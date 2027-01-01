@@ -22,7 +22,7 @@
             <div class="bg-white text-dark rounded-4 shadow-sm p-4 h-100">
                 <h2 class="h5 fw-bold mb-1">{{ curso.nombre }}</h2>
                 <p class="small text-secondary mb-3">
-                    {{ curso.modulos | length }} módulos · {{ curso.clases | length }} clases
+                    {% if curso.numero %}Módulo {{ curso.numero }} · {% endif %}{% if curso.modulos %}{{ curso.modulos | length }} módulos · {% endif %}{{ curso.clases | length }} clases
                     {% if curso.modalidad == 'vivo' %}· {% include "profe/_estado_tp.html" %}{% endif %}
                     {% if not curso.activo %} · <span class="badge text-bg-light border text-dark">No disponible a la venta</span>{% endif %}
                 </p>
