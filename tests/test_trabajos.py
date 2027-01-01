@@ -98,3 +98,42 @@ def test_no_hay_tp_en_capsulas(cliente_admin):
         db.session.commit()
         cid = c.id
     assert cliente_admin.get(f"/profe/cursos/{cid}/tp").status_code == 404
+
+
+def test_dar_un_plan_a_mano_es_igual_que_comprarlo(app, cliente_admin):
+    import programa
+    from models import Pack
+    from utils import acceso_a_clase
+    assert app.test_cli_runner().invoke(args=["programa", "cargar"]).exit_code == 0
+    with ctx():
+        packs = {p.nombre: p.id for p in db.session.query(Pack)}
+        m1 = db.session.query(Curso).filter_by(numero=1).one().id
+        m6 = db.session.query(Curso).filter_by(numero=6).one().id
+    assert "Segundo cuatrimestre" in cliente_admin.get("/admin/inscripciones/nueva").get_data(as_text=True)
+
+    def dar(**datos):
+        return cliente_admin.post("/admin/inscripciones/nueva", follow_redirects=True, data={
+            "alumno_nombre": "Ana", "email": "ana@enid.com", "medio": "transferencia", **datos}).get_data(as_text=True)
+
+    # El módulo 1 ya viene en el plan: queda una sola inscripción, y el 6 va aparte
+    dar(pack_id=packs["Primer cuatrimestre"], curso_ids=[m1, m6])
+    with ctx():
+        plan, suelto = db.session.query(Inscripcion).order_by(Inscripcion.pack_id.is_(None)).all()
+        assert (plan.pack_id, plan.curso_id, plan.estado, plan.origen) == (packs["Primer cuatrimestre"], None, "pagada", "manual")
+        assert plan.monto == 350000 and suelto.curso_id == m6
+        # Mismo plazo que la compra web: el del pack, no 30 días por clase
+        clase = db.session.get(Curso, m1).clases[0]
+        ok, _, hasta = acceso_a_clase(plan.usuario, clase, ahora=clase.fecha + timedelta(days=90))
+        assert ok and hasta == plan.acceso_pack_hasta() and hasta >= plan.pack.acceso_hasta
+        assert [p.libro_regalo for p in plan.pack.regalos()] == [programa.REGALO_PRIMER_CUATRIMESTRE]
+        db.session.get(Usuario, plan.usuario_id).establecer_password("password123")
+        db.session.commit()
+    html = _entrar(app, "ana@enid.com").get("/mis-inscripciones").get_data(as_text=True)
+    assert "Primer cuatrimestre" in html and programa.REGALO_PRIMER_CUATRIMESTRE in html
+
+    assert "ya tenía acceso" in dar(pack_id=packs["Primer cuatrimestre"])
+    dar(pack_id=packs["Programa completo"], medio="beca")
+    assert "ya tenía acceso" in dar(pack_id=packs["Segundo cuatrimestre"])  # lo incluye el completo
+    with ctx():
+        assert db.session.query(Inscripcion).count() == 3
+        assert db.session.query(Inscripcion).filter_by(pack_id=packs["Programa completo"]).one().monto == 0

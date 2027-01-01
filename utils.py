@@ -63,6 +63,19 @@ def inscripcion_con_acceso(usuario, curso):
     return next((i for i in inscripciones if i.tiene_acceso()), None)
 
 
+def tiene_pack(usuario, pack, ahora=None):
+    """Si ya tiene vigente ese pack u otro que lo incluye entero (el programa completo trae los cuatrimestres)."""
+    ahora = ahora or ahora_argentina()
+    pedidos = {c.id for c in pack.cursos}
+    for ins in db.session.execute(db.select(Inscripcion).where(
+            Inscripcion.usuario_id == usuario.id, Inscripcion.estado == "pagada",
+            Inscripcion.pack_id.is_not(None))).scalars():
+        hasta = ins.acceso_pack_hasta()
+        if (hasta is None or ahora <= hasta) and pedidos <= {c.id for c in ins.pack.cursos}:
+            return True
+    return False
+
+
 def tiene_acceso_curso(usuario, curso):
     if usuario.es_admin or usuario.dicta(curso):
         return True

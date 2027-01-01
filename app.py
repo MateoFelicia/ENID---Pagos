@@ -91,6 +91,7 @@ from utils import (
     destino_seguro,
     exigir_editor,
     puede_editar_curso,
+    tiene_pack,
     staff_required,
     inscripcion_con_acceso,
     tiene_acceso_curso,
@@ -568,7 +569,10 @@ def nueva_inscripcion_manual():
     Sirve para quien pagó por PayPal/transferencia, para becas, para alumnos previos a la web.
     """
     cursos = db.session.execute(
-        db.select(Curso).where(Curso.activo.is_(True)).order_by(Curso.nombre)
+        db.select(Curso).where(Curso.activo.is_(True)).order_by(Curso.modalidad.desc(), Curso.numero, Curso.nombre)
+    ).scalars().all()
+    packs = db.session.execute(
+        db.select(Pack).where(Pack.publicada.is_(True), Pack.cursos.any()).order_by(Pack.orden, Pack.id)
     ).scalars().all()
 
     if request.method == "POST":
@@ -589,9 +593,12 @@ def nueva_inscripcion_manual():
             curso = db.session.get(Curso, curso_id)
             if curso is not None:
                 seleccionados.append(curso)
+        pack = next((p for p in packs if p.id == request.form.get("pack_id", type=int)), None)
+        if pack:  # el plan ya trae sus módulos: no se cargan (ni se cobran) dos veces
+            seleccionados = [pack] + [c for c in seleccionados if c not in pack.cursos]
 
         if not seleccionados or not alumno_nombre:
-            flash("Elegí al menos un curso y escribí el nombre del alumno.", "danger")
+            flash("Elegí un plan o al menos un curso y escribí el nombre del alumno.", "danger")
             return redirect(url_for("nueva_inscripcion_manual", nombre=alumno_nombre, email=email))
 
         try:
@@ -611,14 +618,17 @@ def nueva_inscripcion_manual():
             db.session.flush()
 
         concedidos, ya_tenia = [], []
-        for curso in seleccionados:
-            if not usuario_nuevo and inscripcion_con_acceso(usuario, curso):
-                ya_tenia.append(curso.nombre)
+        for producto in seleccionados:
+            es_pack = isinstance(producto, Pack)
+            tenia = tiene_pack if es_pack else inscripcion_con_acceso
+            if not usuario_nuevo and tenia(usuario, producto):
+                ya_tenia.append(producto.nombre)
                 continue
             db.session.add(Inscripcion(
-                curso_id=curso.id,
+                curso_id=None if es_pack else producto.id,
+                pack_id=producto.id if es_pack else None,
                 alumno_nombre=alumno_nombre,
-                monto=monto_manual(curso, medio),
+                monto=monto_manual(producto, medio),
                 estado="pagada",
                 origen="manual",
                 medio=medio,
@@ -626,7 +636,7 @@ def nueva_inscripcion_manual():
                 pagado_en=ahora_argentina(),
                 usuario=usuario,
             ))
-            concedidos.append(curso)
+            concedidos.append(producto)
 
         if not concedidos:
             db.session.rollback()
@@ -653,6 +663,7 @@ def nueva_inscripcion_manual():
     return render_template(
         "admin/inscripcion_manual.html",
         cursos=cursos,
+        packs=packs,
         medios=MEDIOS_ACCESO,
         prefill_nombre=request.args.get("nombre", ""),
         prefill_email=request.args.get("email", ""),

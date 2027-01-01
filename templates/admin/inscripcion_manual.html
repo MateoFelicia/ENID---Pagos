@@ -36,14 +36,32 @@
                         (o te mostramos) un enlace para que elija su contraseña.
                     </div>
 
+                    {% if packs %}
+                    <fieldset class="mb-4">
+                        <legend class="form-label fs-6 mb-1">Plan</legend>
+                        <p class="form-text mt-0">Con los mismos plazos y regalos que si lo comprara en la web.</p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="pack_id" value="" id="pack-ninguno" checked>
+                            <label class="form-check-label" for="pack-ninguno">Ninguno: solo módulos sueltos</label>
+                        </div>
+                        {% for pack in packs %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="pack_id" value="{{ pack.id }}" id="pack-{{ pack.id }}">
+                            <label class="form-check-label" for="pack-{{ pack.id }}">{{ pack.nombre }} <span class="text-secondary">· ${{ pack.precio | ars }} ARS</span></label>
+                        </div>
+                        {% endfor %}
+                    </fieldset>
+                    {% endif %}
+
                     <div class="mb-4">
-                        <label class="form-label d-block">Cursos *</label>
+                        <label class="form-label d-block mb-1">{{ 'Módulos sueltos' if packs else 'Cursos *' }}</label>
+                        {% if packs %}<p class="form-text mt-0">Cada clase se ve 30 días. Si elegiste un plan, no hace falta marcarlos.</p>{% endif %}
                         {% for curso in cursos %}
                         <div class="form-check">
                             <input class="form-check-input curso-check" type="checkbox" name="curso_ids"
                                 value="{{ curso.id }}" id="curso-{{ curso.id }}">
                             <label class="form-check-label" for="curso-{{ curso.id }}">
-                                {{ curso.nombre }} <span class="text-secondary">· ${{ curso.precio | ars }} ARS</span>
+                                {% if curso.numero %}{{ curso.numero }}. {% endif %}{{ curso.nombre }} <span class="text-secondary">· ${{ curso.precio | ars }} ARS</span>
                             </label>
                         </div>
                         {% else %}
