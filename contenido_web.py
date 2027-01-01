@@ -62,6 +62,12 @@ SECCIONES = {
                    ("vacio", "Mensaje si todavía no hay cursos", 200)],
         "vista": ("titulo", "etiqueta", None),
     },
+    "adicion": {
+        "nombre": "Nuestra última adición",
+        "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160), ("texto", "Texto", 600),
+                   ("boton", "Botón", 60)],
+        "vista": ("titulo", "texto", "boton"),
+    },
     "capsulas": {
         "nombre": "Cápsulas pregrabadas",
         "campos": [("etiqueta", "Texto superior", 80), ("titulo", "Título", 160)],
@@ -138,6 +144,11 @@ CONTENIDO_INICIAL = {
         "paso3_titulo": "ENTRÁ Y ENTRENÁ", "paso3_texto": "Clases en vivo por Meet y clases grabadas para ver cuando quieras.",
     },
     "cursos": {"etiqueta": "PROGRAMA EN VIVO", "titulo": "LOS 8 MÓDULOS ENID.", "vacio": "Todavía no hay cursos activos publicados."},
+    "adicion": {
+        "etiqueta": "NUESTRA ÚLTIMA ADICIÓN", "titulo": "QUE CADA TAREA TENGA UN PORQUÉ.",
+        "texto": "Llenar la cancha de conos puede cualquiera. Lo que distingue a un entrenador es saber para qué está cada uno. Leonardo Felicia prepara este material de metodología de entrenamiento para que dejes de juntar ejercicios sueltos y empieces a entrenar con una idea.",
+        "boton": "QUIERO ESTE MATERIAL",
+    },
     "capsulas": {"etiqueta": "GRABADAS · 4 MESES DE ACCESO", "titulo": "CÁPSULAS PREGRABADAS."},
     "libros_entrenador": {"etiqueta": "PARA SEGUIR APRENDIENDO", "titulo": "LOS LIBROS DE LEONARDO."},
     "testimonios": {"etiqueta": "LO QUE DICEN", "titulo": "ELLOS YA ENTRENAN CON ENID."},

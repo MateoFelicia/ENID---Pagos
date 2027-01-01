@@ -1,0 +1,41 @@
+{# Material pregrabado destacado. Solo aparece cuando hay una cápsula marcada y publicada. #}
+{% set url_adicion = url_for('catalogo.ver_curso_info', curso_id=adicion.id) %}
+<section class="adicion py-5" id="adicion">
+    <div class="container">
+        {% if adicion_previa %}
+        <p class="alert alert-warning">Vista previa: esto lo ves solo vos. El público no lo ve ni lo puede comprar hasta que lo publiques.</p>
+        {% endif %}
+        <div class="adicion-caja">
+            <div class="adicion-texto">
+                <p class="seccion-etiqueta">{{ textos.adicion.etiqueta }}</p>
+                <h2 class="titulo-seccion">{{ textos.adicion.titulo }}</h2>
+                <p class="adicion-bajada">{{ textos.adicion.texto }}</p>
+                <div class="adicion-compra">
+                    {% if estados.get(adicion.id) == 'acceso' %}
+                    <a class="btn btn-danger btn-lg" href="{{ url_for('ver_curso', curso_id=adicion.id) }}">VER EL MATERIAL</a>
+                    {% else %}
+                    <a class="btn btn-danger btn-lg" href="{{ url_adicion }}">{{ 'COMPLETAR PAGO' if estados.get(adicion.id) == 'pendiente' else textos.adicion.boton }}</a>
+                    <p class="mb-0"><strong>ARS {{ adicion.precio | ars }}</strong><small>Pago único · 4 meses de acceso</small></p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="adicion-pizarra">
+                {# Una tarea dibujada: tres pases y una llegada al arco #}
+                <svg viewBox="0 0 480 300" aria-hidden="true">
+                    <g class="lineas"><path d="M0 2h480M110 2v92h260V2M175 2v36h130V2M200 94a44 44 0 0 0 80 0"/></g>
+                    <g class="pases"><path d="M84 262L196 196"/><path d="M222 184L372 214"/><path d="M384 196L268 74"/></g>
+                    <path class="corrida" d="M212 172C216 130 228 100 250 72"/>
+                    <g class="puntas"><path d="M196 196l-13 1 6 10z"/><path d="M372 214l-11-8-3 12z"/><path d="M268 74l3 14 9-9z"/></g>
+                    <g class="jugadores"><circle cx="72" cy="268" r="13"/><circle cx="210" cy="188" r="13"/><circle cx="392" cy="206" r="13"/></g>
+                </svg>
+                <div>
+                    <h3>{{ adicion.nombre }}</h3>
+                    <ul>
+                        <li>{{ icono('grabada', 22) }} Videos para ver a tu ritmo</li>
+                        <li>{{ icono('libro', 22) }} PDF para leer desde tu cuenta</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

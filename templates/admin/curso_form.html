@@ -50,6 +50,12 @@
                         {{ form.modalidad(class="form-select") }}
                     </div>
 
+                    <div class="form-check mb-4">
+                        {{ form.destacada(class="form-check-input") }}
+                        {{ form.destacada.label(class="form-check-label") }}
+                        <div class="form-text">Se ve recién cuando el curso está publicado y disponible. Antes, mirala en <a href="{{ url_for('inicio', vista='adicion') }}#adicion">la vista previa</a>.</div>
+                    </div>
+
                     <div class="mb-4">
                         {{ form.numero.label(class="form-label") }}
                         {{ form.numero(class="form-control", min="1", step="1") }}

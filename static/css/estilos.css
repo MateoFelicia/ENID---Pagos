@@ -1624,6 +1624,21 @@ body {
     stroke-linejoin: round;
 }
 
+/* Con más de seis, los nombres no entran en una fila: quedan las caras (el nombre está arriba) */
+.resenas-gente.muchas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+}
+
+.resenas-gente.muchas button {
+    justify-content: center;
+    min-width: 0;
+}
+
+.resenas-gente.muchas span {
+    display: none;
+}
+
 @media (max-width: 991.98px) {
     .resenas-pista {
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -1647,6 +1662,12 @@ body {
 
     .resenas-gente span {
         display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .resenas-gente.muchas {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }
 
@@ -1737,5 +1758,95 @@ body {
     .testimonio-grande > img {
         height: auto;
         aspect-ratio: 1;
+    }
+}
+
+/* ------------------------------------------------ Nuestra última adición */
+
+.adicion-caja {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    border: 1px solid #e2e2e2;
+    background: white;
+}
+
+.adicion-texto {
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+}
+
+.adicion-bajada {
+    max-width: 34rem;
+    margin: 1.25rem 0 1.75rem;
+    color: #444;
+    font-size: 1.1rem;
+}
+
+.adicion-compra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+}
+
+.adicion-compra strong,
+.adicion-compra small {
+    display: block;
+}
+
+.adicion-compra strong {
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+
+.adicion-pizarra {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: white;
+    background: var(--rojo);
+}
+
+.adicion-pizarra svg:not([width]) {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: white;
+    stroke-width: 3;
+}
+
+.adicion-pizarra .lineas {
+    opacity: 0.45;
+}
+
+.adicion-pizarra .corrida {
+    stroke-dasharray: 8 8;
+}
+
+.adicion-pizarra .puntas,
+.adicion-pizarra .jugadores {
+    fill: white;
+}
+
+.adicion-pizarra > div {
+    padding: 0.5rem clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.adicion-pizarra h3 {
+    font: 400 clamp(1.5rem, 2.6vw, 2.1rem) / 1.15 "Anton", sans-serif;
+    text-transform: uppercase;
+}
+
+.adicion-pizarra ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+    .adicion-caja {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -687,6 +687,7 @@ def nuevo_curso():
             activo=form.activo.data,
             publicada=form.publicada.data,
             modalidad=form.modalidad.data,
+            destacada=form.destacada.data and form.modalidad.data == "capsula",
             numero=form.numero.data if form.modalidad.data == "vivo" else None,
             minutos_por_clase=(form.minutos_por_clase.data or 60) if form.modalidad.data == "vivo" else None,
         )
@@ -715,6 +716,7 @@ def editar_curso(curso_id):
         curso.activo = form.activo.data
         curso.publicada = form.publicada.data
         curso.modalidad = form.modalidad.data
+        curso.destacada = form.destacada.data and form.modalidad.data == "capsula"
         curso.numero = form.numero.data if form.modalidad.data == "vivo" else None
         curso.minutos_por_clase = form.minutos_por_clase.data if form.modalidad.data == "vivo" else None
 
@@ -990,7 +992,15 @@ def inicio():
         (curso for curso in cursos if curso.modalidad == "vivo"),
         key=lambda curso: (curso.numero is None, curso.numero or 0, curso.fecha is None, curso.fecha, curso.id),
     )
-    cursos_capsulas = [curso for curso in cursos if curso.modalidad == "capsula"]
+    # La destacada más nueva va aparte, arriba de todo. El admin puede verla antes de publicarla.
+    adicion = next((c for c in reversed(cursos) if c.modalidad == "capsula" and c.destacada), None)
+    previa = None
+    if request.args.get("vista") == "adicion" and current_user.is_authenticated and current_user.es_admin:
+        previa = db.session.execute(
+            db.select(Curso).where(Curso.modalidad == "capsula", Curso.destacada.is_(True)).order_by(Curso.id.desc()).limit(1)
+        ).scalar_one_or_none()
+        adicion = previa or adicion
+    cursos_capsulas = [curso for curso in cursos if curso.modalidad == "capsula" and curso is not adicion]
     packs = [p for p in db.session.execute(db.select(Pack).where(Pack.publicada.is_(True)).order_by(Pack.orden, Pack.id)).scalars()
              if p.cursos and (p.vendible_hasta is None or ahora_argentina() <= p.vendible_hasta)]
     pack_destacado = max(packs, key=lambda p: float(sum((c.precio for c in p.cursos), Decimal("0")) - p.precio), default=None)
@@ -1007,7 +1017,9 @@ def inicio():
                 estados.setdefault(inscripcion.curso_id, "pendiente")
 
     return render_template("index.html", cursos=cursos_vivos, cursos_vivos=cursos_vivos,
-                           cursos_capsulas=cursos_capsulas, libros_entrenador=recursos.libros_entrenador_visibles(),
+                           cursos_capsulas=cursos_capsulas, adicion=adicion,
+                           adicion_previa=previa is not None and not (previa.publicada and previa.activo),
+                           libros_entrenador=recursos.libros_entrenador_visibles(),
                            estados=estados, packs=packs, pack_destacado=pack_destacado, ultimas_noticias=noticias.ultimas(),
                            recursos_gratis=recursos.cantidades(), ultimo_episodio=recursos.ultimo_episodio(),
                            clase_gratis=aula._clase_gratis_reciente(),
@@ -1021,7 +1033,7 @@ def comprar_curso(curso_id):
     if request.method == "GET":
         return redirect(url_for("inicio") + "#precio")
     curso = db.session.get(Curso, curso_id)
-    if curso is None or not curso.activo:
+    if curso is None or not (curso.activo and curso.publicada):
         flash("Ese curso ya no está disponible.", "warning")
         return redirect(url_for("inicio"))
     if inscripcion_con_acceso(current_user, curso) or (

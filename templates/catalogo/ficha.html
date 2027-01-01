@@ -65,7 +65,7 @@
             {% endif %}
             <hr>
             <ul class="ficha-incluye">
-              <li>{{ icono('envivo' if not (es_curso and producto.modalidad == 'capsula') else 'grabada', 18) }} {{ 'Clases en vivo y grabadas' if not (es_curso and producto.modalidad == 'capsula') else 'Videos para ver a tu ritmo' }}</li>
+              <li>{{ icono('envivo' if not (es_curso and producto.modalidad == 'capsula') else 'grabada', 18) }} {{ 'Clases en vivo y grabadas' if not (es_curso and producto.modalidad == 'capsula') else 'Videos y PDF para ver a tu ritmo' if producto.destacada else 'Videos para ver a tu ritmo' }}</li>
               <li>{{ icono('celular', 18) }} Desde la compu o el celular</li>
               <li>{{ icono('progreso', 18) }} Tu progreso clase a clase</li>
               {% if ficha.certificado %}<li>{{ icono('certificado', 18) }} Certificado incluido</li>{% endif %}

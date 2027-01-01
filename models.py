@@ -150,6 +150,8 @@ class Curso(db.Model):
     activo = db.Column(db.Boolean, default=True, nullable=False)
     publicada = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     modalidad = db.Column(db.String(20), nullable=False, default="vivo", server_default="vivo")
+    # Material pregrabado que la portada presenta aparte, como «Nuestra última adición»
+    destacada = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     minutos_por_clase = db.Column(db.Integer)
     numero = db.Column(db.Integer)
     # Legado: antes un curso tenía una sola clase. Ahora van en la tabla "clases"

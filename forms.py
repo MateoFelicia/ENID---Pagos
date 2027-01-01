@@ -73,6 +73,7 @@ class CursoForm(FlaskForm):
         "Modalidad", choices=[("vivo", "En vivo"), ("capsula", "Cápsula pregrabada")],
         default="vivo", validators=[DataRequired()]
     )
+    destacada = BooleanField("Mostrar en la portada como «Nuestra última adición» (solo cápsulas)")
     numero = IntegerField("Número de módulo (solo en vivo)", validators=[Optional(), NumberRange(min=1, max=999)])
     minutos_por_clase = IntegerField("Duración de cada clase (minutos)", validators=[Optional(), NumberRange(min=1, max=600)])
     enviar = SubmitField("Guardar curso")

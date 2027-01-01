@@ -92,6 +92,8 @@
         </svg>
     </div>
 
+    {% if adicion %}{% include "_adicion.html" %}{% endif %}
+
     {% if temas %}
     <section class="seccion-propuesta py-5" id="propuesta">
         <div class="container py-lg-5">
@@ -400,9 +402,9 @@
                 </div>
                 {% if testimonios | length > 1 %}
                 <div class="resenas-controles" hidden>
-                    <div class="resenas-gente">
+                    <div class="resenas-gente{{ ' muchas' if testimonios | length > 6 }}">
                         {% for t in testimonios %}
-                        <button type="button" data-ir="{{ loop.index0 }}" aria-label="Ver el testimonio de {{ t.nombre }}">
+                        <button type="button" data-ir="{{ loop.index0 }}" title="{{ t.nombre }}" aria-label="Ver el testimonio de {{ t.nombre }}">
                             <i></i>
                             {% if t.imagen_id %}
                             <img src="{{ url_for('sitio.media', imagen_id=t.cara_id or t.imagen_id) }}" alt="" width="48" height="48" loading="lazy">

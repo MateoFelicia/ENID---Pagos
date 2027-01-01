@@ -1,0 +1,49 @@
+"""«Nuestra última adición»: material pregrabado destacado en la portada, oculto hasta publicarlo."""
+from conftest import ctx
+from db import db
+from models import Curso, Inscripcion
+
+CAJA = 'id="adicion"'
+
+
+def _material(**kw):
+    with ctx():
+        c = Curso(**{"nombre": "Metodología de entrenamiento", "precio": 50000, "modalidad": "capsula",
+                     "destacada": True, "publicada": False, **kw})
+        db.session.add(c)
+        db.session.commit()
+        return c.id
+
+
+def test_borrador_solo_lo_ve_el_admin(app, cliente_admin):
+    client, cid = app.test_client(), _material()
+    for ruta in ("/", "/?vista=adicion"):
+        html = client.get(ruta).get_data(as_text=True)
+        assert CAJA not in html and "Metodología de entrenamiento" not in html
+    assert client.get(f"/cursos/{cid}").status_code == 404
+    assert CAJA not in cliente_admin.get("/").get_data(as_text=True)
+    previa = cliente_admin.get("/?vista=adicion").get_data(as_text=True)
+    assert CAJA in previa and "Vista previa" in previa
+
+
+def test_borrador_no_se_puede_comprar(cliente_alumno, mp):
+    cid = _material()
+    cliente_alumno.post(f"/comprar/{cid}")
+    with ctx():
+        assert db.session.query(Inscripcion).count() == 0
+
+
+def test_publicada_sale_una_sola_vez_y_con_su_ficha(app):
+    client, cid = app.test_client(), _material(publicada=True)
+    html = client.get("/").get_data(as_text=True)
+    assert html.count(CAJA) == 1 and "Vista previa" not in html
+    assert html.count("Metodología de entrenamiento") == 1  # no se repite en la lista de cápsulas
+    assert "MATERIAL · VIDEOS Y PDF" in client.get(f"/cursos/{cid}").get_data(as_text=True)
+
+
+def test_la_casilla_se_guarda_solo_en_capsulas(cliente_admin):
+    datos = {"nombre": "Material", "precio": "50000", "destacada": "y", "activo": "y"}
+    cliente_admin.post("/admin/cursos/nuevo", data={**datos, "modalidad": "capsula"})
+    cliente_admin.post("/admin/cursos/nuevo", data={**datos, "nombre": "En vivo", "modalidad": "vivo"})
+    with ctx():
+        assert {c.nombre: c.destacada for c in db.session.query(Curso)} == {"Material": True, "En vivo": False}

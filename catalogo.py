@@ -147,7 +147,7 @@ def _datos_curso(curso, ficha):
     r = resumen_curso(curso)
     datos = []
     if curso.modalidad == "capsula":
-        datos.append(Dato("grabada", "Modalidad", "Cápsula pregrabada, 100% online"))
+        datos.append(Dato("grabada", "Modalidad", "Videos y PDF, 100% online" if curso.destacada else "Cápsula pregrabada, 100% online"))
         datos.append(Dato("acceso", "Acceso", f"{MESES_CAPSULA} meses desde que pagás"))
     else:
         datos.append(Dato("envivo", "Modalidad", "En vivo por Google Meet, con grabación"))
@@ -233,7 +233,8 @@ def contexto_ficha(tipo, producto):
             datos=_datos_curso(producto, ficha), temario=_temario_curso(producto),
             profes=_profes(cursos), estado=_estado_curso(producto), packs=_packs_con(producto),
             vendible=producto.activo, etiqueta=(
-                "CÁPSULA PREGRABADA" if producto.modalidad == "capsula"
+                "MATERIAL · VIDEOS Y PDF" if producto.modalidad == "capsula" and producto.destacada
+                else "CÁPSULA PREGRABADA" if producto.modalidad == "capsula"
                 else (f"MÓDULO {producto.numero} · EN VIVO" if producto.numero else "CURSO EN VIVO")),
         )
     else:
