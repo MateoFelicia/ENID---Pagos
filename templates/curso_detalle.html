@@ -136,6 +136,15 @@
             </div>
             {% endfor %}
 
+            {% if tp %}
+            <div class="bg-white text-dark rounded-4 shadow p-4 p-md-5 mb-4" id="tp">
+                <h2 class="h5 fw-bold mb-3">Trabajo práctico
+                    {% if not tp.publicado %}<span class="badge text-bg-light border text-dark">Borrador: solo lo ves vos</span>{% endif %}</h2>
+                {% if tp.consigna %}<p class="mb-3" style="white-space:pre-line">{{ tp.consigna | urlize(target='_blank', rel='noopener noreferrer') }}</p>{% endif %}
+                {% if tp.archivo_nombre %}<a class="btn btn-danger" href="{{ url_for('trabajos.archivo', curso_id=curso.id) }}">Descargar {{ tp.archivo_nombre }}</a>{% endif %}
+            </div>
+            {% endif %}
+
             <a href="{{ url_for('mis_inscripciones') }}" class="btn btn-outline-secondary">
                 Volver a mis inscripciones
             </a>

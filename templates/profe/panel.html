@@ -23,11 +23,13 @@
                 <h2 class="h5 fw-bold mb-1">{{ curso.nombre }}</h2>
                 <p class="small text-secondary mb-3">
                     {{ curso.modulos | length }} módulos · {{ curso.clases | length }} clases
+                    {% if curso.modalidad == 'vivo' %}· {% include "profe/_estado_tp.html" %}{% endif %}
                     {% if not curso.activo %} · <span class="badge text-bg-light border text-dark">No disponible a la venta</span>{% endif %}
                 </p>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ url_for('editor.curso', curso_id=curso.id) }}" class="btn btn-danger btn-sm">Abrir editor</a>
                     <a href="{{ url_for('administrar_clases', curso_id=curso.id) }}" class="btn btn-danger btn-sm">Gestionar clases</a>
+                    {% if curso.modalidad == 'vivo' %}<a href="{{ url_for('trabajos.editar', curso_id=curso.id) }}" class="btn btn-outline-danger btn-sm">{{ 'Editar TP' if curso.trabajo and not curso.trabajo.vacio else 'Completar TP' }}</a>{% endif %}
                     <a href="{{ url_for('ver_curso', curso_id=curso.id) }}" class="btn btn-outline-dark btn-sm">Ver como alumno</a>
                 </div>
             </div>

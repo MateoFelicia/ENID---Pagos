@@ -173,6 +173,7 @@ class Curso(db.Model):
         cascade="all, delete-orphan",
         order_by="Modulo.orden, Modulo.id"
     )
+    trabajo = db.relationship("TrabajoPractico", back_populates="curso", uselist=False, cascade="all, delete-orphan")
     clases = db.relationship(
         "Clase",
         back_populates="curso",
@@ -287,6 +288,25 @@ class Recurso(db.Model):
         cascade="all, delete-orphan",
         order_by="CapituloVideo.orden, CapituloVideo.id"
     )
+
+
+class TrabajoPractico(db.Model):
+    """El TP de un módulo. Mientras no está publicado, los alumnos no lo ven."""
+    __tablename__ = "trabajos_practicos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    curso_id = db.Column(db.Integer, db.ForeignKey("cursos.id", ondelete="CASCADE"), nullable=False, unique=True)
+    consigna = db.Column(db.Text)
+    archivo_nombre = db.Column(db.String(255))
+    archivo_mimetype = db.Column(db.String(120))
+    archivo_datos = db.deferred(db.Column(db.LargeBinary))
+    publicado = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+
+    curso = db.relationship("Curso", back_populates="trabajo")
+
+    @property
+    def vacio(self):
+        return not self.consigna and not self.archivo_nombre
 
 
 class CapituloVideo(db.Model):

@@ -40,6 +40,8 @@ from werkzeug.utils import secure_filename
 
 import aula
 import editor
+import trabajos
+from trabajos import puede_ver_tp
 import membresia
 import noticias
 import recursos
@@ -177,6 +179,7 @@ app.register_blueprint(sitio.bp)
 app.register_blueprint(gestion.bp)
 app.register_blueprint(aula.bp)
 app.register_blueprint(editor.bp)
+app.register_blueprint(trabajos.bp)
 app.register_blueprint(profes.bp)
 app.register_blueprint(membresia.bp)
 app.register_blueprint(noticias.bp)
@@ -958,6 +961,7 @@ def ver_curso(curso_id):
         "curso_detalle.html", curso=curso, clases=clases, proxima=proxima, ahora=ahora,
         grupos=grupos, por_clase=por_clase, total=total, continuar=continuar, editor=editor,
         empieza_pronto=empieza_pronto,
+        tp=curso.trabajo if curso.trabajo and not curso.trabajo.vacio and puede_ver_tp(current_user, curso) else None,
         acceso_clase=acceso_a_clase,
     )
 

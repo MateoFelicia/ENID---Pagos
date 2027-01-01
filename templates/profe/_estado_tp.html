@@ -1,0 +1,3 @@
+{% if curso.trabajo and curso.trabajo.publicado %}<span class="badge text-bg-success">TP publicado</span>
+{%- elif curso.trabajo and not curso.trabajo.vacio %}<span class="badge text-bg-warning">TP en borrador</span>
+{%- else %}<span class="badge text-bg-light border text-dark">TP vacío</span>{% endif %}

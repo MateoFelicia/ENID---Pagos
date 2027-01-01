@@ -16,6 +16,7 @@
             {% else %}
             <a href="{{ url_for('profes.panel') }}" class="btn btn-outline-secondary">Volver a mis cursos</a>
             {% endif %}
+            {% if curso.modalidad == 'vivo' %}<a href="{{ url_for('trabajos.editar', curso_id=curso.id) }}" class="btn btn-outline-dark">Trabajo práctico</a>{% endif %}
             <a href="{{ url_for('aula.nuevo_modulo', curso_id=curso.id) }}" class="btn btn-outline-dark">+ Módulo</a>
             <a href="{{ url_for('nueva_clase', curso_id=curso.id) }}" class="btn btn-danger">+ Clase</a>
         </div>
