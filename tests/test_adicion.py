@@ -1,7 +1,7 @@
 """«Nuestra última adición»: material pregrabado destacado en la portada, oculto hasta publicarlo."""
-from conftest import ctx
+from conftest import crear_usuario, ctx
 from db import db
-from models import Curso, Inscripcion
+from models import Curso, Inscripcion, Usuario
 
 CAJA = 'id="adicion"'
 
@@ -54,3 +54,14 @@ def test_la_ficha_del_material_no_promete_clases_en_vivo(app):
     html = app.test_client().get(f"/cursos/{cid}").get_data(as_text=True)
     assert "COMPRAR EL MATERIAL" in html
     assert "Con el profe en vivo" not in html and "INSCRIBIRME AHORA" not in html
+
+
+def test_el_borrador_no_se_filtra_en_la_pagina_de_profes(app):
+    cid = _material()
+    with ctx():
+        profe = db.session.get(Usuario, crear_usuario("Leo", "leo@enid.com"))
+        profe.es_profesor = True
+        profe.cursos_dictados = [db.session.get(Curso, cid)]
+        db.session.commit()
+    html = app.test_client().get("/profesores").get_data(as_text=True)
+    assert "Leo" in html and "Metodología de entrenamiento" not in html
