@@ -31,6 +31,7 @@
 <section class="container py-4">
     <nav aria-label="Ubicación" class="mb-3">
         <a href="{{ url_for('ver_curso', curso_id=curso.id) }}" class="link-secondary small fw-semibold">← {{ curso.nombre }}</a>
+        {% if con_indice %}<a href="{{ url_for('indice.ver', curso_id=curso.id) }}" class="btn btn-sm btn-danger ms-3">Índice por temas</a>{% endif %}
     </nav>
 
     <div class="row g-4">
@@ -44,7 +45,7 @@
                 {% elif recurso and recurso.tipo == 'foto' and recurso.imagen_id %}
                 <img class="img-fluid w-100" src="{{ url_for('aula.recurso_imagen', curso_id=curso.id, recurso_id=recurso.id) }}" alt="{{ recurso.titulo }}">
                 {% elif recurso and recurso.tipo == 'pdf' %}
-                {{ visor_pdf(url_for('aula.pagina_pdf', curso_id=curso.id, recurso_id=recurso.id, numero=0), recurso.titulo, paginas_pdf) }}
+                {{ visor_pdf(url_for('aula.pagina_pdf', curso_id=curso.id, recurso_id=recurso.id, numero=0), recurso.titulo, paginas_pdf, enlaces_pdf, desde) }}
                 {% elif recurso and recurso.tipo == 'texto' %}
                 <div class="p-4 bg-light" style="white-space:pre-line">{{ recurso.texto }}</div>
                 {% elif recurso and recurso.tipo == 'archivo' %}
@@ -120,6 +121,21 @@
                     </li>
                     {% endfor %}
                 </ol>
+            </div>
+            {% endif %}
+
+            {% if recurso and recurso.entradas %}
+            <div class="bg-white text-dark rounded-4 shadow p-3 mb-4">
+                <h2 class="h6 fw-bold px-1 mb-2">Temas de este material</h2>
+                <div class="d-flex flex-wrap gap-2 px-1">
+                    {% for e in recurso.entradas %}
+                    {% if recurso.tipo == 'pdf' %}
+                    <button type="button" class="btn btn-sm btn-outline-dark" data-ir-pagina="{{ e.desde or 1 }}">{{ e.detalle or e.tema }}</button>
+                    {% else %}
+                    <a class="btn btn-sm btn-outline-dark" href="{{ url_for('aula.ver_clase', curso_id=curso.id, clase_id=clase.id, recurso=recurso.id, desde=e.desde or None) }}">{{ e.detalle or e.tema }}</a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
             </div>
             {% endif %}
 

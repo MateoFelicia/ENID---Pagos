@@ -52,6 +52,17 @@
         lienzos.forEach(pintar);
     }
 
+    // Saltar a una página: desde el índice por temas (?desde=) o desde un enlace del propio PDF
+    function ir(numero) {
+        var hoja = lienzos[numero - 1] && lienzos[numero - 1].parentNode;
+        if (hoja) hojas.scrollTop += hoja.getBoundingClientRect().top - hojas.getBoundingClientRect().top - 8;
+    }
+    document.addEventListener("click", function (e) {
+        var boton = e.target.closest && e.target.closest("[data-ir-pagina]");
+        if (boton) ir(Number(boton.dataset.irPagina));
+    });
+    ir(Number(visor.dataset.desde));
+
     // Sin menú contextual, sin arrastrar y sin seleccionar dentro del visor
     ["contextmenu", "dragstart", "selectstart", "copy"].forEach(function (evento) {
         visor.addEventListener(evento, function (e) { e.preventDefault(); });

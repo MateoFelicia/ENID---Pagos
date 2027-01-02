@@ -1702,9 +1702,13 @@ body {
     border-left: 5px solid var(--rojo);
 }
 
+/* Siempre 4:5: si el texto es largo, la foto no se estira ni pierde los costados (ahí va la firma del fotógrafo) */
 .testimonio-grande > img {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
     width: 100%;
-    height: 100%;
+    height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: 50% 15%;
@@ -1848,5 +1852,134 @@ body {
 @media (max-width: 767.98px) {
     .adicion-caja {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ------------------------------------------------ Índice por temas */
+
+.visor-pdf-hoja { position: relative; }
+
+.visor-pdf-enlace {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+}
+
+.visor-pdf-enlace:hover,
+.visor-pdf-enlace:focus-visible {
+    background: rgba(217, 4, 41, 0.14);
+    outline: 2px solid var(--rojo);
+}
+
+.indice-temas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0 2.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.indice-temas > * {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: 7rem;
+    padding: 1rem 1.1rem;
+    color: white;
+    background: var(--negro);
+    text-decoration: none;
+}
+
+.indice-temas strong {
+    font: 400 1.5rem / 1.1 "Anton", sans-serif;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.indice-temas small {
+    color: #c8c8c8;
+}
+
+.indice-temas a:hover,
+.indice-temas a:focus-visible,
+.indice-temas a[aria-current] {
+    color: white;
+    background: var(--rojo);
+}
+
+.indice-temas a[aria-current] small,
+.indice-temas a:hover small {
+    color: white;
+}
+
+.indice-tema {
+    margin-bottom: 2.5rem;
+    scroll-margin: 1rem;
+    outline: 0;
+}
+
+.indice-tema h2 {
+    font: 400 2rem / 1.15 "Anton", sans-serif;
+    text-transform: uppercase;
+}
+
+.indice-tema ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.indice-tema li a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.25rem;
+    border-top: 1px solid #ddd;
+    color: var(--negro);
+    text-decoration: none;
+}
+
+.indice-tema li a:hover {
+    color: var(--rojo);
+    background: #f7f7f7;
+}
+
+.indice-tema li svg {
+    flex: none;
+    color: var(--rojo);
+}
+
+.indice-tema li span {
+    flex: 1;
+}
+
+.indice-tema li small {
+    display: block;
+    color: #666;
+}
+
+.indice-tema li em {
+    font-style: normal;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .indice-temas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .indice-temas > * {
+        min-height: 5.5rem;
+        padding: 0.8rem;
+    }
+
+    .indice-temas strong {
+        font-size: 1.2rem;
     }
 }

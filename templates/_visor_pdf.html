@@ -1,6 +1,6 @@
 {# Visor de PDF protegido: páginas como imagen con marca de agua, sin descarga (ver pdf_protegido.py y static/js/visor_pdf.js) #}
-{% macro visor_pdf(url, titulo, paginas, aviso="Material exclusivo para alumnos de ENID. Se lee acá, en el aula: no se puede descargar ni imprimir.", impresion="El material de esta clase solo se puede leer dentro del aula de ENID.") %}
-<div class="visor-pdf" data-visor-pdf data-url="{{ url }}">
+{% macro visor_pdf(url, titulo, paginas, enlaces={}, desde=0, aviso="Material exclusivo para alumnos de ENID. Se lee acá, en el aula: no se puede descargar ni imprimir.", impresion="El material de esta clase solo se puede leer dentro del aula de ENID.") %}
+<div class="visor-pdf" data-visor-pdf data-url="{{ url }}" data-desde="{{ desde or 0 }}">
     <div class="visor-pdf-barra d-flex align-items-center gap-2 px-3 py-2">
         <span class="small fw-semibold text-truncate">{{ titulo }}</span>
         <span class="small text-white-50 ms-auto text-nowrap" data-visor-contador>{{ paginas | length }} páginas</span>
@@ -10,6 +10,10 @@
         {% for ancho, alto in paginas %}
         <div class="visor-pdf-hoja" style="aspect-ratio: {{ ancho }} / {{ alto }};">
             <canvas data-pagina="{{ loop.index }}" aria-label="Página {{ loop.index }}" role="img"></canvas>
+            {% for destino, x, y, w, h in enlaces.get(loop.index, []) %}
+            <button type="button" class="visor-pdf-enlace" data-ir-pagina="{{ destino }}" aria-label="Ir a la página {{ destino }}"
+                style="left:{{ x }}%;top:{{ y }}%;width:{{ w }}%;height:{{ h }}%"></button>
+            {% endfor %}
         </div>
         {% else %}
         <p class="text-white-50 text-center p-4 mb-0">No se pudo abrir este PDF.</p>

@@ -54,6 +54,12 @@
                 {% elif recurso.tipo == 'pdf' and recurso.archivo_nombre %}<p class="small text-secondary mt-2 mb-0">🔒 PDF actual: {{ recurso.archivo_nombre }} · se lee solo dentro del aula, sin descarga y con el escudo de ENID de marca de agua.</p>
                 {% elif recurso.tipo == 'archivo' and recurso.archivo_nombre %}<p class="small text-secondary mt-2 mb-0">Archivo actual: {{ recurso.archivo_nombre }}</p>
                 {% endif %}
+                {% if recurso.tipo != 'link' %}
+                {% set lugar = {'pdf': ' | página', 'video': ' | mm:ss'}.get(recurso.tipo, '') %}
+                <label class="form-label small mt-3" for="indice-{{ recurso.id }}">Índice por temas <span class="text-secondary">(opcional, una línea por entrada: tema | aclaración{{ lugar }})</span></label>
+                <textarea id="indice-{{ recurso.id }}" class="form-control font-monospace" name="indice" rows="3" placeholder="{{ 'Estructura | 3&#10;Estructura | Bloque medio | 12' | safe if recurso.tipo == 'pdf' else 'Estructura | 01:25' if recurso.tipo == 'video' else 'Estructura' }}">{{ texto_indice(recurso) }}</textarea>
+                <p class="small text-secondary mb-0">El alumno toca el tema y ve todo lo que escribiste con ese nombre, en todos los PDF y videos.</p>
+                {% endif %}
             </form>
             <div class="d-flex justify-content-end mt-2">
                 {% for direccion, flecha, etiqueta in [('arriba','↑','Subir recurso'),('abajo','↓','Bajar recurso')] %}

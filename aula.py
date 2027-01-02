@@ -138,6 +138,9 @@ def ver_clase(curso_id, clase_id):
     anterior = orden[i - 1] if i > 0 else None
     siguiente = orden[i + 1] if 0 <= i < len(orden) - 1 else None
 
+    # El índice por temas manda acá con ?desde= (página del PDF o segundo del video)
+    desde = max(request.args.get("desde", 0, type=int), 0)
+    capitulo_pedido = bool(request.args.get("capitulo"))
     video = parte.video_url if parte else clase.grabacion
     embed = video_embed(video)
     video_archivo = None
@@ -151,12 +154,18 @@ def ver_clase(curso_id, clase_id):
         else:
             video = recurso.url
             embed = _embed_con_inicio(video_embed(video), capitulo.segundos if capitulo else 0)
-    paginas_pdf = []
+            if desde and not video_archivo and not capitulo_pedido:
+                embed = _embed_con_inicio(video_embed(video), desde)
+            elif desde and not capitulo_pedido:
+                video_archivo = video_archivo.split("#")[0] + f"#t={desde}"
+    paginas_pdf, enlaces_pdf = [], {}
     if recurso and recurso.tipo == "pdf":
         paginas_pdf = pdf_protegido.tamanos_paginas(recurso.id)
+        enlaces_pdf = pdf_protegido.enlaces_internos(recurso.id)
     return render_template(
         "clase.html",
-        paginas_pdf=paginas_pdf,
+        paginas_pdf=paginas_pdf, enlaces_pdf=enlaces_pdf, desde=desde,
+        con_indice=any(r.entradas for c in clases for r in c.recursos),
         curso=curso, clase=clase, parte=parte, hechos=hechos,
         grupos=grupos, por_clase=por_clase, total=total,
         avance=avance_clase(clase, hechos),

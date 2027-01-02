@@ -37,7 +37,7 @@ def test_publicada_sale_una_sola_vez_y_con_su_ficha(app):
     client, cid = app.test_client(), _material(publicada=True)
     html = client.get("/").get_data(as_text=True)
     assert html.count(CAJA) == 1 and "Vista previa" not in html
-    assert html.count("Metodología de entrenamiento") == 1  # no se repite en la lista de cápsulas
+    assert html.count("Metodología de entrenamiento") == 2  # el botón de arriba y el bloque; no en las cápsulas
     assert "MATERIAL · VIDEOS Y PDF" in client.get(f"/cursos/{cid}").get_data(as_text=True)
 
 
@@ -47,3 +47,10 @@ def test_la_casilla_se_guarda_solo_en_capsulas(cliente_admin):
     cliente_admin.post("/admin/cursos/nuevo", data={**datos, "nombre": "En vivo", "modalidad": "vivo"})
     with ctx():
         assert {c.nombre: c.destacada for c in db.session.query(Curso)} == {"Material": True, "En vivo": False}
+
+
+def test_la_ficha_del_material_no_promete_clases_en_vivo(app):
+    cid = _material(publicada=True)
+    html = app.test_client().get(f"/cursos/{cid}").get_data(as_text=True)
+    assert "COMPRAR EL MATERIAL" in html
+    assert "Con el profe en vivo" not in html and "INSCRIBIRME AHORA" not in html

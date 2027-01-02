@@ -8,6 +8,7 @@ from werkzeug.utils import secure_filename
 
 from db import db
 from imagenes import ImagenInvalida
+import indice
 import pdf_protegido
 from pdfs import PdfInvalido, leer_pdf
 from models import CapituloVideo, Clase, Curso, Modulo, Recurso
@@ -157,6 +158,17 @@ def _guardar_recurso(recurso, clase, tipo):
             return False
     elif tipo != "video":
         recurso.capitulos.clear()
+
+    entradas, errores = indice.entradas_desde_texto(request.form.get("indice"), tipo)
+    if errores:
+        for error in errores:
+            flash(error, "danger")
+        return False
+    if tipo == "pdf" and archivo_guardado and not entradas:
+        entradas = pdf_protegido.marcadores(archivo_guardado[2])
+        if entradas:
+            flash("El PDF trae marcadores: armé el índice con ellos. Revisalo abajo.", "info")
+    indice.guardar(recurso, entradas)
     return True
 
 
@@ -165,7 +177,7 @@ def _guardar_recurso(recurso, clase, tipo):
 @staff_required
 def curso(curso_id):
     curso = _curso_editor(curso_id)
-    return render_template("editor/curso.html", curso=curso, embeds={
+    return render_template("editor/curso.html", curso=curso, texto_indice=indice.texto_de, embeds={
         recurso.id: video_embed(recurso.url) for clase in curso.clases for recurso in clase.recursos
     })
 

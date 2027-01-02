@@ -42,6 +42,10 @@
                     {% endif %}
                 </p>
 
+                {% if clases | map(attribute='recursos') | sum(start=[]) | selectattr('entradas') | list %}
+                <a class="btn btn-danger btn-lg fw-bold mb-4" href="{{ url_for('indice.ver', curso_id=curso.id) }}">Abrir el índice por temas</a>
+                {% endif %}
+
                 {% if clases %}
                 <div class="d-flex justify-content-between small fw-semibold mb-1">
                     <span>Tu progreso en el curso</span>

@@ -40,6 +40,7 @@ from werkzeug.utils import secure_filename
 
 import aula
 import editor
+import indice
 import trabajos
 from trabajos import puede_ver_tp
 import membresia
@@ -180,6 +181,7 @@ app.register_blueprint(sitio.bp)
 app.register_blueprint(gestion.bp)
 app.register_blueprint(aula.bp)
 app.register_blueprint(editor.bp)
+app.register_blueprint(indice.bp)
 app.register_blueprint(trabajos.bp)
 app.register_blueprint(profes.bp)
 app.register_blueprint(membresia.bp)

@@ -64,6 +64,9 @@
                     {{ textos.inicio.boton_primario }}
                 </a>
                 <div class="portada-enlaces">
+                    {% if adicion %}
+                    <a class="btn btn-light fw-bold" href="#adicion">Nuevo: {{ adicion.nombre }}</a>
+                    {% endif %}
                     {% if temas %}
                     <a class="btn btn-outline-light" href="#propuesta">Conocer la propuesta</a>
                     {% endif %}

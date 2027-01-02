@@ -290,6 +290,12 @@ class Recurso(db.Model):
         cascade="all, delete-orphan",
         order_by="CapituloVideo.orden, CapituloVideo.id"
     )
+    entradas = db.relationship(
+        "EntradaTema",
+        back_populates="recurso",
+        cascade="all, delete-orphan",
+        order_by="EntradaTema.orden, EntradaTema.id"
+    )
 
 
 class TrabajoPractico(db.Model):
@@ -323,6 +329,21 @@ class CapituloVideo(db.Model):
     orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
 
     recurso = db.relationship("Recurso", back_populates="capitulos")
+
+
+class EntradaTema(db.Model):
+    """Una línea del índice interactivo: un tema y dónde está dentro del recurso."""
+    __tablename__ = "entradas_tema"
+
+    id = db.Column(db.Integer, primary_key=True)
+    recurso_id = db.Column(db.Integer, db.ForeignKey("recursos.id", ondelete="CASCADE"), nullable=False)
+    tema = db.Column(db.String(80), nullable=False)
+    detalle = db.Column(db.String(160))
+    # Página si es un PDF, segundos si es un video; 0 = desde el principio
+    desde = db.Column(db.Integer, nullable=False, default=0, server_default="0")
+    orden = db.Column(db.Integer, nullable=False, default=1, server_default="1")
+
+    recurso = db.relationship("Recurso", back_populates="entradas")
 
 
 class ContenidoSitio(db.Model):

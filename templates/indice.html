@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Índice · {{ curso.nombre }} | ENID{% endblock %}
+
+{% block content %}
+<section class="container py-4 py-md-5 indice" id="indice">
+    <a href="{{ url_for('ver_curso', curso_id=curso.id) }}" class="link-secondary small fw-semibold">← {{ curso.nombre }}</a>
+    <h1 class="titulo-seccion mt-2">TOCÁ UN TEMA.</h1>
+    <p class="text-secondary">Te mostramos todo lo que hay sobre ese tema y te llevamos a la página o al minuto justo.</p>
+
+    <nav class="indice-temas" aria-label="Temas">
+        {% for t in temas %}
+        <a href="#tema-{{ loop.index }}"><strong>{{ t.nombre }}</strong><small>{{ t.entradas | length }} {{ 'lugar' if t.entradas | length == 1 else 'lugares' }}</small></a>
+        {% endfor %}
+    </nav>
+
+    {# Sin JavaScript se ven todos los temas, uno debajo del otro #}
+    {% for t in temas %}
+    <section class="indice-tema" id="tema-{{ loop.index }}" tabindex="-1" aria-labelledby="nombre-{{ loop.index }}">
+        <h2 id="nombre-{{ loop.index }}">{{ t.nombre }}</h2>
+        <ul>
+            {% for e in t.entradas %}
+            <li><a href="{{ e.url }}">
+                {{ icono({'pdf': 'libro', 'video': 'grabada'}.get(e.recurso.tipo, 'descarga'), 26) }}
+                <span><strong>{{ e.titulo }}</strong>{% if e.titulo != e.recurso.titulo %}<small>{{ e.recurso.titulo }}</small>{% endif %}</span>
+                {% if e.lugar %}<em>{{ e.lugar }}</em>{% endif %}
+            </a></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/indice.js') }}"></script>{% endblock %}

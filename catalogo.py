@@ -14,6 +14,7 @@ from flask_login import current_user
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 import emailer
+import indice
 import sitio
 from db import db
 from extensions import limiter
@@ -154,7 +155,13 @@ def _datos_curso(curso, ficha):
         if curso.fecha:
             datos.append(Dato("calendario", "Inicio", curso.fecha.strftime("%d/%m/%Y")))
         datos.append(Dato("acceso", "Acceso", "Cada clase, 1 mes desde que se dicta"))
-    if r.clases:
+    if curso.destacada:
+        tipos = [x.tipo for c in curso.clases if c.publicada for x in c.recursos]
+        cuenta = [f"{tipos.count(t)} {n if tipos.count(t) == 1 else p}"
+                  for t, n, p in (("pdf", "PDF", "PDF"), ("video", "video", "videos")) if t in tipos]
+        if cuenta:
+            datos.append(Dato("clases", "Material", " y ".join(cuenta)))
+    elif r.clases:
         datos.append(Dato("clases", "Clases", f"{r.clases} clase{'s' if r.clases != 1 else ''}"
                           + (f" · {r.videos} videos" if r.videos else "")))
     if r.duracion:
@@ -230,6 +237,7 @@ def contexto_ficha(tipo, producto):
     if tipo == "curso":
         cursos = [producto]
         comun.update(
+            temas=indice.temas_de(producto, [c for c in producto.clases if c.publicada]),
             datos=_datos_curso(producto, ficha), temario=_temario_curso(producto),
             profes=_profes(cursos), estado=_estado_curso(producto), packs=_packs_con(producto),
             vendible=producto.activo, etiqueta=(
